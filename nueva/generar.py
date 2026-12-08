@@ -183,7 +183,7 @@ def index():
   <a class="btn btn-verde-solido" href="https://wa.me/34695191696?text=Hola%2C%20quiero%20vender%20mi%20terreno.">Quiero vender mi terreno {FLECHA}</a>
 </div></section>
 
-<section class="banda" aria-label="Cuidamos tu entorno">{img("banda", 2000)}<p>Cuidamos tu entorno</p></section>
+<section class="banda" aria-label="Tu parcela, en buenas manos">{img("banda", 2000)}<p>Tu parcela, en buenas manos</p></section>
 
 <section class="sec" id="mario"><div class="wrap mario">
   <img class="aparece" src="assets/img/mario.jpg" alt="Mario Sotos cortando el césped de un jardín" width="998" height="1468" loading="lazy">
