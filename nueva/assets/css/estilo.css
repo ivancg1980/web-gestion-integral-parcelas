@@ -97,7 +97,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .portada::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--velo) 0%,var(--velo) 30%,var(--velo-suave) 75%)}
 @media (max-width:700px){.portada::after{background:linear-gradient(to top,var(--velo) 0%,var(--velo) 65%,var(--velo-suave) 100%)}}
 .portada .wrap{position:relative;z-index:1;width:100%;padding-bottom:clamp(56px,10svh,112px);padding-top:120px}
-.portada h1{font-size:var(--t-1);max-width:13ch;line-height:1}
+.portada h1{font-size:clamp(44px,5.6vw,80px);max-width:17ch;line-height:1}
 .portada .frase{font-size:var(--t-lead);max-width:42ch;margin-top:20px;color:var(--cal)}
 .etiqueta{display:inline-block;margin-bottom:20px;background:var(--cal);color:var(--verde);font-weight:600;font-size:16px;padding:8px 16px;border-radius:var(--r)}
 .palabra{display:inline-block}
@@ -232,7 +232,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .mapa .casa{fill:var(--ocre)}
 .mapa .onda{fill:none;stroke:var(--ocre);stroke-width:2;transform-box:fill-box;transform-origin:center}
 .mapa text{fill:var(--cal);font:600 15px var(--f-texto)}
-.mapa .t-casa{font:700 20px var(--f-display);fill:var(--ocre)}
+.mapa .t-casa{font:700 22px var(--f-display);fill:var(--ocre)}
+.mapa .t-region{font:600 14px var(--f-texto);fill:var(--verde-claro);opacity:.8}
+.mapa .onda{opacity:.9}
 @media (max-width:800px){.zona{grid-template-columns:minmax(0,1fr)}}
 
 /* Preguntas */

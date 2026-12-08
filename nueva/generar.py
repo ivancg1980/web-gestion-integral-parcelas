@@ -49,7 +49,7 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titulo}</title>
-<meta name="description" content="Desbroces, jardinería, podas en altura, riego y venta de terrenos en Albacete y provincia. Visita y presupuesto sin coste. Llama o escribe al 695 191 696.">
+<meta name="description" content="Desbroces, jardinería, podas en altura, riego y venta de terrenos en Albacete, Castilla-La Mancha, Murcia y Alicante. Visita y presupuesto sin coste. Llama o escribe al 695 191 696.">
 <meta name="theme-color" content="#143F1E">
 <meta property="og:title" content="Gestión Integral de Parcelas · Jardinería y terrenos en Albacete">
 <meta property="og:description" content="Limpiamos, cuidamos y vendemos parcelas, fincas y jardines. Visita y presupuesto sin coste.">
@@ -59,7 +59,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="preload" href="assets/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="assets/css/estilo.css">
-<script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Provincia de Albacete","Castilla-La Mancha"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Castilla-La Mancha","Región de Murcia","Provincia de Alicante"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
 </head>
 <body>
 <a class="salto" href="#contenido">Saltar al contenido</a>
@@ -78,7 +78,7 @@ def cabecera(fija=False, inicio=""):
 
 def pie_y_fijos():
     return f"""<footer class="pie"><div class="wrap">
-  <div><strong>Gestión Integral de Parcelas</strong><p>Mario Sotos. Albacete, su provincia y Castilla-La Mancha.</p><p style="margin-top:12px">Fotos provisionales de <a href="https://unsplash.com">Unsplash</a>.</p></div>
+  <div><strong>Gestión Integral de Parcelas</strong><p>Mario Sotos. Albacete, Castilla-La Mancha, Murcia y Alicante.</p><p style="margin-top:12px">Fotos provisionales de <a href="https://unsplash.com">Unsplash</a>.</p></div>
   <ul><li><a href="{TEL_HREF}">{TEL}</a></li><li><a href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{IG}">Instagram</a></li><li><a href="{FB}">Facebook</a></li></ul>
   <ul><li><a href="#">Aviso legal</a></li><li><a href="#">Privacidad</a></li><li><a href="#">Cookies</a></li></ul>
 </div></footer>
@@ -114,20 +114,28 @@ FAQ = [
     ("¿Cómo funciona lo de vender mi terreno?", "Nos cuentas qué tienes, lo vemos y buscamos comprador. Si hace falta limpiarlo antes para venderlo mejor, también lo hacemos."),
     ("¿Tenéis seguro?", "Sí, tenemos seguro de responsabilidad civil para todos los trabajos."),
     ("¿Usáis productos ecológicos?", "Siempre que se puede, sí."),
-    ("¿Hasta dónde vais?", "Albacete capital, la provincia y Castilla-La Mancha. Si tienes dudas, llámanos."),
+    ("¿Hasta dónde vais?", "Albacete y su provincia, Castilla-La Mancha, Murcia y Alicante. Si tienes dudas, llámanos."),
 ]
 
-def xy(lon, lat): return round((lon + 5.5) * 120), round((41.4 - lat) * 120)
+def xy(lon, lat): return round((lon + 5.5) * 110), round((41.4 - lat) * 110)
 CLM = [(-5.40,39.90),(-4.95,40.12),(-4.55,40.25),(-4.25,40.55),(-3.90,40.62),(-3.55,40.95),(-3.20,41.25),(-2.70,41.32),(-2.10,41.18),(-1.80,40.90),(-1.55,40.45),(-1.15,40.05),(-1.30,39.65),(-0.95,39.35),(-0.95,38.95),(-1.05,38.62),(-1.45,38.42),(-2.05,38.30),(-2.55,38.05),(-3.10,38.30),(-3.65,38.38),(-4.30,38.40),(-5.05,38.72),(-4.95,39.20),(-5.35,39.45)]
-CIUDADES = [("Toledo", -4.02, 39.86), ("Ciudad Real", -3.93, 38.98), ("Cuenca", -2.13, 40.07), ("Guadalajara", -3.17, 40.63)]
+MUR = [(-1.05,38.62),(-0.95,38.45),(-0.75,38.20),(-0.65,37.85),(-0.75,37.62),(-1.30,37.55),(-1.65,37.38),(-1.85,37.45),(-2.05,37.75),(-2.35,38.00),(-2.05,38.30),(-1.45,38.42)]
+ALI = [(-0.95,38.95),(-0.55,38.88),(-0.20,38.88),(0.20,38.75),(-0.05,38.55),(-0.40,38.35),(-0.55,38.15),(-0.65,37.85),(-0.75,38.20),(-0.95,38.45),(-1.05,38.62)]
+CIUDADES = [("Toledo", -4.02, 39.86), ("Ciudad Real", -3.93, 38.98), ("Cuenca", -2.13, 40.07), ("Guadalajara", -3.17, 40.63), ("Murcia", -1.13, 37.98), ("Alicante", -0.48, 38.35), ("Elche", -0.70, 38.27), ("Yecla", -1.12, 38.61), ("Villena", -0.87, 38.63), ("Cieza", -1.42, 38.24)]
+IZQ = {"Elche", "Cieza", "Yecla"}
 def mapa():
-    pts = " ".join(f"{x},{y}" for x, y in (xy(*p) for p in CLM))
+    poly = lambda pts: " ".join(f"{x},{y}" for x, y in (xy(*p) for p in pts))
     ax, ay = xy(-1.86, 38.99)
-    c = "".join(f'<circle class="punto" cx="{x}" cy="{y}" r="6"/><text x="{x+12}" y="{y+5}">{n}</text>' for n, x, y in ((n, *xy(lo, la)) for n, lo, la in CIUDADES))
-    return f"""<svg class="mapa" viewBox="0 0 560 420" role="img" aria-labelledby="mapa-t"><title id="mapa-t">Mapa de Castilla-La Mancha con Albacete destacado</title>
-<polygon class="region" points="{pts}"/>{c}
-<circle class="onda" cx="{ax}" cy="{ay}" r="78"/><circle class="onda" cx="{ax}" cy="{ay}" r="44"/>
-<circle class="casa" cx="{ax}" cy="{ay}" r="12"/><text class="t-casa" x="{ax-120}" y="{ay+40}">Albacete</text></svg>"""
+    c = ""
+    for n, lo, la in CIUDADES:
+        x, y = xy(lo, la)
+        tx = f'x="{x-10}" text-anchor="end"' if n in IZQ else f'x="{x+10}"'
+        c += f'<circle class="punto" cx="{x}" cy="{y}" r="5"/><text {tx} y="{y+5}">{n}</text>'
+    return f"""<svg class="mapa" viewBox="0 0 650 460" role="img" aria-labelledby="mapa-t"><title id="mapa-t">Mapa de Castilla-La Mancha, Murcia y Alicante con Albacete en el centro de la zona de trabajo</title>
+<polygon class="region" points="{poly(CLM)}"/><polygon class="region" points="{poly(MUR)}"/><polygon class="region" points="{poly(ALI)}"/>
+<circle class="onda" cx="{ax}" cy="{ay}" r="150"/><circle class="onda" cx="{ax}" cy="{ay}" r="90"/>
+<circle class="casa" cx="{ax}" cy="{ay}" r="11"/><text class="t-casa" x="{ax-14}" y="{ay-18}" text-anchor="end">Albacete</text>{c}
+<text class="t-region" x="{xy(-3.6,39.6)[0]}" y="{xy(-3.6,39.6)[1]}">Castilla-La Mancha</text><text class="t-region" x="{xy(-2.0,37.6)[0]}" y="{xy(-2.0,37.6)[1]}" text-anchor="end">Región de Murcia</text><text class="t-region" x="{xy(0.15,38.95)[0]}" y="{xy(0.15,38.95)[1]}" text-anchor="end">Alicante</text></svg>"""
 
 def index():
     caps_fotos = "".join(img(k, 1200, lazy=(i > 0)) for i, (k, _, _) in enumerate(CAPS))
@@ -142,8 +150,8 @@ def index():
   <div class="portada-foto">{img("portada", 2000, lazy=False)}</div>
   <div class="wrap">
     <span class="etiqueta entra" style="--d:.05s">Visita y presupuesto sin coste</span>
-    <h1>{h1_palabras("Tu jardín siempre en las mejores manos")}</h1>
-    <p class="frase entra">Limpiamos, cuidamos y vendemos parcelas, fincas y jardines en Albacete, su provincia y Castilla-La Mancha.</p>
+    <h1>{h1_palabras("Tu parcela limpia, cuidada y sin preocupaciones")}</h1>
+    <p class="frase entra">Limpiamos, cuidamos y vendemos parcelas, fincas y jardines en Albacete, Castilla-La Mancha, Murcia y Alicante.</p>
     <div class="acciones entra" style="--d:.75s"><a class="btn btn-ocre" href="{WA}">{wa()}Escríbenos por WhatsApp</a><a class="btn btn-borde" href="{TEL_HREF}">{TEL_SVG}Llamar al {TEL}</a></div>
   </div>
 </section>
@@ -188,7 +196,7 @@ def index():
 </div></section>
 
 <section class="sec oscuro" id="zona"><div class="wrap zona">
-  <div class="aparece"><h2>Albacete, su provincia y Castilla‑La Mancha</h2><p class="lead">Trabajamos en Albacete capital, en los pueblos de la provincia y en el resto de Castilla-La Mancha. Si tu parcela está más lejos, pregúntanos.</p></div>
+  <div class="aparece"><h2>De Albacete a Levante</h2><p class="lead">Trabajamos en Albacete y su provincia, en toda Castilla-La Mancha y en Murcia y Alicante: Yecla, Jumilla, Cieza, Murcia, Villena, Elda, Elche, Alicante y sus alrededores. ¿Tu pueblo no sale? Llámanos y lo hablamos.</p></div>
   {mapa()}
 </div></section>
 
