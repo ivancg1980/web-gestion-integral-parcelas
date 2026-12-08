@@ -105,15 +105,16 @@ SERV = [  # (foto, título, texto, clase) · elegidos por Ivan, bloque 4
 ADEMAS = ["Césped natural, artificial y siembra", "Setos perfilados y recortados", "Plantaciones y paisajismo", "Piscinas: pintura, limpieza y puesta a punto",
           "Tratamientos contra plagas y malas hierbas", "Desbroces para prevenir incendios", "Hierba entre adoquines y limpieza de suelos", "Vallados",
           "Pequeñas reparaciones: albañilería, fontanería y electricidad", "Leña de olivo, almendro y carrasca a domicilio"]
-FAQ = [
-    ("¿Cuánto cuesta la primera visita?", "Nada. Vamos, vemos el terreno y te decimos qué haríamos y cuánto cuesta."),
-    ("¿Qué incluye el mantenimiento?", "Lo que necesite tu parcela: césped, setos, podas, riego, limpieza y tratamientos. Lo ajustamos contigo."),
-    ("¿Cada cuánto venís?", "Lo normal es una vez al mes, pero depende del jardín y de la época del año."),
-    ("¿Trabajáis con comunidades de vecinos?", "Sí. Hacemos un plan para cada comunidad y tienes un solo contacto para todo."),
-    ("¿Cómo funciona lo de vender mi terreno?", "Nos cuentas qué tienes, lo vemos y buscamos comprador. Si hace falta limpiarlo antes para venderlo mejor, también lo hacemos."),
-    ("¿Tenéis seguro?", "Sí, tenemos seguro de responsabilidad civil para todos los trabajos."),
-    ("¿Usáis productos ecológicos?", "Siempre que se puede, sí."),
-    ("¿Hasta dónde vais?", "Albacete y su provincia, Castilla-La Mancha, Murcia y Alicante. Si tienes dudas, llámanos."),
+FAQ = [  # bloque 7, ideas de Ivan
+    ("¿Cuánto cuesta venir a ver mi parcela?", "Nada. Vamos, te aconsejamos lo que de verdad necesita y te damos precio sin compromiso."),
+    ("¿Qué incluye el mantenimiento?", "Solo lo que tu parcela necesita y tú quieres, nada más. Te decimos qué haríamos, tú eliges y no pagas por trabajos que no hacen falta."),
+    ("¿Cada cuánto venís?", "Cuando hace falta. Cada parcela pide unos cuidados distintos según el jardín y la época del año. Antes de empezar te decimos cada cuánto conviene ir y cuánto cuesta, y tú decides."),
+    ("¿Trabajáis con comunidades de vecinos?", "Sí. Hacemos un plan para cada comunidad, con visitas fijas y una sola persona de contacto."),
+    ("¿Me ayudáis a vender mi terreno?", "Sí. Lo dejamos limpio para que luzca, le buscamos comprador y te acompañamos hasta cerrar."),
+    ("¿Tenéis seguro?", "Sí, de responsabilidad civil para todos los trabajos. Tú tranquilo."),
+    ("¿Usáis productos ecológicos?", "Sí, les damos preferencia siempre que es posible."),
+    ("¿Cuándo conviene desbrozar?", "Cuanto antes. Una parcela limpia evita el riesgo de incendio, las plagas y los problemas con los vecinos."),
+    ("¿Hasta dónde vais?", "De Albacete a Levante: toda Castilla-La Mancha, Murcia y Alicante. Si estás en otra zona, llámanos y lo hablamos."),
 ]
 
 def xy(lon, lat): return round((lon + 5.5) * 110), round((41.4 - lat) * 110)
