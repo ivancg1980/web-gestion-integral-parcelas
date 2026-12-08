@@ -224,7 +224,7 @@ def index():
 </div></section>
 
 <section class="sec cierre"><div class="wrap aparece">
-  <h2 class="t-verde">Una llamada y te olvidas de la parcela</h2>
+  <h2 class="t-verde">Una llamada y solo tendrás que disfrutar tu parcela</h2>
   <a class="tel-grande en-claro" href="{TEL_HREF}">{TEL}</a>
   <div class="acciones"><a class="btn btn-ocre" href="{WA}">{wa()}WhatsApp</a><a class="btn btn-linea" href="{TEL_HREF}">{TEL_SVG}Llamar</a><a class="btn btn-linea" href="mailto:{MAIL}">{MAIL_SVG}Enviar un correo</a></div>
 </div></section>
