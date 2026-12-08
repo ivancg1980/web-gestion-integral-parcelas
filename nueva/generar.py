@@ -69,7 +69,7 @@ def cabecera(fija=False, inicio=""):
     return f"""<header class="cab{' compacta' if fija else ''}"{' data-fija="si"' if fija else ''}><div class="wrap">
   <a class="logo" href="{inicio or '#inicio'}" aria-label="Gestión Integral de Parcelas, inicio"><img class="l-cla" src="assets/img/logo-horizontal-blanco.svg" alt="" width="641" height="204"><img class="l-osc" src="assets/img/logo-horizontal.svg" alt="" width="641" height="204"></a>
   <nav id="menu" aria-label="Principal"><ul>
-    <li><a href="{inicio}#servicios">Servicios</a></li><li><a href="{inicio}#como-trabajamos">Cómo trabajamos</a></li><li><a href="{inicio}#trabajos">Trabajos</a></li><li><a href="{inicio}#preguntas">Preguntas</a></li><li><a href="{inicio}#contacto">Contacto</a></li>
+    <li><a href="{inicio}#servicios">Servicios</a></li><li><a href="{inicio}#trabajos">Trabajos</a></li><li><a href="{inicio}#vender">Vender tu terreno</a></li><li><a href="{inicio}#preguntas">Preguntas</a></li><li><a href="{inicio}#contacto">Presupuesto gratis</a></li>
   </ul></nav>
   <a class="btn btn-ocre btn-cab" href="{WA}">{wa()}WhatsApp</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
@@ -91,7 +91,7 @@ def h1_palabras(t):
 
 CAPS = [
     ("adecuacion", "De solar abandonado a parcela lista", "Desbrozamos, limpiamos, vallamos y dejamos el riego y el césped funcionando."),
-    ("mantenimiento", "Tú disfrutas, nosotros nos encargamos", "Vamos cada mes y el jardín está siempre a punto, sin que tengas que acordarte."),
+    ("mantenimiento", "Tú disfrutas, nosotros nos encargamos", "Vamos cuando hace falta y el jardín está siempre a punto, sin que tengas que acordarte."),
 ]
 SERV = [  # (foto, título, texto, clase) · elegidos por Ivan, bloque 4
     ("limpieza", "Limpieza de parcelas", "Parcela limpia y lista para usar. Quitamos lo que sobra y la dejamos como el primer día.", "c-grande"),
@@ -210,7 +210,7 @@ def index():
 </div></section>
 
 <section class="sec oscuro" id="contacto"><div class="wrap cita">
-  <div class="aparece"><h2>Pide tu presupuesto gratis</h2><p class="lead">Déjanos tus datos, vamos a verla y te decimos qué haríamos y cuánto cuesta. Tú decides.</p></div>
+  <div class="aparece"><h2>Pide tu presupuesto gratis</h2><p class="lead">Déjanos tus datos, vamos a ver tu parcela y te decimos qué haríamos y cuánto cuesta. Tú decides.</p></div>
   <form class="form aparece" id="form-cita" novalidate>
     <label>Nombre<input name="nombre" autocomplete="name" required aria-describedby="e-nombre"><span class="error" id="e-nombre" aria-live="polite"></span></label>
     <label>Teléfono<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-telefono" placeholder="600 000 000"><span class="error" id="e-telefono" aria-live="polite"></span></label>
@@ -224,7 +224,7 @@ def index():
 </div></section>
 
 <section class="sec cierre"><div class="wrap aparece">
-  <h2 class="t-verde">¿Hablamos de tu parcela?</h2>
+  <h2 class="t-verde">Una llamada y te olvidas de la parcela</h2>
   <a class="tel-grande en-claro" href="{TEL_HREF}">{TEL}</a>
   <div class="acciones"><a class="btn btn-ocre" href="{WA}">{wa()}WhatsApp</a><a class="btn btn-linea" href="{TEL_HREF}">{TEL_SVG}Llamar</a><a class="btn btn-linea" href="mailto:{MAIL}">{MAIL_SVG}Enviar un correo</a></div>
 </div></section>
