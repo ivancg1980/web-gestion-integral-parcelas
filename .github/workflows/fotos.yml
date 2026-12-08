@@ -1,0 +1,29 @@
+name: Descargar fotos de archivo
+on:
+  push:
+    branches: [main]
+    paths: [fotos-candidatas.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar de Unsplash
+        run: |
+          mkdir -p fotos-stock
+          while read id nombre; do
+            [ -z "$id" ] && continue
+            [ -f "fotos-stock/$nombre.jpg" ] && continue
+            curl -sfL "https://images.unsplash.com/photo-$id?auto=format&fit=crop&fm=jpg&q=72&w=1800" -o "fotos-stock/$nombre.jpg" || echo "FALLA $id $nombre"
+          done < fotos-candidatas.txt
+          ls -la fotos-stock
+      - name: Guardar
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add fotos-stock
+          git diff --cached --quiet || git commit -m "Fotos de archivo descargadas"
+          git push
