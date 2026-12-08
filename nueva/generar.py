@@ -188,7 +188,7 @@ def index():
 <section class="sec" id="mario"><div class="wrap mario">
   <img class="aparece" src="assets/img/mario.jpg" alt="Mario Sotos cortando el césped de un jardín" width="998" height="1468" loading="lazy">
   <div class="aparece"><h2>Mario Sotos</h2>
-    <blockquote>Soy Mario y llevo unos 10 años cuidando parcelas y jardines en Albacete. Cuando me llamas, hablas conmigo, vengo yo a ver el terreno y te digo qué haría y cuánto cuesta, sin compromiso.</blockquote>
+    <blockquote>Soy Mario y aquí no hay centralitas: me llamas, hablas conmigo y voy yo a ver tu parcela. Llevo 10 años en esto, de Albacete a Levante, así que te aconsejo lo que de verdad necesita, sin venderte de más, y te doy precio sin compromiso.</blockquote>
     <ul class="datos"><li>Unos 10 años de oficio</li><li>Seguro de responsabilidad civil</li><li>Podas en altura con técnicas de escalada</li></ul>
   </div>
 </div></section>
