@@ -107,7 +107,7 @@
       const malos = campos.filter(c => !comprueba(c));
       if (malos.length) { malos[0].focus(); return; }
       const d = Object.fromEntries(new FormData(f));
-      const texto = `Hola, soy ${d.nombre}. Quiero pedir una visita.\nQué necesito: ${d.servicio}\nPueblo: ${d.pueblo}\nTeléfono: ${d.telefono}` + (d.mensaje ? `\n${d.mensaje}` : '');
+      const texto = `Hola, soy ${d.nombre}. Quiero pedir presupuesto.\nQué necesito: ${d.servicio}\nPueblo: ${d.pueblo}\nTeléfono: ${d.telefono}` + (d.mensaje ? `\n${d.mensaje}` : '');
       const g = f.querySelector('.gracias');
       g.textContent = `Gracias, ${d.nombre.trim().split(' ')[0]}. Se abre WhatsApp con tus datos para que nos los envíes.`;
       g.hidden = false;

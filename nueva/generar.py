@@ -210,15 +210,15 @@ def index():
 </div></section>
 
 <section class="sec oscuro" id="contacto"><div class="wrap cita">
-  <div class="aparece"><h2>Pide tu visita sin coste</h2><p class="lead">Déjanos tus datos y te llamamos para quedar.</p></div>
+  <div class="aparece"><h2>Pide tu presupuesto gratis</h2><p class="lead">Déjanos tus datos, vamos a verla y te decimos qué haríamos y cuánto cuesta. Tú decides.</p></div>
   <form class="form aparece" id="form-cita" novalidate>
     <label>Nombre<input name="nombre" autocomplete="name" required aria-describedby="e-nombre"><span class="error" id="e-nombre" aria-live="polite"></span></label>
     <label>Teléfono<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-telefono" placeholder="600 000 000"><span class="error" id="e-telefono" aria-live="polite"></span></label>
-    <label>¿Qué necesitas?<select name="servicio"><option>Limpieza o desbroce</option><option>Mantenimiento de jardín</option><option>Poda o tala</option><option>Riego</option><option>Comunidad de vecinos</option><option>Vender o comprar un terreno</option><option>Otra cosa</option></select></label>
+    <label>¿Qué necesitas?<select name="servicio"><option>Limpieza de parcela</option><option>Desbroce</option><option>Poda o tala</option><option>Riego</option><option>Recogida de hojas</option><option>Mantenimiento del jardín</option><option>Comunidad de vecinos</option><option>Vender mi terreno</option><option>Otra cosa</option></select></label>
     <label>Pueblo<input name="pueblo" autocomplete="address-level2" required aria-describedby="e-pueblo"><span class="error" id="e-pueblo" aria-live="polite"></span></label>
     <label class="ancho">Mensaje (opcional)<textarea name="mensaje"></textarea></label>
     <p class="legal ancho">Usamos tus datos solo para contestarte. <a href="#">Privacidad</a></p>
-    <div class="ancho"><button class="btn btn-ocre" type="submit">Pedir visita {FLECHA}</button></div>
+    <div class="ancho"><button class="btn btn-ocre" type="submit">Quiero mi presupuesto {FLECHA}</button></div>
     <p class="gracias" role="status" hidden></p>
   </form>
 </div></section>
