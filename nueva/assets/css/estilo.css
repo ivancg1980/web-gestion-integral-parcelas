@@ -233,7 +233,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .mapa .onda{fill:none;stroke:var(--ocre);stroke-width:2;transform-box:fill-box;transform-origin:center}
 .mapa text{fill:var(--cal);font:600 15px var(--f-texto)}
 .mapa .t-casa{font:700 22px var(--f-display);fill:var(--ocre)}
-.mapa .t-region{font:600 14px var(--f-texto);fill:var(--verde-claro);opacity:.8}
+.mapa .t-region{font:700 18px var(--f-display);fill:var(--cal)}
 .mapa .onda{opacity:.9}
 @media (max-width:800px){.zona{grid-template-columns:minmax(0,1fr)}}
 
