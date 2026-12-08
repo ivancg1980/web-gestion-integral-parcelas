@@ -337,3 +337,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .btn-verde-solido{background:var(--verde);color:var(--cal)}
 .btn-verde-solido:hover{background:var(--tinta)}
 @media (max-width:760px){.venta-in{grid-template-columns:minmax(0,1fr)}.venta .btn{justify-self:start}}
+
+/* Páginas legales y casilla */
+.legal-txt{padding-bottom:var(--sec);max-width:calc(72ch + 2 * var(--gut))}
+.legal-txt h2{font-size:var(--t-3);color:var(--verde);margin:40px 0 12px}
+.legal-txt p,.legal-txt li{color:var(--tinta-2)}
+.legal-txt ul{padding-left:20px;display:grid;gap:4px;margin-top:12px}
+.form .casilla{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:start;font-weight:400;font-size:var(--t-peq);color:var(--verde-claro)}
+.form .casilla input{width:22px;height:22px;min-height:0;margin-top:2px;padding:0;accent-color:var(--ocre)}
+.form .casilla a{color:var(--cal)}
+.form .casilla .error{grid-column:2}

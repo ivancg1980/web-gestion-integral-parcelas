@@ -87,18 +87,20 @@
     const reglas = {
       nombre: v => v.trim().length >= 2 || 'Escribe tu nombre para saber a quién llamar.',
       telefono: v => /^[+\d][\d\s]{8,}$/.test(v.trim()) || 'Revisa el teléfono: faltan números o hay alguno de más.',
-      pueblo: v => v.trim().length >= 2 || 'Dinos el pueblo para organizar la visita.'
+      pueblo: v => v.trim().length >= 2 || 'Dinos el pueblo para organizar la visita.',
+      acepto: v => v === true || 'Marca la casilla para que podamos contestarte.'
     };
     const comprueba = campo => {
       const regla = reglas[campo.name]; if (!regla) return true;
-      const r = regla(campo.value), err = document.getElementById('e-' + campo.name);
+      const r = regla(campo.type === 'checkbox' ? campo.checked : campo.value), err = document.getElementById('e-' + campo.name);
       const ok = r === true;
       campo.setAttribute('aria-invalid', ok ? 'false' : 'true');
       err.textContent = ok ? '' : r;
       return ok;
     };
     f.querySelectorAll('input').forEach(c => {
-      c.addEventListener('blur', () => { if (c.value) comprueba(c); });
+      c.addEventListener('blur', () => { if (c.type !== 'checkbox' && c.value) comprueba(c); });
+      c.addEventListener('change', () => { if (c.type === 'checkbox') comprueba(c); });
       c.addEventListener('input', () => { if (c.getAttribute('aria-invalid') === 'true') comprueba(c); });
     });
     f.addEventListener('submit', e => {

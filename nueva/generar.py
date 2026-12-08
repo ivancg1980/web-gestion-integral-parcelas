@@ -80,7 +80,7 @@ def pie_y_fijos():
     return f"""<footer class="pie"><div class="wrap">
   <div><strong>Gestión Integral de Parcelas</strong><p>Mario Sotos. Albacete, Castilla-La Mancha, Murcia y Alicante.</p><p style="margin-top:12px">Fotos provisionales de <a href="https://unsplash.com">Unsplash</a>.</p></div>
   <ul><li><a href="{TEL_HREF}">{TEL}</a></li><li><a href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{IG}">Instagram</a></li><li><a href="{FB}">Facebook</a></li></ul>
-  <ul><li><a href="#">Aviso legal</a></li><li><a href="#">Privacidad</a></li><li><a href="#">Cookies</a></li></ul>
+  <ul><li><a href="aviso-legal.html">Aviso legal</a></li><li><a href="privacidad.html">Privacidad</a></li><li><a href="cookies.html">Cookies</a></li></ul>
 </div></footer>
 <a class="wa-flota" href="{WA}" aria-label="Escríbenos por WhatsApp">{wa(30)}</a>
 <div class="barra-movil"><a class="btn btn-verde" href="{TEL_HREF}">{TEL_SVG}Llamar</a><a class="btn btn-ocre" href="{WA}">{wa()}WhatsApp</a></div>
@@ -217,7 +217,7 @@ def index():
     <label>¿Qué necesitas?<select name="servicio"><option>Limpieza de parcela</option><option>Desbroce</option><option>Poda o tala</option><option>Riego</option><option>Recogida de hojas</option><option>Mantenimiento del jardín</option><option>Comunidad de vecinos</option><option>Vender mi terreno</option><option>Otra cosa</option></select></label>
     <label>Pueblo<input name="pueblo" autocomplete="address-level2" required aria-describedby="e-pueblo"><span class="error" id="e-pueblo" aria-live="polite"></span></label>
     <label class="ancho">Mensaje (opcional)<textarea name="mensaje"></textarea></label>
-    <p class="legal ancho">Usamos tus datos solo para contestarte. <a href="#">Privacidad</a></p>
+    <label class="ancho casilla"><input type="checkbox" name="acepto" aria-describedby="e-acepto"> <span>He leído la <a href="privacidad.html">política de privacidad</a> y acepto que usemos mis datos solo para contestarme.</span><span class="error" id="e-acepto" aria-live="polite"></span></label>
     <div class="ancho"><button class="btn btn-ocre" type="submit">Quiero mi presupuesto {FLECHA}</button></div>
     <p class="gracias" role="status" hidden></p>
   </form>
@@ -248,4 +248,64 @@ def trabajos():
 
 (AQUI / "index.html").write_text(index(), encoding="utf-8")
 (AQUI / "trabajos.html").write_text(trabajos(), encoding="utf-8")
+
+R = "[%s]"
+TITULAR = R % "Nombre y apellidos del titular o razón social"
+NIF = R % "NIF / CIF"
+DIR = R % "Dirección completa"
+REG = R % "Datos registrales, solo si es una sociedad"
+
+def pagina_legal(archivo, titulo, cuerpo):
+    html = HEAD.format(titulo=f"{titulo} · Gestión Integral de Parcelas", mail=MAIL, ig=IG, fb=FB) + cabecera(fija=True, inicio="index.html") + f"""<main id="contenido">
+<section class="wrap pag-cab"><h1>{titulo}</h1><p class="lead">Última actualización: diciembre de 2026.</p></section>
+<article class="wrap legal-txt">{cuerpo}</article>
+</main>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js" defer></script>
+</body>
+</html>
+"""
+    (AQUI / archivo).write_text(html, encoding="utf-8")
+
+AVISO = f"""
+<h2>Datos del titular</h2>
+<p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), te informamos de que esta web es de:</p>
+<ul><li>Titular: {TITULAR}</li><li>Nombre comercial: Gestión Integral de Parcelas</li><li>NIF: {NIF}</li><li>Domicilio: {DIR}</li><li>Teléfono: {TEL}</li><li>Correo: <a href="mailto:{MAIL}">{MAIL}</a></li><li>{REG}</li></ul>
+<h2>Uso de la web</h2>
+<p>Al navegar por esta web aceptas usarla de forma lícita y sin dañar sus contenidos ni a terceros. Los textos, el logotipo y el diseño son de Gestión Integral de Parcelas o tiene permiso para usarlos. No se pueden copiar ni reutilizar sin autorización. Las fotos marcadas como provisionales son de Unsplash y se usan bajo su licencia.</p>
+<h2>Responsabilidad</h2>
+<p>Intentamos que la información de la web sea correcta y esté al día, pero no garantizamos que no haya errores. Los precios y plazos se confirman siempre en el presupuesto. No respondemos del contenido de webs de terceros a las que enlazamos, como WhatsApp, Instagram o Facebook.</p>
+<h2>Ley aplicable</h2>
+<p>Esta web se rige por la ley española. Para cualquier conflicto, las partes se someten a los juzgados y tribunales que correspondan según la ley.</p>
+"""
+
+PRIV = f"""
+<h2>Quién trata tus datos</h2>
+<p>{TITULAR}, con NIF {NIF} y domicilio en {DIR}. Teléfono {TEL}, correo <a href="mailto:{MAIL}">{MAIL}</a>.</p>
+<h2>Qué datos tratamos y para qué</h2>
+<p>Solo los que nos das tú cuando nos escribes por el formulario, por WhatsApp, por teléfono o por correo: nombre, teléfono, pueblo, el servicio que te interesa y lo que nos cuentes en el mensaje. Los usamos para contestarte, ir a ver tu parcela, darte presupuesto y, si nos contratas, hacer el trabajo y facturarlo.</p>
+<h2>Base legal</h2>
+<p>Tu consentimiento al escribirnos y la aplicación de medidas precontractuales a petición tuya (el presupuesto). Si nos contratas, la ejecución del contrato y nuestras obligaciones fiscales y contables.</p>
+<h2>Cómo nos llegan los datos del formulario</h2>
+<p>El formulario no guarda nada en esta web. Al pulsar el botón se abre WhatsApp con tus datos ya escritos y eres tú quien decide enviarlos. A partir de ahí el mensaje viaja por WhatsApp, un servicio de Meta Platforms con su propia política de privacidad.</p>
+<h2>Cuánto tiempo los guardamos</h2>
+<p>Mientras hablamos contigo sobre el presupuesto y, si no nos contratas, un máximo de un año. Si hay trabajo, el tiempo que obliga la ley para facturas y contabilidad.</p>
+<h2>A quién se los damos</h2>
+<p>A nadie, salvo obligación legal o a nuestra gestoría para la facturación. No vendemos ni cedemos datos.</p>
+<h2>Tus derechos</h2>
+<p>Puedes pedir ver, corregir o borrar tus datos, oponerte a que los usemos, limitar su uso o llevártelos, escribiendo a <a href="mailto:{MAIL}">{MAIL}</a>. Si crees que no los tratamos bien, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es">aepd.es</a>).</p>
+"""
+
+COOK = f"""
+<h2>Esta web no usa cookies</h2>
+<p>No instalamos cookies propias ni de terceros para analizar tu visita ni para publicidad, así que no te pedimos permiso al entrar.</p>
+<h2>Qué carga de fuera</h2>
+<p>Las fotos provisionales se cargan desde Unsplash. Los botones de WhatsApp, Instagram y Facebook solo te llevan a esos servicios cuando los pulsas; a partir de ahí se aplican sus propias políticas de cookies.</p>
+<h2>Si esto cambia</h2>
+<p>Si algún día añadimos estadísticas de visitas u otras cookies, actualizaremos esta página y te pediremos permiso antes de instalarlas.</p>
+"""
+
+pagina_legal("aviso-legal.html", "Aviso legal", AVISO)
+pagina_legal("privacidad.html", "Política de privacidad", PRIV)
+pagina_legal("cookies.html", "Política de cookies", COOK)
+
 print("ok")
