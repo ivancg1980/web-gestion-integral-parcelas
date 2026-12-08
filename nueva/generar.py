@@ -1,0 +1,239 @@
+"""Genera index.html y trabajos.html de la web nueva. Uso: python3 generar.py (desde esta carpeta)."""
+import pathlib
+AQUI = pathlib.Path(__file__).parent
+
+TEL, TEL_HREF = "695 191 696", "tel:+34695191696"
+WA = "https://wa.me/34695191696?text=Hola%2C%20quer%C3%ADa%20pedir%20una%20visita%20para%20mi%20parcela."
+MAIL = "gestionintegraldeparcelas@gmail.com"
+IG = "https://www.instagram.com/gestionintegraldeparcelas_ms/"
+FB = "https://www.facebook.com/share/1F9PcRMspE/"
+
+WA_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="{s}" height="{s}"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>'
+TEL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg>'
+FLECHA = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>'
+MAIL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>'
+
+def wa(s=20): return WA_SVG.format(s=s)
+
+# Fotos de archivo (Unsplash, uso libre) con copia local si no cargan. Se cambian por las de Mario.
+U = "https://images.unsplash.com/photo-{id}?auto=format&fit=crop&q=70&w={w}"
+FOTO = {
+    "portada":     ("1717329663669-ae3650814c74", "hero-ancho.jpg", "Casa con columnas rodeada de un jardín cuidado"),
+    "adecuacion":  ("1786966177352-eb2830b47d1a", "desbroce.jpg", "Terreno con hierba alta y seca antes de limpiarlo"),
+    "mantenimiento": ("1734303023491-db8037a21f09", "cesped.jpg", "Hombre cortando el césped con una cortacésped"),
+    "venta":       ("1767022088159-d05a1e84d737", "jardin.jpg", "Colinas con olivos y campos de secano"),
+    "antes":       ("1788594809153-e2b9880fc873", "desbroce.jpg", "Parcela con hierba alta"),
+    "despues":     ("1764969370921-7c8df49171cd", "cesped.jpg", "Césped recién cortado al sol"),
+    "limpieza":    ("1558904541-efa843a96f01", "cesped.jpg", "Césped verde y limpio"),
+    "riego":       ("1541955193702-9ca03b1bb11a", "riego.jpg", "Aspersor regando junto a un árbol"),
+    "poda":        ("1765064519883-651c506ec70d", "poda.jpg", "Podador en altura con arnés en un árbol grande"),
+    "hojas":       ("1634081727680-fa43e3237d5a", "hojas.jpg", "Rastrillo sobre un montón de hojas secas"),
+    "desbroces":   ("1689728318937-17d24bc0a65c", "desbroce.jpg", "Hombre desbrozando con una desbrozadora"),
+    "fincas":      ("1565959269841-a4fe0b077a08", "jardin.jpg", "Finca con árboles en un día de sol"),
+    "comunidades": ("1745057305694-dce726cfcf37", "jardin.jpg", "Escaleras de piedra entre árboles en un jardín"),
+    "banda":       ("1608194203349-d29d97fc87cb", "hero-ancho.jpg", "Árboles en un campo bajo un cielo con nubes"),
+}
+
+ONERR = "this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.local"
+
+def img(clave, w=1200, cls="", lazy=True, extra=""):
+    i, local, alt = FOTO[clave]
+    c = f' class="{cls}"' if cls else ""
+    l = ' loading="lazy"' if lazy else ' fetchpriority="high"'
+    return (f'<img{c} src="{U.format(id=i, w=w)}" srcset="{U.format(id=i, w=w//2)} {w//2}w, {U.format(id=i, w=w)} {w}w" '
+            f'sizes="(max-width:900px) 100vw, {min(w,1200)}px" data-local="assets/img/{local}" alt="{alt}" width="1200" height="800" decoding="async" onerror="{ONERR}"{l}{extra}>')
+
+HEAD = """<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{titulo}</title>
+<meta name="description" content="Desbroces, jardinería, podas en altura, riego y venta de terrenos en Albacete y provincia. Visita y presupuesto sin coste. Llama o escribe al 695 191 696.">
+<meta name="theme-color" content="#143F1E">
+<meta property="og:title" content="Gestión Integral de Parcelas · Jardinería y terrenos en Albacete">
+<meta property="og:description" content="Limpiamos, cuidamos y vendemos parcelas, fincas y jardines. Visita y presupuesto sin coste.">
+<meta property="og:image" content="https://images.unsplash.com/photo-1717329663669-ae3650814c74?auto=format&fit=crop&q=70&w=1200">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/simbolo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="assets/css/estilo.css">
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Provincia de Albacete","Castilla-La Mancha"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+"""
+
+def cabecera(fija=False, inicio=""):
+    return f"""<header class="cab{' compacta' if fija else ''}"{' data-fija="si"' if fija else ''}><div class="wrap">
+  <a class="logo" href="{inicio or '#inicio'}" aria-label="Gestión Integral de Parcelas, inicio"><img class="l-cla" src="assets/img/logo-horizontal-blanco.svg" alt="" width="641" height="204"><img class="l-osc" src="assets/img/logo-horizontal.svg" alt="" width="641" height="204"></a>
+  <nav id="menu" aria-label="Principal"><ul>
+    <li><a href="{inicio}#servicios">Servicios</a></li><li><a href="{inicio}#como-trabajamos">Cómo trabajamos</a></li><li><a href="{inicio}#trabajos">Trabajos</a></li><li><a href="{inicio}#preguntas">Preguntas</a></li><li><a href="{inicio}#contacto">Contacto</a></li>
+  </ul></nav>
+  <a class="btn btn-ocre btn-cab" href="{WA}">{wa()}WhatsApp</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+</div></header>
+"""
+
+def pie_y_fijos():
+    return f"""<footer class="pie"><div class="wrap">
+  <div><strong>Gestión Integral de Parcelas</strong><p>Mario Sotos. Albacete, su provincia y Castilla-La Mancha.</p><p style="margin-top:12px">Fotos provisionales de <a href="https://unsplash.com">Unsplash</a>.</p></div>
+  <ul><li><a href="{TEL_HREF}">{TEL}</a></li><li><a href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{IG}">Instagram</a></li><li><a href="{FB}">Facebook</a></li></ul>
+  <ul><li><a href="#">Aviso legal</a></li><li><a href="#">Privacidad</a></li><li><a href="#">Cookies</a></li></ul>
+</div></footer>
+<a class="wa-flota" href="{WA}" aria-label="Escríbenos por WhatsApp">{wa(30)}</a>
+<div class="barra-movil"><a class="btn btn-verde" href="{TEL_HREF}">{TEL_SVG}Llamar</a><a class="btn btn-ocre" href="{WA}">{wa()}WhatsApp</a></div>
+"""
+
+def h1_palabras(t):
+    return " ".join(f'<span class="palabra" style="--i:{i}">{p}</span>' for i, p in enumerate(t.split()))
+
+CAPS = [
+    ("adecuacion", "Adecuación", "Lo dejamos listo. Desbrozamos, limpiamos, vallamos y preparamos el riego y el césped."),
+    ("mantenimiento", "Mantenimiento", "Lo mantenemos cuidado. Vamos cada mes, o cuando haga falta, para que el jardín no se te escape de las manos."),
+    ("venta", "Venta", "Y si llega el momento, te ayudamos a venderlo. Buscamos comprador para tu terreno o parcela y te acompañamos en todo el proceso."),
+]
+SERV = [  # (foto, título, texto, clase) · los 5 primeros son textos del calendario
+    ("limpieza", "Limpieza general de zonas verdes", "Mantenemos tu parcela limpia y cuidada.", "c-grande"),
+    ("riego", "Instalación y mantenimiento de riego", "Riego eficiente, jardines más verdes.", ""),
+    ("poda", "Tala y poda de árboles en altura", "Trabajo seguro y profesional.", ""),
+    ("hojas", "Limpieza de hojas", "Retirada y gestión de hojas y restos vegetales.", ""),
+    ("desbroces", "Desbroces y limpiezas", "Parcelas y terrenos siempre a punto.", ""),
+    ("fincas", "Fincas", "Talas controladas y cuidado del monte para que la finca siga sana año tras año.", "c-ancha"),
+    ("comunidades", "Comunidades de vecinos", "Jardines y zonas comunes con un plan para cada comunidad y una sola persona a la que llamar.", "c-ancha"),
+]
+ADEMAS = ["Césped natural, artificial y siembra", "Setos perfilados y recortados", "Plantaciones y paisajismo", "Piscinas: pintura, limpieza y puesta a punto",
+          "Tratamientos contra plagas y malas hierbas", "Desbroces para prevenir incendios", "Hierba entre adoquines y limpieza de suelos", "Vallados",
+          "Pequeñas reparaciones: albañilería, fontanería y electricidad", "Leña de olivo, almendro y carrasca a domicilio"]
+FAQ = [
+    ("¿Cuánto cuesta la primera visita?", "Nada. Vamos, vemos el terreno y te decimos qué haríamos y cuánto cuesta."),
+    ("¿Qué incluye el mantenimiento?", "Lo que necesite tu parcela: césped, setos, podas, riego, limpieza y tratamientos. Lo ajustamos contigo."),
+    ("¿Cada cuánto venís?", "Lo normal es una vez al mes, pero depende del jardín y de la época del año."),
+    ("¿Trabajáis con comunidades de vecinos?", "Sí. Hacemos un plan para cada comunidad y tienes un solo contacto para todo."),
+    ("¿Cómo funciona lo de vender mi terreno?", "Nos cuentas qué tienes, lo vemos y buscamos comprador. Si hace falta limpiarlo antes para venderlo mejor, también lo hacemos."),
+    ("¿Tenéis seguro?", "Sí, tenemos seguro de responsabilidad civil para todos los trabajos."),
+    ("¿Usáis productos ecológicos?", "Siempre que se puede, sí."),
+    ("¿Hasta dónde vais?", "Albacete capital, la provincia y Castilla-La Mancha. Si tienes dudas, llámanos."),
+]
+
+def xy(lon, lat): return round((lon + 5.5) * 120), round((41.4 - lat) * 120)
+CLM = [(-5.40,39.90),(-4.95,40.12),(-4.55,40.25),(-4.25,40.55),(-3.90,40.62),(-3.55,40.95),(-3.20,41.25),(-2.70,41.32),(-2.10,41.18),(-1.80,40.90),(-1.55,40.45),(-1.15,40.05),(-1.30,39.65),(-0.95,39.35),(-0.95,38.95),(-1.05,38.62),(-1.45,38.42),(-2.05,38.30),(-2.55,38.05),(-3.10,38.30),(-3.65,38.38),(-4.30,38.40),(-5.05,38.72),(-4.95,39.20),(-5.35,39.45)]
+CIUDADES = [("Toledo", -4.02, 39.86), ("Ciudad Real", -3.93, 38.98), ("Cuenca", -2.13, 40.07), ("Guadalajara", -3.17, 40.63)]
+def mapa():
+    pts = " ".join(f"{x},{y}" for x, y in (xy(*p) for p in CLM))
+    ax, ay = xy(-1.86, 38.99)
+    c = "".join(f'<circle class="punto" cx="{x}" cy="{y}" r="6"/><text x="{x+12}" y="{y+5}">{n}</text>' for n, x, y in ((n, *xy(lo, la)) for n, lo, la in CIUDADES))
+    return f"""<svg class="mapa" viewBox="0 0 560 420" role="img" aria-labelledby="mapa-t"><title id="mapa-t">Mapa de Castilla-La Mancha con Albacete destacado</title>
+<polygon class="region" points="{pts}"/>{c}
+<circle class="onda" cx="{ax}" cy="{ay}" r="78"/><circle class="onda" cx="{ax}" cy="{ay}" r="44"/>
+<circle class="casa" cx="{ax}" cy="{ay}" r="12"/><text class="t-casa" x="{ax-120}" y="{ay+40}">Albacete</text></svg>"""
+
+def index():
+    caps_fotos = "".join(img(k, 1200, lazy=(i > 0)) for i, (k, _, _) in enumerate(CAPS))
+    caps = "".join(f'<li class="capitulo">{img(k, 900)}<span class="num">0{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (k, t, d) in enumerate(CAPS))
+    serv = "".join(f'<article class="caja {c}">{img(k, 1200 if c else 700)}<div><h3>{t}</h3><p>{d}</p></div></article>' for k, t, d, c in SERV)
+    venta = f'<article class="caja c-venta"><div><h3>Compraventa de terrenos</h3><p>¿Quieres vender o comprar una parcela? Te ayudamos a encontrar a la otra parte y a cerrar el trato.</p><a class="btn btn-linea-osc" href="{WA}">Cuéntanos tu terreno {FLECHA}</a></div></article>'
+    ademas = "".join(f"<li>{a}</li>" for a in ADEMAS)
+    faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)
+    return HEAD.format(titulo="Gestión Integral de Parcelas · Jardinería y terrenos en Albacete", mail=MAIL, ig=IG, fb=FB) + cabecera() + f"""<main id="contenido">
+
+<section class="portada" id="inicio">
+  <div class="portada-foto">{img("portada", 2000, lazy=False)}</div>
+  <div class="wrap">
+    <span class="etiqueta entra" style="--d:.05s">Visita y presupuesto sin coste</span>
+    <h1>{h1_palabras("Tu jardín siempre en las mejores manos")}</h1>
+    <p class="frase entra">Limpiamos, cuidamos y vendemos parcelas, fincas y jardines en Albacete, su provincia y Castilla-La Mancha.</p>
+    <div class="acciones entra" style="--d:.75s"><a class="btn btn-ocre" href="{WA}">{wa()}Escríbenos por WhatsApp</a><a class="btn btn-borde" href="{TEL_HREF}">{TEL_SVG}Llamar al {TEL}</a></div>
+  </div>
+</section>
+
+<section class="sec oscuro ciclo" id="como-trabajamos"><div class="wrap">
+  <div class="cab-sec aparece"><h2>Tu terreno, de principio a fin</h2><p class="lead">Un solo equipo y un solo teléfono para todo lo que necesita tu parcela, desde el primer desbroce hasta el día que la vendes.</p></div>
+  <div class="ciclo-cuerpo">
+    <div class="ciclo-fotos" aria-hidden="true"><div class="progreso"><span></span></div>{caps_fotos}</div>
+    <ol class="capitulos">{caps}</ol>
+  </div>
+</div></section>
+
+<section class="sec" id="antes-despues"><div class="wrap ad">
+  <div class="aparece"><h2 class="t-verde">Así cambia una parcela</h2><p class="lead">Desliza para ver el antes y el después.</p><p class="nota">Imágenes de ejemplo. Aquí irá un trabajo real de Mario.</p></div>
+  <div class="comparador aparece">
+    {img("antes", 1400)}{img("despues", 1400, cls="despues")}
+    <span class="rotulo a">Antes</span><span class="rotulo d">Después</span><span class="linea"></span>
+    <input type="range" min="0" max="100" value="50" aria-label="Deslizar para comparar antes y después">
+    <span class="tirador" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>
+  </div>
+</div></section>
+
+<section class="sec arena" id="servicios"><div class="wrap">
+  <div class="aparece"><h2 class="t-verde">Lo que hacemos</h2></div>
+  <div class="bento escalon">{serv}{venta}</div>
+  <div class="ademas aparece"><h3>Y además</h3><ul>{ademas}</ul></div>
+</div></section>
+
+<section class="banda" aria-label="Cuidamos tu entorno">{img("banda", 2000)}<p>Cuidamos tu entorno</p></section>
+
+<section class="sec" id="mario"><div class="wrap mario">
+  <img class="aparece" src="assets/img/mario.jpg" alt="Mario Sotos cortando el césped de un jardín" width="998" height="1468" loading="lazy">
+  <div class="aparece"><h2>Mario Sotos</h2>
+    <blockquote>Soy Mario y llevo unos 10 años cuidando parcelas y jardines en Albacete. Cuando me llamas, hablas conmigo, vengo yo a ver el terreno y te digo qué haría y cuánto cuesta, sin compromiso.</blockquote>
+    <ul class="datos"><li>Unos 10 años de oficio</li><li>Seguro de responsabilidad civil</li><li>Podas en altura con técnicas de escalada</li></ul>
+  </div>
+</div></section>
+
+<section class="sec arena" id="trabajos"><div class="wrap">
+  <div class="trab-cab aparece"><div><h2>Trabajos recientes</h2><p class="lead">Lo último que hemos hecho, contado por Mario.</p></div><a class="btn btn-linea" href="trabajos.html">Ver todos los trabajos {FLECHA}</a></div>
+  <div class="trab-grid" data-trabajos data-max="3"></div>
+</div></section>
+
+<section class="sec oscuro" id="zona"><div class="wrap zona">
+  <div class="aparece"><h2>Albacete, su provincia y Castilla‑La Mancha</h2><p class="lead">Trabajamos en Albacete capital, en los pueblos de la provincia y en el resto de Castilla-La Mancha. Si tu parcela está más lejos, pregúntanos.</p></div>
+  {mapa()}
+</div></section>
+
+<section class="sec" id="preguntas"><div class="wrap pf">
+  <div class="aparece"><h2>Preguntas frecuentes</h2></div>
+  <div class="faq aparece">{faq}</div>
+</div></section>
+
+<section class="sec oscuro" id="contacto"><div class="wrap cita">
+  <div class="aparece"><h2>Pide tu visita sin coste</h2><p class="lead">Déjanos tus datos y te llamamos para quedar.</p></div>
+  <form class="form aparece" id="form-cita" novalidate>
+    <label>Nombre<input name="nombre" autocomplete="name" required aria-describedby="e-nombre"><span class="error" id="e-nombre" aria-live="polite"></span></label>
+    <label>Teléfono<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-telefono" placeholder="600 000 000"><span class="error" id="e-telefono" aria-live="polite"></span></label>
+    <label>¿Qué necesitas?<select name="servicio"><option>Limpieza o desbroce</option><option>Mantenimiento de jardín</option><option>Poda o tala</option><option>Riego</option><option>Comunidad de vecinos</option><option>Vender o comprar un terreno</option><option>Otra cosa</option></select></label>
+    <label>Pueblo<input name="pueblo" autocomplete="address-level2" required aria-describedby="e-pueblo"><span class="error" id="e-pueblo" aria-live="polite"></span></label>
+    <label class="ancho">Mensaje (opcional)<textarea name="mensaje"></textarea></label>
+    <p class="legal ancho">Usamos tus datos solo para contestarte. <a href="#">Privacidad</a></p>
+    <div class="ancho"><button class="btn btn-ocre" type="submit">Pedir visita {FLECHA}</button></div>
+    <p class="gracias" role="status" hidden></p>
+  </form>
+</div></section>
+
+<section class="sec cierre"><div class="wrap aparece">
+  <h2 class="t-verde">¿Hablamos de tu parcela?</h2>
+  <a class="tel-grande en-claro" href="{TEL_HREF}">{TEL}</a>
+  <div class="acciones"><a class="btn btn-ocre" href="{WA}">{wa()}WhatsApp</a><a class="btn btn-linea" href="{TEL_HREF}">{TEL_SVG}Llamar</a><a class="btn btn-linea" href="mailto:{MAIL}">{MAIL_SVG}Enviar un correo</a></div>
+</div></section>
+</main>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js" defer></script>
+<script src="assets/js/trabajos.js" defer></script>
+</body>
+</html>
+"""
+
+def trabajos():
+    return HEAD.format(titulo="Trabajos realizados · Gestión Integral de Parcelas", mail=MAIL, ig=IG, fb=FB) + cabecera(fija=True, inicio="index.html") + f"""<main id="contenido">
+<section class="wrap pag-cab"><h1>Trabajos realizados</h1><p class="lead">Lo que hemos hecho en parcelas, fincas y jardines, contado por Mario. Pulsa en cada trabajo para ver todas sus fotos y vídeos.</p></section>
+<section class="wrap" style="padding-bottom:var(--sec)"><div class="trab-grid" data-trabajos></div></section>
+</main>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js" defer></script>
+<script src="assets/js/trabajos.js" defer></script>
+</body>
+</html>
+"""
+
+(AQUI / "index.html").write_text(index(), encoding="utf-8")
+(AQUI / "trabajos.html").write_text(trabajos(), encoding="utf-8")
+print("ok")
