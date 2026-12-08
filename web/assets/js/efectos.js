@@ -1,0 +1,119 @@
+// Efectos de la web: cabecera, menú, 360 con scroll, antes y después, formulario y respaldo de animaciones.
+(() => {
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Cabecera: se compacta al bajar
+  const cab = document.querySelector('.cab');
+  if (cab) {
+    const fijo = cab.dataset.fija === 'si';
+    const mira = () => cab.classList.toggle('compacta', fijo || scrollY > 40);
+    mira(); addEventListener('scroll', mira, { passive: true });
+  }
+
+  // Menú móvil
+  const mb = document.querySelector('.menu-btn'), nav = document.querySelector('.cab nav');
+  if (mb && nav) {
+    mb.addEventListener('click', () => {
+      const ab = nav.classList.toggle('abierto');
+      mb.setAttribute('aria-expanded', ab);
+      cab.classList.add('compacta');
+    });
+    nav.addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('abierto'); mb.setAttribute('aria-expanded', 'false'); } });
+  }
+
+  // Imágenes de archivo: si no cargan, se usa la copia local
+  document.querySelectorAll('img[data-local]').forEach(img => {
+    const usarLocal = () => { if (img.src.indexOf(img.dataset.local) === -1) { img.removeAttribute('srcset'); img.src = img.dataset.local; } };
+    img.addEventListener('error', usarLocal, { once: true });
+    if (img.complete && img.naturalWidth === 0) usarLocal();
+  });
+
+  // 360: la foto fija cambia según el capítulo que se lee
+  const fotos = document.querySelector('.ciclo-fotos');
+  const caps = [...document.querySelectorAll('.capitulo')];
+  if (fotos && caps.length) {
+    const imgs = [...fotos.querySelectorAll('img')];
+    const barra = fotos.querySelector('.progreso span');
+    fotos.classList.add('listo');
+    imgs[0].classList.add('activa');
+    const io = new IntersectionObserver(ents => ents.forEach(en => {
+      if (!en.isIntersecting) return;
+      const i = caps.indexOf(en.target);
+      imgs.forEach((im, k) => im.classList.toggle('activa', k === i));
+    }), { rootMargin: '-45% 0px -45% 0px' });
+    caps.forEach(c => io.observe(c));
+    const lista = document.querySelector('.capitulos');
+    const avanza = () => {
+      const r = lista.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / r.height));
+      barra.style.setProperty('--p', p.toFixed(3));
+    };
+    avanza(); addEventListener('scroll', avanza, { passive: true });
+  }
+
+  // Antes y después
+  document.querySelectorAll('.comparador').forEach(c => {
+    const r = c.querySelector('input');
+    const pon = () => c.style.setProperty('--pos', r.value + '%');
+    r.addEventListener('input', pon); pon();
+  });
+
+  // Respaldo de apariciones si el navegador no tiene animaciones ligadas al scroll
+  if (!quieto && !CSS.supports('animation-timeline: view()') && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-revela');
+    const io = new IntersectionObserver(ents => ents.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('visto'); io.unobserve(en.target); }
+    }), { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('.aparece,.escalon').forEach(e => io.observe(e));
+    // Parallax de respaldo, solo portada y banda
+    const capas = [...document.querySelectorAll('.portada-foto img,.banda img')];
+    let pend = false;
+    const mueve = () => {
+      pend = false;
+      capas.forEach(im => {
+        const r = im.parentElement.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        const d = (r.top + r.height / 2 - innerHeight / 2) * -0.12;
+        im.style.transform = `translateY(${d.toFixed(1)}px)`;
+      });
+    };
+    addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(mueve); } }, { passive: true });
+    mueve();
+  }
+
+  // Formulario: valida al salir del campo y abre WhatsApp con los datos
+  const f = document.querySelector('#form-cita');
+  if (f) {
+    const reglas = {
+      nombre: v => v.trim().length >= 2 || 'Escribe tu nombre para saber a quién llamar.',
+      telefono: v => /^[+\d][\d\s]{8,}$/.test(v.trim()) || 'Revisa el teléfono: faltan números o hay alguno de más.',
+      pueblo: v => v.trim().length >= 2 || 'Dinos el pueblo para organizar la visita.',
+      acepto: v => v === true || 'Marca la casilla para que podamos contestarte.'
+    };
+    const comprueba = campo => {
+      const regla = reglas[campo.name]; if (!regla) return true;
+      const r = regla(campo.type === 'checkbox' ? campo.checked : campo.value), err = document.getElementById('e-' + campo.name);
+      const ok = r === true;
+      campo.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      err.textContent = ok ? '' : r;
+      return ok;
+    };
+    f.querySelectorAll('input').forEach(c => {
+      c.addEventListener('blur', () => { if (c.type !== 'checkbox' && c.value) comprueba(c); });
+      c.addEventListener('change', () => { if (c.type === 'checkbox') comprueba(c); });
+      c.addEventListener('input', () => { if (c.getAttribute('aria-invalid') === 'true') comprueba(c); });
+    });
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const campos = [...f.querySelectorAll('input[name]')];
+      const malos = campos.filter(c => !comprueba(c));
+      if (malos.length) { malos[0].focus(); return; }
+      const d = Object.fromEntries(new FormData(f));
+      const texto = `Hola, soy ${d.nombre}. Quiero pedir presupuesto.\nQué necesito: ${d.servicio}\nPueblo: ${d.pueblo}\nTeléfono: ${d.telefono}` + (d.mensaje ? `\n${d.mensaje}` : '');
+      const g = f.querySelector('.gracias');
+      g.textContent = `Gracias, ${d.nombre.trim().split(' ')[0]}. Se abre WhatsApp con tus datos para que nos los envíes.`;
+      g.hidden = false;
+      window.open('https://wa.me/34695191696?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+    });
+  }
+})();

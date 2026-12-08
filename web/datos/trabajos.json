@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ejemplo-1",
+    "titulo": "Ejemplo: mantenimiento de jardín en una casa",
+    "fecha": "2026-11-20",
+    "lugar": "Albacete",
+    "texto": "Trabajo de ejemplo para ver cómo queda. Aquí contamos lo que hicimos: corte de césped, perfilado de setos y revisión del riego.",
+    "medios": [
+      {"tipo": "foto", "src": "datos/medios/ejemplo-cesped.jpg"},
+      {"tipo": "foto", "src": "datos/medios/ejemplo-jardin.jpg"},
+      {"tipo": "foto", "src": "datos/medios/ejemplo-riego.jpg"}
+    ]
+  },
+  {
+    "id": "ejemplo-2",
+    "titulo": "Ejemplo: poda en altura",
+    "fecha": "2026-10-14",
+    "lugar": "Provincia de Albacete",
+    "texto": "Otro trabajo de ejemplo. Poda de árboles grandes con cuerda y retirada de ramas.",
+    "medios": [
+      {"tipo": "foto", "src": "datos/medios/ejemplo-poda.jpg"}
+    ]
+  },
+  {
+    "id": "ejemplo-3",
+    "titulo": "Ejemplo: limpieza de parcela",
+    "fecha": "2026-09-30",
+    "lugar": "Provincia de Albacete",
+    "texto": "Desbroce de una parcela abandonada y recogida de hojas y restos vegetales.",
+    "medios": [
+      {"tipo": "foto", "src": "datos/medios/ejemplo-desbroce.jpg"},
+      {"tipo": "foto", "src": "datos/medios/ejemplo-hojas.jpg"}
+    ]
+  }
+]

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de trabajos. Gestión Integral de Parcelas</title>
+<link rel="icon" href="../../assets/img/simbolo.svg" type="image/svg+xml">
+<style>
+/* Hallmark · panel de administración · paleta Olivo y arena */
+@font-face{font-family:"Barlow";src:url(../../assets/fonts/barlow-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Barlow";src:url(../../assets/fonts/barlow-latin-600-normal.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Barlow Semi Condensed";src:url(../../assets/fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2");font-weight:700}
+:root{--verde:#0E3B1F;--verde-2:#1F5A33;--claro:#E3F4B8;--papel:#F4F8EC;--blanco:#FCFBF7;--tinta:#1E1F18;--tinta-2:#55574A;--linea:#D6D0BE;--acento:#9A6A00;--acento-2:#7C5500;--rojo:#A3261B;
+--f-display:"Barlow Semi Condensed",sans-serif;--f-texto:"Barlow",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{overflow-x:clip}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.5 var(--f-texto)}
+.wrap{max-width:960px;margin-inline:auto;padding:0 clamp(16px,4vw,32px)}
+header{background:var(--verde);color:var(--blanco)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:16px}
+header img{height:44px;width:auto}
+header a{color:var(--blanco)}
+h1,h2{font-family:var(--f-display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,40px);margin-top:32px}
+h2{font-size:26px}
+.demo{background:var(--claro);border-left:4px solid var(--acento);padding:12px 16px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 18px/1 var(--f-display);padding:14px 20px;border-radius:4px;border:2px solid transparent;cursor:pointer;text-decoration:none;min-height:48px;transition:background-color .15s,color .15s,border-color .15s}
+.btn-pri{background:var(--acento);color:var(--blanco)}.btn-pri:hover{background:var(--acento-2)}
+.btn-sec{background:transparent;color:var(--verde);border-color:var(--verde)}.btn-sec:hover{background:var(--verde);color:var(--blanco)}
+.btn-peligro{background:transparent;color:var(--rojo);border-color:var(--rojo)}.btn-peligro:hover{background:var(--rojo);color:var(--blanco)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.lista{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
+.lista li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--blanco);border:1px solid var(--linea);padding:12px;border-radius:4px}
+.lista .mini{width:96px;height:72px;object-fit:cover;background:var(--claro);border-radius:2px}
+.lista strong{font-family:var(--f-display);font-size:21px;display:block}
+.lista span{color:var(--tinta-2);font-size:15px}
+@media (max-width:600px){.lista li{grid-template-columns:72px minmax(0,1fr)}.lista .mini{width:72px;height:56px}.lista .fila{grid-column:1/-1}}
+form{display:grid;gap:16px;margin-top:24px;background:var(--blanco);border:1px solid var(--linea);padding:clamp(16px,3vw,28px);border-radius:4px}
+label{display:grid;gap:4px;font-weight:600;font-size:16px}
+input,textarea{font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--linea);border-radius:4px;background:#FFFFFF;color:var(--tinta);width:100%;min-width:0}
+textarea{min-height:140px;resize:vertical}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:600px){.dos{grid-template-columns:minmax(0,1fr)}}
+.subir{border:2px dashed var(--linea);border-radius:4px;padding:24px;text-align:center;background:var(--papel);cursor:pointer}
+.subir:hover,.subir.encima{border-color:var(--verde);background:var(--claro)}
+.subir input{display:none}
+.medios{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.medios figure{margin:0;position:relative;background:var(--claro);border-radius:4px;overflow:hidden}
+.medios img,.medios video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.medios .acc{display:flex;justify-content:space-between;gap:4px;padding:6px}
+.medios .acc button{font:600 14px var(--f-texto);border:1px solid var(--linea);background:var(--blanco);border-radius:4px;padding:6px 8px;cursor:pointer;min-height:36px}
+.medios .acc button:hover{border-color:var(--verde)}
+.medios .portada{position:absolute;top:6px;left:6px;background:var(--verde);color:var(--blanco);font-size:13px;padding:2px 8px;border-radius:4px}
+.estado{font-weight:600;color:var(--verde)}
+.error{color:var(--rojo);font-weight:600}
+.ayuda{color:var(--tinta-2);font-size:15px;margin:0}
+.oculto{display:none!important}
+main{padding-bottom:64px}
+</style></head><body>
+<header><div class="wrap"><img src="../../assets/img/logo-horizontal-blanco.svg" alt="Gestión Integral de Parcelas" width="641" height="204"><div class="fila"><a href="../trabajos.html">Ver la web</a><button class="btn btn-sec oculto" id="salir" type="button" style="color:var(--blanco);border-color:var(--blanco)">Salir</button></div></div></header>
+<main class="wrap">
+  <p class="demo oculto" id="aviso-demo"><strong>Modo de prueba.</strong> Esta web de prueba no tiene servidor, así que lo que subas se guarda solo en este navegador. En su servidor, los trabajos se guardarán de verdad y los verá todo el mundo. <button class="btn btn-sec" id="reiniciar" type="button" style="margin-top:8px">Volver a los trabajos de ejemplo</button></p>
+
+  <section id="v-entrar" class="oculto">
+    <h1>Entrar al panel</h1>
+    <form id="f-entrar"><label>Contraseña<input type="password" name="clave" autocomplete="current-password" required></label>
+    <div class="fila"><button class="btn btn-pri" type="submit">Entrar</button><span class="error" id="e-entrar" role="alert"></span></div></form>
+  </section>
+
+  <section id="v-lista" class="oculto">
+    <h1>Trabajos realizados</h1>
+    <p class="ayuda" style="margin-top:8px">Cada trabajo puede llevar varias fotos y vídeos y un comentario. El primero de la lista es el más reciente.</p>
+    <div class="fila" style="margin-top:20px"><button class="btn btn-pri" id="nuevo" type="button">Añadir un trabajo</button></div>
+    <ul class="lista" id="lista"></ul>
+  </section>
+
+  <section id="v-editar" class="oculto">
+    <h1 id="t-editar">Nuevo trabajo</h1>
+    <form id="f-editar">
+      <label>Título<input name="titulo" maxlength="120" required placeholder="Por ejemplo: Poda de pinos en una comunidad"></label>
+      <div class="dos"><label>Fecha<input type="date" name="fecha" required></label><label>Lugar<input name="lugar" maxlength="80" placeholder="Por ejemplo: Albacete"></label></div>
+      <label>Comentario<textarea name="texto" maxlength="3000" placeholder="Qué se hizo, cuánto tiempo llevó, cómo quedó…"></textarea></label>
+      <div><p style="font-weight:600;margin:0 0 4px">Fotos y vídeos</p>
+        <label class="subir" id="zona"><input type="file" id="archivos" accept="image/*,video/*" multiple><span>Pulsa aquí para elegir fotos y vídeos, o arrástralos.<br><span class="ayuda">Puedes elegir varios a la vez. La primera foto es la portada.</span></span></label></div>
+      <div class="medios" id="medios"></div>
+      <div class="fila"><button class="btn btn-pri" type="submit" id="guardar">Guardar trabajo</button><button class="btn btn-sec" type="button" id="cancelar">Cancelar</button><span class="estado" id="e-guardar" role="status"></span></div>
+    </form>
+  </section>
+</main>
+<script>
+{
+const API = 'api.php', CLAVE_DEMO = 'gip-demo-trabajos';
+let demo = false, csrf = null, trabajos = [], editando = null, medios = [];
+const $ = s => document.querySelector(s);
+const vista = v => ['#v-entrar','#v-lista','#v-editar'].forEach(id => $(id).classList.toggle('oculto', id !== v));
+const el = (tag, attrs = {}, ...hijos) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'text') e.textContent = v; else if (k === 'class') e.className = v; else e.setAttribute(k, v); } hijos.forEach(h => h && e.append(h)); return e; };
+const urlMedio = src => src.startsWith('data:') || src.startsWith('blob:') ? src : '../' + src;
+
+async function api(accion, datos) {
+  const opts = datos ? { method: 'POST', body: datos } : {};
+  if (datos) { datos.append('accion', accion); if (csrf) datos.append('csrf', csrf); }
+  const r = await fetch(API + (datos ? '' : '?accion=' + accion), { ...opts, credentials: 'same-origin' });
+  const j = await r.json();
+  if (!r.ok || !j.ok) throw new Error(j.error || 'Algo ha fallado');
+  return j;
+}
+async function cargarJson() {
+  const r = await fetch('../datos/trabajos.json', { cache: 'no-store' });
+  return r.ok ? r.json() : [];
+}
+async function cargarTrabajos() {
+  if (demo) { try { const d = JSON.parse(localStorage.getItem(CLAVE_DEMO) || 'null'); trabajos = Array.isArray(d) ? d : await cargarJson(); } catch (e) { trabajos = await cargarJson(); } }
+  else trabajos = await cargarJson();
+  trabajos.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+  pintarLista();
+}
+function guardarDemo() {
+  try { localStorage.setItem(CLAVE_DEMO, JSON.stringify(trabajos)); return true; }
+  catch (e) { alertar('El navegador no tiene sitio para tantas fotos en la prueba. Borra algún trabajo de prueba.'); return false; }
+}
+function alertar(t) { $('#e-guardar').textContent = t; $('#e-guardar').className = 'error'; }
+
+function pintarLista() {
+  const ul = $('#lista');
+  ul.replaceChildren(...trabajos.map(t => {
+    const m = (t.medios || [])[0];
+    const mini = m ? (m.tipo === 'video' ? el('video', { class: 'mini', src: urlMedio(m.src), muted: '', preload: 'metadata' }) : el('img', { class: 'mini', src: urlMedio(m.src), alt: '' })) : el('div', { class: 'mini' });
+    const editar = el('button', { class: 'btn btn-sec', type: 'button', text: 'Editar' });
+    const borrar = el('button', { class: 'btn btn-peligro', type: 'button', text: 'Borrar' });
+    editar.addEventListener('click', () => abrirEditor(t));
+    borrar.addEventListener('click', () => borrarTrabajo(t, borrar));
+    const n = (t.medios || []).length;
+    return el('li', {}, mini, el('div', {}, el('strong', { text: t.titulo }), el('span', { text: `${t.fecha || ''}${t.lugar ? ', ' + t.lugar : ''}. ${n} ${n === 1 ? 'archivo' : 'archivos'}` })), el('div', { class: 'fila' }, editar, borrar));
+  }));
+  if (!trabajos.length) ul.append(el('li', {}, el('span', { text: 'Todavía no hay trabajos. Pulsa «Añadir un trabajo».' })));
+}
+async function borrarTrabajo(t, boton) {
+  if (boton.dataset.seguro !== '1') { boton.dataset.seguro = '1'; boton.textContent = '¿Seguro? Pulsa otra vez'; setTimeout(() => { boton.dataset.seguro = ''; boton.textContent = 'Borrar'; }, 4000); return; }
+  if (demo) { trabajos = trabajos.filter(x => x.id !== t.id); guardarDemo(); pintarLista(); return; }
+  const fd = new FormData(); fd.append('id', t.id);
+  try { await api('borrar', fd); await cargarTrabajos(); } catch (e) { boton.textContent = e.message; }
+}
+
+function abrirEditor(t) {
+  editando = t || null;
+  const f = $('#f-editar'); f.reset();
+  $('#t-editar').textContent = t ? 'Editar trabajo' : 'Nuevo trabajo';
+  f.titulo.value = t ? t.titulo : ''; f.lugar.value = t ? (t.lugar || '') : ''; f.texto.value = t ? (t.texto || '') : '';
+  f.fecha.value = t ? t.fecha : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  medios = t ? (t.medios || []).map(m => ({ tipo: m.tipo, src: m.src, existente: true })) : [];
+  $('#e-guardar').textContent = '';
+  pintarMedios(); vista('#v-editar'); f.titulo.focus();
+}
+function pintarMedios() {
+  $('#medios').replaceChildren(...medios.map((m, i) => {
+    const src = m.existente ? urlMedio(m.src) : m.vista;
+    const v = m.tipo === 'video' ? el('video', { src, muted: '', preload: 'metadata', controls: '' }) : el('img', { src, alt: '' });
+    const izq = el('button', { type: 'button', 'aria-label': 'Mover a la izquierda', text: '←' });
+    const quitar = el('button', { type: 'button', text: 'Quitar' });
+    const der = el('button', { type: 'button', 'aria-label': 'Mover a la derecha', text: '→' });
+    izq.disabled = i === 0; der.disabled = i === medios.length - 1;
+    izq.addEventListener('click', () => { [medios[i - 1], medios[i]] = [medios[i], medios[i - 1]]; pintarMedios(); });
+    der.addEventListener('click', () => { [medios[i + 1], medios[i]] = [medios[i], medios[i + 1]]; pintarMedios(); });
+    quitar.addEventListener('click', () => { medios.splice(i, 1); pintarMedios(); });
+    return el('figure', {}, v, i === 0 ? el('span', { class: 'portada', text: 'Portada' }) : null, el('div', { class: 'acc' }, izq, quitar, der));
+  }));
+}
+// Reduce fotos grandes antes de subir (máx. 2000 px de lado)
+function reducir(file, lado = 2000, calidad = .85) {
+  return new Promise(res => {
+    if (!file.type.startsWith('image/') || file.type === 'image/gif') return res(file);
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, lado / Math.max(img.width, img.height));
+      if (k === 1 && file.size < 1.5e6) { URL.revokeObjectURL(url); return res(file); }
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => { URL.revokeObjectURL(url); res(b ? new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', calidad);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); res(file); };
+    img.src = url;
+  });
+}
+async function anadir(files) {
+  for (const f of files) {
+    if (!/^(image|video)\//.test(f.type)) continue;
+    const tipo = f.type.startsWith('video/') ? 'video' : 'foto';
+    const file = tipo === 'foto' ? await reducir(f, demo ? 1400 : 2000, demo ? .8 : .85) : f;
+    medios.push({ tipo, file, vista: URL.createObjectURL(file) });
+  }
+  pintarMedios();
+}
+const aDataUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+
+$('#archivos').addEventListener('change', e => { anadir([...e.target.files]); e.target.value = ''; });
+const zona = $('#zona');
+['dragenter','dragover'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add('encima'); }));
+['dragleave','drop'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove('encima'); }));
+zona.addEventListener('drop', e => anadir([...e.dataTransfer.files]));
+$('#nuevo').addEventListener('click', () => abrirEditor(null));
+$('#cancelar').addEventListener('click', () => vista('#v-lista'));
+
+$('#f-editar').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, boton = $('#guardar');
+  boton.disabled = true; $('#e-guardar').className = 'estado'; $('#e-guardar').textContent = 'Guardando…';
+  try {
+    if (demo) {
+      const lista = [];
+      for (const m of medios) {
+        if (m.existente) { lista.push({ tipo: m.tipo, src: m.src }); continue; }
+        if (m.tipo === 'video' && m.file.size > 4e6) throw new Error('En la prueba solo caben vídeos de menos de 4 MB. En su servidor no habrá ese límite.');
+        lista.push({ tipo: m.tipo, src: await aDataUrl(m.file) });
+      }
+      const t = { id: editando ? editando.id : 'p-' + Date.now(), titulo: f.titulo.value.trim(), fecha: f.fecha.value, lugar: f.lugar.value.trim(), texto: f.texto.value.trim(), medios: lista };
+      const antes = trabajos.slice();
+      trabajos = editando ? trabajos.map(x => x.id === t.id ? t : x) : [t, ...trabajos];
+      if (!guardarDemo()) { trabajos = antes; throw new Error('No cabe en el navegador. Prueba con menos fotos.'); }
+    } else {
+      const fd = new FormData();
+      if (editando) fd.append('id', editando.id);
+      ['titulo','fecha','lugar','texto'].forEach(k => fd.append(k, f[k].value));
+      let n = 0; const orden = [];
+      for (const m of medios) {
+        if (m.existente) orden.push({ tipo: 'existente', src: m.src });
+        else { fd.append('archivos[]', m.file, m.file.name); orden.push({ tipo: 'nuevo', n: n++ }); }
+      }
+      fd.append('orden', JSON.stringify(orden));
+      await api('guardar', fd);
+    }
+    await cargarTrabajos(); vista('#v-lista');
+  } catch (err) { alertar(err.message); }
+  finally { boton.disabled = false; }
+});
+
+$('#f-entrar').addEventListener('submit', async e => {
+  e.preventDefault(); const fd = new FormData(e.target);
+  try { const j = await api('entrar', fd); csrf = j.csrf; $('#salir').classList.remove('oculto'); await cargarTrabajos(); vista('#v-lista'); }
+  catch (err) { $('#e-entrar').textContent = err.message; }
+});
+$('#salir').addEventListener('click', async () => { try { await api('salir', new FormData()); } catch (e) {} location.reload(); });
+$('#reiniciar').addEventListener('click', async () => { localStorage.removeItem(CLAVE_DEMO); await cargarTrabajos(); vista('#v-lista'); });
+
+(async () => {
+  try {
+    const r = await fetch(API + '?accion=estado', { credentials: 'same-origin' });
+    const j = await r.json();
+    if (j.dentro) { csrf = j.csrf; $('#salir').classList.remove('oculto'); await cargarTrabajos(); vista('#v-lista'); }
+    else vista('#v-entrar');
+  } catch (e) {
+    demo = true; $('#aviso-demo').classList.remove('oculto');
+    await cargarTrabajos(); vista('#v-lista');
+  }
+})();
+}
+</script>
+</body></html>
