@@ -90,9 +90,8 @@ def h1_palabras(t):
     return " ".join(f'<span class="palabra" style="--i:{i}">{p}</span>' for i, p in enumerate(t.split()))
 
 CAPS = [
-    ("adecuacion", "Adecuación", "Lo dejamos listo. Desbrozamos, limpiamos, vallamos y preparamos el riego y el césped."),
-    ("mantenimiento", "Mantenimiento", "Lo mantenemos cuidado. Vamos cada mes, o cuando haga falta, para que el jardín no se te escape de las manos."),
-    ("venta", "Venta", "Y si llega el momento, te ayudamos a venderlo. Buscamos comprador para tu terreno o parcela y te acompañamos en todo el proceso."),
+    ("adecuacion", "De solar abandonado a parcela lista", "Desbrozamos, limpiamos, vallamos y dejamos el riego y el césped funcionando."),
+    ("mantenimiento", "Tú disfrutas, nosotros nos encargamos", "Vamos cada mes y el jardín está siempre a punto, sin que tengas que acordarte."),
 ]
 SERV = [  # (foto, título, texto, clase) · los 5 primeros son textos del calendario
     ("limpieza", "Limpieza general de zonas verdes", "Mantenemos tu parcela limpia y cuidada.", "c-grande"),
@@ -139,9 +138,8 @@ def mapa():
 
 def index():
     caps_fotos = "".join(img(k, 1200, lazy=(i > 0)) for i, (k, _, _) in enumerate(CAPS))
-    caps = "".join(f'<li class="capitulo">{img(k, 900)}<span class="num">0{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (k, t, d) in enumerate(CAPS))
+    caps = "".join(f'<li class="capitulo">{img(k, 900)}<span class="num">{("Adecuación","Mantenimiento")[i]}</span><h3>{t}</h3><p>{d}</p></li>' for i, (k, t, d) in enumerate(CAPS))
     serv = "".join(f'<article class="caja {c}">{img(k, 1200 if c else 700)}<div><h3>{t}</h3><p>{d}</p></div></article>' for k, t, d, c in SERV)
-    venta = f'<article class="caja c-venta"><div><h3>Compraventa de terrenos</h3><p>¿Quieres vender o comprar una parcela? Te ayudamos a encontrar a la otra parte y a cerrar el trato.</p><a class="btn btn-linea-osc" href="{WA}">Cuéntanos tu terreno {FLECHA}</a></div></article>'
     ademas = "".join(f"<li>{a}</li>" for a in ADEMAS)
     faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)
     return HEAD.format(titulo="Gestión Integral de Parcelas · Jardinería y terrenos en Albacete", mail=MAIL, ig=IG, fb=FB) + cabecera() + f"""<main id="contenido">
@@ -157,7 +155,7 @@ def index():
 </section>
 
 <section class="sec oscuro ciclo" id="como-trabajamos"><div class="wrap">
-  <div class="cab-sec aparece"><h2>Tu terreno, de principio a fin</h2><p class="lead">Un solo equipo y un solo teléfono para todo lo que necesita tu parcela, desde el primer desbroce hasta el día que la vendes.</p></div>
+  <div class="cab-sec aparece"><h2>Del primer desbroce a un jardín que da gusto ver</h2><p class="lead">Nada de buscar a uno para desbrozar y a otro para el jardín. Lo hacemos todo nosotros.</p></div>
   <div class="ciclo-cuerpo">
     <div class="ciclo-fotos" aria-hidden="true"><div class="progreso"><span></span></div>{caps_fotos}</div>
     <ol class="capitulos">{caps}</ol>
@@ -176,8 +174,13 @@ def index():
 
 <section class="sec arena" id="servicios"><div class="wrap">
   <div class="aparece"><h2 class="t-verde">Lo que hacemos</h2></div>
-  <div class="bento escalon">{serv}{venta}</div>
+  <div class="bento escalon">{serv}</div>
   <div class="ademas aparece"><h3>Y además</h3><ul>{ademas}</ul></div>
+</div></section>
+
+<section class="venta" id="vender"><div class="wrap venta-in aparece">
+  <div><h2>¿Quieres vender tu terreno?</h2><p class="lead">Una parcela limpia y cuidada se vende antes y mejor. La preparamos, le buscamos comprador y te acompañamos hasta cerrar.</p></div>
+  <a class="btn btn-verde-solido" href="https://wa.me/34695191696?text=Hola%2C%20quiero%20vender%20mi%20terreno.">Quiero vender mi terreno {FLECHA}</a>
 </div></section>
 
 <section class="banda" aria-label="Cuidamos tu entorno">{img("banda", 2000)}<p>Cuidamos tu entorno</p></section>

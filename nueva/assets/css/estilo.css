@@ -115,6 +115,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .capitulos{list-style:none;padding:0}
 .capitulo{min-height:66svh;display:flex;flex-direction:column;justify-content:center;padding-block:32px}
 .capitulo .num{font-family:var(--f-display);font-weight:700;font-size:20px;color:var(--ocre)}
+.capitulo{min-height:80svh}
 .capitulo h3{font-size:var(--t-2);margin-top:8px}
 .capitulo p{font-size:var(--t-lead);margin-top:16px;max-width:36ch;color:var(--verde-claro)}
 .capitulo img{display:none}
@@ -328,3 +329,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
   .ciclo-fotos img{transition:none}
 }
+
+/* Bloque de venta */
+.venta{background:var(--ocre);color:var(--sobre-ocre);padding-block:clamp(64px,8vw,112px)}
+.venta-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.venta .lead{color:var(--sobre-ocre)}
+.btn-verde-solido{background:var(--verde);color:var(--cal)}
+.btn-verde-solido:hover{background:var(--tinta)}
+@media (max-width:760px){.venta-in{grid-template-columns:minmax(0,1fr)}.venta .btn{justify-self:start}}
