@@ -186,10 +186,52 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 body{padding-bottom:88px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .aparece{opacity:1;transform:none}}
 
+.trab-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media (max-width:900px){.trab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.trab-grid{grid-template-columns:minmax(0,1fr)}}
+.tarjeta{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;cursor:pointer;background:var(--blanco);border:1px solid var(--linea);border-radius:4px;overflow:hidden;padding-bottom:20px;transition:transform .25s ease,border-color .25s ease}
+.tarjeta:hover{transform:translateY(-4px);border-color:var(--verde)}
+.tarjeta:focus-visible{outline:3px solid var(--naranja);outline-offset:3px}
+.tarjeta-foto{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--verde-claro)}
+.tarjeta-foto img,.tarjeta-foto video{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.tarjeta:hover .tarjeta-foto img,.tarjeta:hover .tarjeta-foto video{transform:scale(1.05)}
+.marca-video{position:absolute;right:12px;bottom:12px;background:rgb(30 31 24 / .75);color:#FFFFFF;font-size:14px;font-weight:600;padding:4px 10px;border-radius:999px;backdrop-filter:blur(4px)}
+.tarjeta-meta{padding:8px 20px 0;font-size:15px;color:var(--tinta-2)}
+.tarjeta-titulo{padding:0 20px;font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1.1;color:var(--verde)}
+.tarjeta-texto{padding:0 20px;color:var(--tinta-2);font-size:17px}
+.tarjeta-cuenta{padding:0 20px;font-size:15px;font-weight:600;color:var(--naranja-osc)}
+.vacio,.aviso-demo{color:var(--tinta-2)}
+.aviso-demo{background:var(--verde-claro);padding:8px 12px;border-radius:4px;margin-bottom:16px;font-size:16px}
+.visor{width:min(1100px,94vw);max-height:92svh;padding:0;border:0;border-radius:6px;background:var(--blanco);color:var(--tinta);display:none;grid-template-columns:minmax(0,3fr) minmax(0,2fr);overflow:hidden}
+.visor[open]{display:grid;animation:sube .35s cubic-bezier(.2,.7,.2,1)}
+.visor::backdrop{background:rgb(20 22 16 / .72);backdrop-filter:blur(4px)}
+.visor-escena{position:relative;background:#14160F;display:grid;place-items:center;min-height:320px}
+.visor-medio{width:100%;height:100%;display:grid;place-items:center}
+.visor-medio img,.visor-medio video{max-width:100%;max-height:80svh;object-fit:contain}
+.visor-flecha{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:999px;border:0;background:rgb(252 251 247 / .85);color:var(--tinta);font-size:30px;line-height:1;cursor:pointer}
+.visor-flecha:hover{background:#FFFFFF}
+.visor-flecha.ant{left:12px}.visor-flecha.sig{right:12px}
+.visor-cont{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#FFFFFF;font-size:14px;margin:0}
+.visor-info{padding:28px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.visor-info h2{font-size:30px;color:var(--verde);padding-right:40px}
+.visor-meta{color:var(--tinta-2);font-size:16px}
+.visor-texto{white-space:pre-line}
+.visor-minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:8px}
+.visor-minis button{padding:0;border:2px solid transparent;border-radius:4px;overflow:hidden;cursor:pointer;background:var(--verde-claro);position:relative}
+.visor-minis button[aria-current="true"]{border-color:var(--naranja)}
+.visor-minis img,.visor-minis video{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.visor-minis .es-video::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;color:#FFFFFF;font-size:18px;background:rgb(0 0 0 / .3)}
+.visor-cerrar{position:absolute;top:10px;right:12px;z-index:2;width:44px;height:44px;border-radius:999px;border:0;background:rgb(252 251 247 / .9);font-size:28px;cursor:pointer;color:var(--tinta)}
+@media (max-width:800px){.visor{grid-template-columns:minmax(0,1fr);overflow:auto}.visor-escena{min-height:240px}}
+.mas-trab{margin-top:32px}
+.pag-trab{padding-block:clamp(40px,6vw,72px)}
+.pag-trab h1{font-size:clamp(40px,5vw,64px);color:var(--verde)}
+.pag-trab .lead{margin-bottom:40px}
+
 </style></head><body>
 <header class="wrap nav">
   <a href="#inicio"><img src="../assets/img/logo-horizontal.svg" alt="Gestión Integral de Parcelas, Mario Sotos" width="641" height="204"></a>
-  <ul><li><a href="#servicios">Servicios</a></li><li><a href="#trabajos">Trabajos</a></li><li><a href="#preguntas">Preguntas</a></li><li><a href="#reserva">Pide cita</a></li></ul>
+  <ul><li><a href="#servicios">Servicios</a></li><li><a href="trabajos.html">Trabajos</a></li><li><a href="#preguntas">Preguntas</a></li><li><a href="#reserva">Pide cita</a></li></ul>
   <a class="btn btn-tel" href="tel:+34695191696"><span>Llamar al</span> 695 191 696</a>
 </header>
 <main id="inicio">
@@ -215,8 +257,8 @@ body{padding-bottom:88px}}
 </div>
 <div class="d-tambien"><h3>Y además</h3><ul class="lista"><li>Pintura, limpieza y recuperación de piscinas.</li><li>Tratamientos contra plagas, insectos y malas hierbas.</li><li>Desbroces para prevenir incendios.</li><li>Hierba entre adoquines y limpieza de pavimentos.</li><li>Vallados.</li><li>Leña de olivo, almendro y carrasca a domicilio.</li></ul></div></div></section>
 <section class="sec d-trab" id="trabajos"><div class="wrap">
-  <div class="d-trab-cab"><h2>Trabajos recientes</h2><a class="btn btn-sec" href="https://www.instagram.com/gestionintegraldeparcelas_ms/">Ver más en Instagram</a></div>
-  <div class="d-galeria"><img src="../assets/img/web/trabajo-1.jpg" alt="Trabajo realizado" loading="lazy"><img src="../assets/img/web/trabajo-2.jpg" alt="Trabajo realizado" loading="lazy"><img src="../assets/img/web/trabajo-3.jpg" alt="Trabajo realizado" loading="lazy"><img src="../assets/img/web/trabajo-4.jpg" alt="Trabajo realizado" loading="lazy"><img src="../assets/img/web/trabajo-5.jpg" alt="Trabajo realizado" loading="lazy"><img src="../assets/img/web/trabajo-6.jpg" alt="Trabajo realizado" loading="lazy"></div>
+  <div class="d-trab-cab"><h2>Trabajos realizados</h2><a class="btn btn-sec" href="trabajos.html">Ver todos los trabajos</a></div>
+  <div class="trab-grid" data-trabajos data-max="3"></div>
 </div></section>
 <section class="sec d-faq" id="preguntas"><div class="wrap d-faq-grid"><h2>Preguntas frecuentes</h2><div class="faq"><details><summary>¿Qué incluye el mantenimiento integral?</summary><p>Jardinería, poda, limpieza, control de plagas y asesoramiento. Lo ajustamos a lo que necesite tu parcela.</p></details><details><summary>¿Cada cuánto hay que hacer el mantenimiento?</summary><p>Depende del espacio. Lo normal es una visita al mes, pero lo hablamos contigo.</p></details><details><summary>¿Trabajáis con comunidades de vecinos?</summary><p>Sí. Cuidamos jardines y zonas comunes con un plan hecho para cada comunidad.</p></details><details><summary>¿Usáis productos ecológicos?</summary><p>Siempre que se puede, sí. Damos prioridad a productos y técnicas que respetan el entorno.</p></details><details><summary>¿Cuánto cuesta la primera visita?</summary><p>Nada. Vamos, vemos la parcela y te decimos qué haríamos y cuánto cuesta.</p></details></div></div></section>
 <section class="sec d-contacto"><div class="wrap"><div><h2>Cuidado especializado para parcelas y fincas</h2><a class="tel-grande" href="tel:+34695191696">695 191 696</a></div><ul class="contacto-lista">
@@ -243,4 +285,5 @@ const els=document.querySelectorAll('main section:not(.d-hero) h2, main section:
 els.forEach((el,i)=>{el.classList.add('aparece');el.style.transitionDelay=((i%3)*80)+'ms'});
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visto');io.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px'});els.forEach(el=>io.observe(el));}
 else{els.forEach(el=>el.classList.add('visto'))}}</script>
+<script src="trabajos.js"></script>
 </body></html>
