@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta 2: Revista, clara y elegante · Gestión Integral de Parcelas</title>
+<link rel="icon" href="../assets/img/simbolo.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Barlow";src:url(../assets/fonts/barlow-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow";src:url(../assets/fonts/barlow-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";src:url(../assets/fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(../assets/fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(../assets/fonts/inter-tight-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(../assets/fonts/inter-tight-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(../assets/fonts/inter-tight-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage-grotesque-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ul{margin:0}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:clamp(20px,4vw,48px)}
+.marca-prop{position:fixed;left:12px;bottom:12px;z-index:99;background:#111;color:#fff;font:600 13px system-ui;padding:6px 10px;border-radius:6px}
+@media (prefers-reduced-motion:no-preference){
+  .entra{animation:entra .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+  @keyframes entra{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @supports (animation-timeline:view()){
+    .revela{animation:entra linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+    .paralaje{animation:par linear both;animation-timeline:scroll(root);animation-range:0 100svh}
+    @keyframes par{to{transform:translateY(10%) scale(1.05)}}
+  }
+}
+
+:root{--papel:#F1ECE1;--tinta:#1E211B;--suave:#5E6155;--verde:#24402A;--foco:#24402A;--linea:#D5CDBB}
+body{background:var(--papel);color:var(--tinta);font:400 18px/1.6 "Inter Tight",system-ui,sans-serif}
+.cab .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:92px;border-bottom:1px solid var(--linea)}
+.cab ul{list-style:none;display:flex;gap:28px;padding:0;font-size:15px}.cab ul a{text-decoration:none}
+.cab img{height:44px;width:auto}
+.cab .der{justify-self:end}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;font:500 16px "Inter Tight";text-decoration:none;border-radius:2px;transition:background-color .2s,color .2s}
+.btn-verde{background:var(--verde);color:var(--papel)}.btn-verde:hover{background:var(--tinta)}
+.btn-txt{padding:0;min-height:0;border-bottom:1px solid currentColor;border-radius:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:56px;padding-block:56px 96px;align-items:end}
+.hero h1{font:400 clamp(60px,8vw,132px)/.9 "Instrument Serif",serif;letter-spacing:-.02em}
+.hero h1 em{font-style:italic;color:var(--verde)}
+.hero p{font-size:20px;color:var(--suave);max-width:38ch;margin-top:32px}
+.hero .acc{display:flex;align-items:center;gap:28px;margin-top:32px}
+.hero figure{margin:0}
+.hero figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.hero figcaption{font-size:14px;color:var(--suave);margin-top:10px;display:flex;justify-content:space-between}
+.serv{padding-block:120px;border-top:1px solid var(--linea)}
+.serv .cab-s{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:end}
+.serv h2{font:400 clamp(44px,5.4vw,84px)/.95 "Instrument Serif",serif}
+.serv .cab-s p{color:var(--suave);max-width:46ch}
+.revista{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:56px 32px;margin-top:80px}
+.pieza img{width:100%;object-fit:cover}
+.pieza h3{font:400 32px/1.05 "Instrument Serif",serif;margin-top:18px}
+.pieza p{color:var(--suave);font-size:16px;margin-top:8px;max-width:40ch}
+.p1{grid-column:1/8}.p1 img{aspect-ratio:3/2}
+.p2{grid-column:9/13;margin-top:120px}.p2 img{aspect-ratio:4/5}
+.p3{grid-column:2/6}.p3 img{aspect-ratio:4/5}
+.p4{grid-column:7/13;margin-top:64px}.p4 img{aspect-ratio:3/2}
+@media (max-width:900px){.cab ul{display:none}.cab .wrap{grid-template-columns:1fr auto}.hero .wrap,.serv .cab-s{grid-template-columns:minmax(0,1fr)}.revista{grid-template-columns:minmax(0,1fr)}.p1,.p2,.p3,.p4{grid-column:auto;margin-top:0}}
+</style></head>
+<body>
+<header class="cab"><div class="wrap"><ul><li><a href="#servicios">Servicios</a></li><li><a href="#">Trabajos</a></li><li><a href="#">Vender tu terreno</a></li><li><a href="#">Preguntas</a></li></ul><img src="../assets/img/logo-horizontal.svg" alt="Gestión Integral de Parcelas"><a class="btn btn-verde der" href="https://wa.me/34695191696?text=Hola%2C%20quer%C3%ADa%20pedir%20presupuesto%20para%20mi%20parcela."><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>WhatsApp</a></div></header>
+<section class="hero"><div class="wrap">
+<div class="entra"><h1>Tu parcela limpia, cuidada y <em>sin preocupaciones</em></h1><p>Un solo teléfono para limpiar, cuidar o vender tu parcela. 10 años trabajando de Albacete a Levante.</p><div class="acc"><a class="btn btn-verde" href="https://wa.me/34695191696?text=Hola%2C%20quer%C3%ADa%20pedir%20presupuesto%20para%20mi%20parcela."><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Pide presupuesto gratis</a><a class="btn btn-txt" href="tel:+34695191696">695 191 696</a></div></div>
+<figure class="entra" style="--d:.2s"><img src="../assets/img/escalera-ladera.jpg" alt="Jardín mediterráneo en terrazas con escalera de piedra" fetchpriority="high"><figcaption><span>Jardín en terrazas</span><span>Visita y presupuesto gratis</span></figcaption></figure>
+</div></section>
+<section class="serv" id="servicios"><div class="wrap"><div class="cab-s revela"><h2>Lo que podemos hacer por tu parcela</h2><p>Desbroces, jardines, riego, podas en altura y fincas. Un solo equipo para todo, de Albacete a Levante.</p></div><div class="revista"><article class="pieza p1 revela"><img src="../assets/img/dos-jardineros.jpg" alt="" loading="lazy" width="1600" height="1067"><h3>Limpieza de parcelas</h3><p>Parcela limpia y lista para usar. Quitamos lo que sobra y la dejamos como el primer día.</p></article><article class="pieza p2 revela"><img src="../assets/img/trepador-arbol.jpg" alt="" loading="lazy" width="1600" height="1067"><h3>Poda y tala en altura</h3><p>¿Ese árbol te da miedo? Subimos nosotros, lo podamos o lo talamos con seguridad y nos llevamos todo.</p></article><article class="pieza p3 revela"><img src="../assets/img/aspersor-arbol.jpg" alt="" loading="lazy" width="1600" height="1067"><h3>Riego automático</h3><p>Riego que funciona solo. Lo instalamos o lo arreglamos y tu jardín se mantiene verde gastando menos agua.</p></article><article class="pieza p4 revela"><img src="../assets/img/finca-arboles.jpg" alt="" loading="lazy" width="1600" height="1067"><h3>Fincas</h3><p>Fincas cuidadas todo el año: talas controladas, limpieza del monte y prevención de incendios.</p></article></div></div></section><span class="marca-prop">Propuesta 2 · Revista, clara y elegante</span></body></html>
