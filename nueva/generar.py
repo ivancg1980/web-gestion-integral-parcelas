@@ -93,14 +93,14 @@ CAPS = [
     ("adecuacion", "De solar abandonado a parcela lista", "Desbrozamos, limpiamos, vallamos y dejamos el riego y el césped funcionando."),
     ("mantenimiento", "Tú disfrutas, nosotros nos encargamos", "Vamos cada mes y el jardín está siempre a punto, sin que tengas que acordarte."),
 ]
-SERV = [  # (foto, título, texto, clase) · los 5 primeros son textos del calendario
-    ("limpieza", "Limpieza general de zonas verdes", "Mantenemos tu parcela limpia y cuidada.", "c-grande"),
-    ("riego", "Instalación y mantenimiento de riego", "Riego eficiente, jardines más verdes.", ""),
-    ("poda", "Tala y poda de árboles en altura", "Trabajo seguro y profesional.", ""),
-    ("hojas", "Limpieza de hojas", "Retirada y gestión de hojas y restos vegetales.", ""),
-    ("desbroces", "Desbroces y limpiezas", "Parcelas y terrenos siempre a punto.", ""),
-    ("fincas", "Fincas", "Talas controladas y cuidado del monte para que la finca siga sana año tras año.", "c-ancha"),
-    ("comunidades", "Comunidades de vecinos", "Jardines y zonas comunes con un plan para cada comunidad y una sola persona a la que llamar.", "c-ancha"),
+SERV = [  # (foto, título, texto, clase) · elegidos por Ivan, bloque 4
+    ("limpieza", "Limpieza de parcelas", "Parcela limpia y lista para usar. Quitamos lo que sobra y la dejamos como el primer día.", "c-grande"),
+    ("riego", "Riego automático", "Riego que funciona solo. Lo instalamos o lo arreglamos y tu jardín se mantiene verde gastando menos agua.", ""),
+    ("poda", "Poda y tala en altura", "¿Ese árbol te da miedo? Subimos nosotros, lo podamos o lo talamos con seguridad y nos llevamos todo.", ""),
+    ("hojas", "Recogida de hojas", "¿El jardín lleno de hojas? Pasamos cuando haga falta, lo recogemos todo y no te dejamos ni un saco.", ""),
+    ("desbroces", "Desbroces", "¿La hierba te llega por la cintura? La cortamos, la retiramos y tu parcela queda limpia y sin riesgo de incendio.", ""),
+    ("fincas", "Fincas", "Fincas cuidadas todo el año: talas controladas, limpieza del monte y prevención de incendios.", "c-ancha"),
+    ("comunidades", "Comunidades de vecinos", "Vecinos contentos y administrador tranquilo: cuidamos jardines y zonas comunes con visitas fijas y una sola persona de contacto.", "c-ancha"),
 ]
 ADEMAS = ["Césped natural, artificial y siembra", "Setos perfilados y recortados", "Plantaciones y paisajismo", "Piscinas: pintura, limpieza y puesta a punto",
           "Tratamientos contra plagas y malas hierbas", "Desbroces para prevenir incendios", "Hierba entre adoquines y limpieza de suelos", "Vallados",
@@ -173,7 +173,7 @@ def index():
 </div></section>
 
 <section class="sec arena" id="servicios"><div class="wrap">
-  <div class="aparece"><h2 class="t-verde">Lo que hacemos</h2></div>
+  <div class="aparece"><h2 class="t-verde">Lo que podemos hacer por tu parcela</h2></div>
   <div class="bento escalon">{serv}</div>
   <div class="ademas aparece"><h3>Y además</h3><ul>{ademas}</ul></div>
 </div></section>
