@@ -163,7 +163,7 @@ def index():
 </div></section>
 
 <section class="sec" id="antes-despues"><div class="wrap ad">
-  <div class="aparece"><h2 class="t-verde">Así cambia una parcela</h2><p class="lead">Desliza para ver el antes y el después.</p><p class="nota">Imágenes de ejemplo. Aquí irá un trabajo real de Mario.</p></div>
+  <div class="aparece"><h2 class="t-verde">Mira la diferencia</h2><p class="lead">Desliza y verás cómo queda una parcela cuando pasamos por ella.</p><p class="nota">Imágenes de ejemplo. Aquí irá uno de nuestros trabajos.</p></div>
   <div class="comparador aparece">
     {img("antes", 1400)}{img("despues", 1400, cls="despues")}
     <span class="rotulo a">Antes</span><span class="rotulo d">Después</span><span class="linea"></span>
@@ -194,7 +194,7 @@ def index():
 </div></section>
 
 <section class="sec arena" id="trabajos"><div class="wrap">
-  <div class="trab-cab aparece"><div><h2>Trabajos recientes</h2><p class="lead">Lo último que hemos hecho, contado por Mario.</p></div><a class="btn btn-linea" href="trabajos.html">Ver todos los trabajos {FLECHA}</a></div>
+  <div class="trab-cab aparece"><div><h2>Trabajos de verdad, no fotos de catálogo</h2><p class="lead">Lo último que hemos hecho, con fotos y contado por nosotros.</p></div><a class="btn btn-linea" href="trabajos.html">Ver todos los trabajos {FLECHA}</a></div>
   <div class="trab-grid" data-trabajos data-max="3"></div>
 </div></section>
 
@@ -236,7 +236,7 @@ def index():
 
 def trabajos():
     return HEAD.format(titulo="Trabajos realizados · Gestión Integral de Parcelas", mail=MAIL, ig=IG, fb=FB) + cabecera(fija=True, inicio="index.html") + f"""<main id="contenido">
-<section class="wrap pag-cab"><h1>Trabajos realizados</h1><p class="lead">Lo que hemos hecho en parcelas, fincas y jardines, contado por Mario. Pulsa en cada trabajo para ver todas sus fotos y vídeos.</p></section>
+<section class="wrap pag-cab"><h1>Trabajos realizados</h1><p class="lead">Lo que hemos hecho en parcelas, fincas y jardines, contado por nosotros. Pulsa en cada trabajo para ver todas sus fotos y vídeos.</p></section>
 <section class="wrap" style="padding-bottom:var(--sec)"><div class="trab-grid" data-trabajos></div></section>
 </main>
 """ + pie_y_fijos() + """<script src="assets/js/efectos.js" defer></script>
