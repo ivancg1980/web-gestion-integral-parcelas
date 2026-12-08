@@ -250,10 +250,10 @@ def trabajos():
 (AQUI / "trabajos.html").write_text(trabajos(), encoding="utf-8")
 
 R = "[%s]"
-TITULAR = R % "Nombre y apellidos del titular o razón social"
-NIF = R % "NIF / CIF"
-DIR = R % "Dirección completa"
-REG = R % "Datos registrales, solo si es una sociedad"
+TITULAR = "Gestión Integral de Parcelas, S.L."
+NIF = "B22556617"
+DIR = "Calle Clara Campoamor, 9, 5.º 6, 02006 Albacete"
+REG = "Inscrita en el Registro Mercantil de Albacete [tomo, folio y hoja: pendiente de confirmar]"
 
 def pagina_legal(archivo, titulo, cuerpo):
     html = HEAD.format(titulo=f"{titulo} · Gestión Integral de Parcelas", mail=MAIL, ig=IG, fb=FB) + cabecera(fija=True, inicio="index.html") + f"""<main id="contenido">
