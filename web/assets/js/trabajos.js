@@ -15,6 +15,7 @@
     const src = m.src.startsWith('data:') ? m.src : base + m.src;
     if (m.tipo === 'video') {
       const v = el('video', { src, playsinline: '', preload: 'metadata' });
+      if (m.poster) v.poster = m.poster.startsWith('data:') ? m.poster : base + m.poster;
       if (opciones.controles) v.controls = true; else { v.muted = true; }
       return v;
     }

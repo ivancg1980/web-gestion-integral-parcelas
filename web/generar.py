@@ -16,21 +16,21 @@ MAIL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><
 def wa(s=20): return WA_SVG.format(s=s)
 
 # Fotos de archivo (Unsplash, uso libre), guardadas en la propia web. Se cambian por las de Mario al final.
-FOTO = {
-    "portada":     ("cortacesped-casa", "Jardinero cortando el césped junto a una casa"),
-    "adecuacion":  ("carretilla-jardin", "Huerto y jardín recién preparados con una carretilla"),
-    "mantenimiento": ("cortasetos", "Cortasetos perfilando un seto"),
-    "antes":       ("hierba-alta-seca", "Parcela con la hierba alta y seca"),
-    "despues":     ("cesped-recien-cortado", "Césped recién cortado y limpio"),
-    "limpieza":    ("dos-jardineros", "Dos jardineros limpiando un jardín"),
+FOTO = {  # real/ = fotos y fotogramas de vídeo de la empresa; el resto, de archivo (Unsplash)
+    "portada":     ("real/foto-17", "Perfilando un seto de ciprés con cortasetos junto a un camino"),
+    "adecuacion":  ("real/desbroce-valla", "Desbrozando una parcela con hierba alta junto a una valla"),
+    "mantenimiento": ("real/foto-12", "Jardín con césped y piscina cuidados"),
+    "antes":       ("real/antes-callejon", "Callejón con la hierba alta antes de desbrozar"),
+    "despues":     ("real/despues-callejon", "El mismo callejón desbrozado"),
+    "limpieza":    ("real/foto-15", "Seto recortado junto a una pista de tenis"),
     "riego":       ("aspersor-arbol", "Aspersor regando el césped junto a un árbol"),
-    "poda":        ("trepador-arbol", "Podador subido a un árbol con cuerdas"),
+    "poda":        ("real/foto-16", "Podador subido a un árbol seco con escalera y cuerdas"),
     "hojas":       ("sopladora-hojas", "Jardinero recogiendo hojas con una sopladora"),
-    "desbroces":   ("desbrozadora", "Hombre desbrozando con una desbrozadora"),
+    "desbroces":   ("real/desbroce-hierba", "Desbrozando hierba alta entre casas"),
     "fincas":      ("finca-arboles", "Finca con olivos y la sierra al fondo"),
-    "comunidades": ("escalera-ladera", "Jardín en terrazas con escaleras de piedra"),
+    "comunidades": ("real/foto-18", "Setos de ciprés recortados en una urbanización"),
     "venta":       ("terreno-tierra-arbustos", "Terreno de tierra con arbustos listo para vender"),
-    "banda":       ("arboles-campo-cielo", "Árboles en el campo bajo un cielo con nubes"),
+    "banda":       ("real/foto-03", "Seto alto recortado junto a un bloque de pisos"),
 }
 
 def img(clave, w=1200, cls="", lazy=True, extra=""):
@@ -50,7 +50,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="theme-color" content="#0E3B1F">
 <meta property="og:title" content="Gestión Integral de Parcelas · Jardinería y terrenos en Albacete">
 <meta property="og:description" content="Limpiamos, cuidamos y vendemos parcelas, fincas y jardines. Visita y presupuesto sin coste.">
-<meta property="og:image" content="https://ivancg1980.github.io/web-gestion-integral-parcelas/web/assets/img/cortacesped-casa.jpg">
+<meta property="og:image" content="https://ivancg1980.github.io/web-gestion-integral-parcelas/web/assets/img/real/foto-17.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/img/simbolo.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -74,7 +74,7 @@ def cabecera(fija=False, inicio=""):
 
 def pie_y_fijos():
     return f"""<footer class="pie"><div class="wrap">
-  <div><strong>Gestión Integral de Parcelas</strong><p>Mario Sotos. Albacete, Castilla-La Mancha, Murcia y Alicante.</p><p class="pie-nota">Fotos provisionales de archivo (<a href="https://unsplash.com">Unsplash</a>).</p></div>
+  <div><strong>Gestión Integral de Parcelas</strong><p>Mario Sotos. Albacete, Castilla-La Mancha, Murcia y Alicante.</p><p class="pie-nota">Fotos de nuestros trabajos y algunas de archivo (<a href="https://unsplash.com">Unsplash</a>).</p></div>
   <ul><li><a href="{TEL_HREF}">{TEL}</a></li><li><a href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{IG}">Instagram</a></li><li><a href="{FB}">Facebook</a></li></ul>
   <ul><li><a href="aviso-legal.html">Aviso legal</a></li><li><a href="privacidad.html">Privacidad</a></li><li><a href="cookies.html">Cookies</a></li></ul>
 </div></footer>
@@ -159,7 +159,7 @@ def index():
 </div></section>
 
 <section class="sec" id="antes-despues"><div class="wrap ad">
-  <div class="aparece"><h2>Mira la diferencia</h2><p class="lead">Desliza y verás cómo queda una parcela cuando pasamos por ella.</p><p class="nota">Imágenes de ejemplo. Aquí irá uno de nuestros trabajos.</p></div>
+  <div class="aparece"><h2>Mira la diferencia</h2><p class="lead">Desliza y verás cómo queda una parcela cuando pasamos por ella.</p><p class="nota">Un callejón que desbrozamos, antes y después.</p></div>
   <div class="comparador aparece">
     {img("antes", 1400)}{img("despues", 1400, cls="despues")}
     <span class="rotulo a">Antes</span><span class="rotulo d">Después</span><span class="linea"></span>
@@ -269,7 +269,7 @@ AVISO = f"""
 <p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), te informamos de que esta web es de:</p>
 <ul><li>Titular: {TITULAR}</li><li>Nombre comercial: Gestión Integral de Parcelas</li><li>NIF: {NIF}</li><li>Domicilio: {DIR}</li><li>Teléfono: {TEL}</li><li>Correo: <a href="mailto:{MAIL}">{MAIL}</a></li><li>{REG}</li></ul>
 <h2>Uso de la web</h2>
-<p>Al navegar por esta web aceptas usarla de forma lícita y sin dañar sus contenidos ni a terceros. Los textos, el logotipo y el diseño son de Gestión Integral de Parcelas o tiene permiso para usarlos. No se pueden copiar ni reutilizar sin autorización. Las fotos marcadas como provisionales son de Unsplash y se usan bajo su licencia.</p>
+<p>Al navegar por esta web aceptas usarla de forma lícita y sin dañar sus contenidos ni a terceros. Los textos, el logotipo y el diseño son de Gestión Integral de Parcelas o tiene permiso para usarlos. No se pueden copiar ni reutilizar sin autorización. Algunas fotos son de archivo, de Unsplash, y se usan bajo su licencia.</p>
 <h2>Responsabilidad</h2>
 <p>Intentamos que la información de la web sea correcta y esté al día, pero no garantizamos que no haya errores. Los precios y plazos se confirman siempre en el presupuesto. No respondemos del contenido de webs de terceros a las que enlazamos, como WhatsApp, Instagram o Facebook.</p>
 <h2>Ley aplicable</h2>
