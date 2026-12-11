@@ -87,7 +87,7 @@ INTRO_T = """<section class="intro" aria-label="Gestión Integral de Parcelas, M
 """
 
 INTRO = INTRO_T.replace("{fondo}", "")
-INTRO_FONDO = INTRO_T.replace("{fondo}", '<picture><source media="(max-width: 899px)" srcset="assets/img/real/atardecer-movil-720.jpg?v=4 720w, assets/img/real/atardecer-movil-1080.jpg?v=4 1080w" sizes="100vw"><img class="intro-fondo" src="assets/img/real/atardecer-pc-2000.jpg?v=4" srcset="assets/img/real/atardecer-pc-1280.jpg?v=4 1280w, assets/img/real/atardecer-pc-2000.jpg?v=4 2000w" sizes="100vw" alt="" width="2000" height="1250"></picture><div class="intro-velo"></div>').replace('class="intro"', 'class="intro con-fondo"', 1)
+INTRO_FONDO = INTRO_T.replace("{fondo}", '<picture><source media="(max-width: 899px)" srcset="assets/img/real/atardecer-movil-720.jpg?v=5 720w, assets/img/real/atardecer-movil-1080.jpg?v=5 1080w" sizes="100vw"><img class="intro-fondo" src="assets/img/real/atardecer-pc-2000.jpg?v=5" srcset="assets/img/real/atardecer-pc-1280.jpg?v=5 1280w, assets/img/real/atardecer-pc-2000.jpg?v=5 2000w" sizes="100vw" alt="" width="2000" height="1250"></picture><div class="intro-velo"></div>').replace('class="intro"', 'class="intro con-fondo"', 1)
 
 FASES = [
     ("real/foto-06", "1 · Visita", "Te visitamos gratis", "Vemos la parcela contigo, te aconsejamos lo que de verdad necesita y te damos precio sin compromiso."),
@@ -130,7 +130,7 @@ def cabecera(fija=False, inicio=""):
     return f"""<header class="cab{' compacta' if fija else ''}"{' data-fija="si"' if fija else ''}><div class="wrap">
   <a class="logo" href="{inicio or '#inicio'}" aria-label="Gestión Integral de Parcelas, inicio"><img src="assets/img/logo-horizontal.svg?v=2" alt="" width="642" height="120"></a>
   <nav id="menu" aria-label="Principal"><ul>
-    <li><a href="{inicio}#servicios">Servicios</a></li><li><a href="{inicio}#trabajos">Trabajos</a></li><li><a href="{inicio}#vender">Vender tu terreno</a></li><li><a href="{inicio}#preguntas">Preguntas</a></li><li><a href="{inicio}#contacto">Presupuesto gratis</a></li>
+    <li><a href="{inicio}#como-trabajamos">Servicios</a></li><li><a href="{inicio}#trabajos">Trabajos</a></li><li><a href="{inicio}#vender">Vender tu terreno</a></li><li><a href="{inicio}#preguntas">Preguntas</a></li><li><a href="{inicio}#contacto">Presupuesto gratis</a></li>
   </ul></nav>
   <a class="cab-tel" href="{TEL_HREF}">{TEL_SVG}{TEL}</a>
   <a class="btn btn-prim btn-cab" href="{WA}">{wa()}WhatsApp</a>
@@ -399,7 +399,9 @@ def _corta(h):
     for q in ['¿Me ayudáis a vender mi terreno?', '¿Tenéis seguro?', '¿Hacéis también obras?', '¿Trabajáis con comunidades de vecinos?']:
         h = _re.sub(r'<details><summary>' + _re.escape(q) + r'</summary>.*?</details>', '', h, count=1, flags=_re.S)
     return h.replace('href="#servicios"', 'href="#como-trabajamos"').replace('href="index.html#servicios"', 'href="index.html#como-trabajamos"')
-(AQUI / "propuesta-corta.html").write_text(_corta((AQUI / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
+_INDEX_COMPLETO = (AQUI / "index.html").read_text(encoding="utf-8")
+(AQUI / "propuesta-larga.html").write_text(_INDEX_COMPLETO, encoding="utf-8")
+(AQUI / "propuesta-corta.html").write_text(_corta(_INDEX_COMPLETO), encoding="utf-8")
 
 # Propuesta con desplegables (sobre la versión corta)
 CHEV = '<svg class="chev" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>'
@@ -415,3 +417,6 @@ def _desp(h):
     h = h.replace('<div class="trab-grid" data-trabajos data-max="3"></div>', '<div class="trab-grid carrusel" data-trabajos data-max="3"></div>', 1)
     return h
 (AQUI / "propuesta-desplegables.html").write_text(_desp((AQUI / "propuesta-corta.html").read_text(encoding="utf-8")), encoding="utf-8")
+
+# DECIDIDO 2026-12-11 (Ivan): la web principal es la versión corta con desplegables
+(AQUI / "index.html").write_text((AQUI / "propuesta-desplegables.html").read_text(encoding="utf-8"), encoding="utf-8")
