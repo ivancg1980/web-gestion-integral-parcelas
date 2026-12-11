@@ -87,7 +87,7 @@ INTRO_T = """<section class="intro" aria-label="Gestión Integral de Parcelas, M
 """
 
 INTRO = INTRO_T.replace("{fondo}", "")
-INTRO_FONDO = INTRO_T.replace("{fondo}", '<picture><source media="(max-width: 899px)" srcset="assets/img/real/atardecer-movil-600.jpg?v=2 600w, assets/img/real/atardecer-movil-900.jpg?v=2 900w" sizes="100vw"><img class="intro-fondo" src="assets/img/real/atardecer-pc-2000.jpg" srcset="assets/img/real/atardecer-pc-1280.jpg 1280w, assets/img/real/atardecer-pc-2000.jpg 2000w" sizes="100vw" alt="" width="2000" height="1250"></picture><div class="intro-velo"></div>').replace('class="intro"', 'class="intro con-fondo"', 1)
+INTRO_FONDO = INTRO_T.replace("{fondo}", '<picture><source media="(max-width: 899px)" srcset="assets/img/real/atardecer-movil-600.jpg?v=3 600w, assets/img/real/atardecer-movil-900.jpg?v=3 900w" sizes="100vw"><img class="intro-fondo" src="assets/img/real/atardecer-pc-2000.jpg?v=3" srcset="assets/img/real/atardecer-pc-1280.jpg?v=3 1280w, assets/img/real/atardecer-pc-2000.jpg?v=3 2000w" sizes="100vw" alt="" width="2000" height="1250"></picture><div class="intro-velo"></div>').replace('class="intro"', 'class="intro con-fondo"', 1)
 
 FASES = [
     ("real/foto-06", "1 · Visita", "Te visitamos gratis", "Vemos la parcela contigo, te aconsejamos lo que de verdad necesita y te damos precio sin compromiso."),
