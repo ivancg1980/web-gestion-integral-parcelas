@@ -350,3 +350,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .redondo + .redondo{margin-top:16px}
 @media (max-width:560px){.portada .acciones .btn{width:100%;font-size:16px}}
 .ademas p{margin-top:12px;color:var(--sobre-verde);max-width:28ch}
+.guardar{margin-top:48px;padding-top:32px;border-top:1px solid var(--linea);display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px}
+.guardar p{max-width:44ch;color:var(--suave)}
+.guardar .btn{white-space:normal;text-align:left}

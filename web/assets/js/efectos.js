@@ -109,11 +109,18 @@
       const malos = campos.filter(c => !comprueba(c));
       if (malos.length) { malos[0].focus(); return; }
       const d = Object.fromEntries(new FormData(f));
-      const texto = `Hola, soy ${d.nombre}. Quiero pedir presupuesto.\nQué necesito: ${d.servicio}\nPueblo: ${d.pueblo}\nTeléfono: ${d.telefono}` + (d.mensaje ? `\n${d.mensaje}` : '');
+      const texto = `Hola Mario, soy ${d.nombre}. Quiero pedir presupuesto.\nQué necesito: ${d.servicio}\nPueblo: ${d.pueblo}\nTeléfono: ${d.telefono}` + (d.mensaje ? `\n${d.mensaje}` : '') + '\nMuchas gracias.';
       const g = f.querySelector('.gracias');
       g.textContent = `Gracias, ${d.nombre.trim().split(' ')[0]}. Se abre WhatsApp con tus datos para que nos los envíes.`;
       g.hidden = false;
       window.open('https://wa.me/34695191696?text=' + encodeURIComponent(texto), '_blank', 'noopener');
     });
   }
+  // Correo: asunto «Presupuesto de [nombre]» con el nombre del formulario si ya lo ha escrito
+  document.querySelectorAll('a[data-correo]').forEach(a => a.addEventListener('click', () => {
+    const campo = document.querySelector('#form-cita [name="nombre"]');
+    const nombre = campo && campo.value.trim();
+    const asunto = nombre ? `Presupuesto de ${nombre}` : 'Presupuesto';
+    a.href = 'mailto:gestionintegraldeparcelas@gmail.com?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent('Hola Mario, quería pedir presupuesto para ');
+  }));
 })();

@@ -13,6 +13,9 @@ TEL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><p
 FLECHA = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>'
 MAIL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>'
 
+MAILTO = f"mailto:{MAIL}?subject=Presupuesto&body=Hola%20Mario%2C%20quer%C3%ADa%20pedir%20presupuesto%20para%20"
+CONTACTO_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 8v6M16 11h6"/></svg>'
+
 def wa(s=20): return WA_SVG.format(s=s)
 
 # Fotos de archivo (Unsplash, uso libre), guardadas en la propia web. Se cambian por las de Mario al final.
@@ -77,7 +80,7 @@ def cabecera(fija=False, inicio=""):
 def pie_y_fijos():
     return f"""<footer class="pie"><div class="wrap">
   <div><strong>Gestión Integral de Parcelas</strong><p>Mario Sotos. Albacete, Castilla-La Mancha, Murcia y Alicante.</p><p class="pie-nota">Fotos de nuestros trabajos y algunas de archivo (<a href="https://unsplash.com">Unsplash</a>).</p></div>
-  <ul><li><a href="{TEL_HREF}">{TEL}</a></li><li><a href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{IG}">Instagram</a></li><li><a href="{FB}">Facebook</a></li></ul>
+  <ul><li><a href="{TEL_HREF}">{TEL}</a></li><li><a href="{MAILTO}" data-correo>{MAIL}</a></li><li><a href="contacto.vcf" download="Mario Sotos - Gestion Integral de Parcelas.vcf">Guardar contacto</a></li><li><a href="{IG}">Instagram</a></li><li><a href="{FB}">Facebook</a></li></ul>
   <ul><li><a href="aviso-legal.html">Aviso legal</a></li><li><a href="privacidad.html">Privacidad</a></li><li><a href="cookies.html">Cookies</a></li></ul>
 </div></footer>
 <a class="wa-flota" href="{WA}" aria-label="Escríbenos por WhatsApp">{wa(30)}</a>
@@ -229,7 +232,8 @@ def index():
 <section class="sec cierre"><div class="wrap aparece">
   <h2>Una llamada y solo tendrás que disfrutar tu parcela</h2>
   <a class="tel-grande" href="{TEL_HREF}">{TEL}</a>
-  <div class="acciones"><a class="btn btn-prim" href="{WA}">{wa()}WhatsApp</a><a class="btn btn-sec" href="{TEL_HREF}">{TEL_SVG}Llamar</a><a class="btn btn-sec" href="mailto:{MAIL}">{MAIL_SVG}Enviar un correo</a></div>
+  <div class="acciones"><a class="btn btn-prim" href="{WA}">{wa()}WhatsApp</a><a class="btn btn-sec" href="{TEL_HREF}">{TEL_SVG}Llamar</a><a class="btn btn-sec" href="{MAILTO}" data-correo>{MAIL_SVG}Enviar un correo</a></div>
+  <div class="guardar"><p>Guarda nuestro teléfono, WhatsApp y correo en tu móvil con un toque. Cuando la parcela lo pida, nos tienes a mano sin buscar.</p><a class="btn btn-lima" href="contacto.vcf" download="Mario Sotos - Gestion Integral de Parcelas.vcf">{CONTACTO_SVG}Añádeme a tus contactos para que siempre me tengas a una llamada</a></div>
 </div></section>
 </main>
 """ + pie_y_fijos() + """<script src="assets/js/efectos.js" defer></script>
