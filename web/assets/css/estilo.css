@@ -482,3 +482,6 @@ details[open] > summary .chev{transform:rotate(180deg)}
   .trab-grid.carrusel > *{flex:0 0 82%;scroll-snap-align:center}
 }
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
+/* Entrada más corta: 2 pantallas */
+@media (prefers-reduced-motion:no-preference){.intro{height:200vh;height:200svh}}
+@supports (height:100lvh) and (top:calc(100dvh - 100lvh)){@media (prefers-reduced-motion:no-preference){.intro{height:calc(100svh + 100lvh)}}}
