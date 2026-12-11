@@ -284,6 +284,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .tel-grande:hover{background-size:100% .5em}
 .pie{background:var(--tinta);color:var(--sobre-verde);padding-block:56px 120px;font-size:16px;border-radius:var(--r-xl) var(--r-xl) 0 0}
 .pie .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:var(--col)}
+.pie-logo{width:260px;height:auto;margin-bottom:16px}
 .pie ul{list-style:none;padding:0;display:grid;gap:8px}
 .pie a{color:var(--blanco)}
 .pie a:hover{color:var(--lima)}
