@@ -112,7 +112,7 @@ def ciclo_variante(v):
         return f'<section class="sec oscuro redondo ciclo var-a" id="como-trabajamos"><div class="wrap">{CAB_CICLO}<div class="bandas-f">{cuerpo}</div></div></section>\n'
     if v == "b":   # pestañas
         tabs = "".join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="pan-{k}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{t}</button>' for i, (k, _, t, _, _) in enumerate(FRENTES))
-        pans = "".join(f"""<div class="panel-f" role="tabpanel" id="pan-{k}" aria-labelledby="tab-{k}"{" hidden" if i else ""}><img src="assets/img/{f}.jpg" alt="" width="1600" height="1200" loading="lazy"><div><h3>{t}</h3><p>{d}</p><ul class="checks">{lista_serv(xs)}</ul><a class="btn btn-lima" href="{WA}">{wa()}Pide presupuesto</a></div></div>""" for i, (k, f, t, d, xs) in enumerate(FRENTES))
+        pans = "".join(f"""<div class="panel-f" role="tabpanel" id="pan-{k}" aria-labelledby="tab-{k}"><img src="assets/img/{f}.jpg" alt="" width="1600" height="1200" loading="lazy"><div><h3>{t}</h3><p>{d}</p><ul class="checks">{lista_serv(xs)}</ul><a class="btn btn-lima" href="{WA}">{wa()}Pide presupuesto</a></div></div>""" for i, (k, f, t, d, xs) in enumerate(FRENTES))
         return f'<section class="sec oscuro redondo ciclo var-b" id="como-trabajamos"><div class="wrap">{CAB_CICLO}<div class="pestanas"><div class="tabs" role="tablist" aria-label="Tipos de trabajo">{tabs}</div>{pans}</div></div></section>\n'
     # c: tres columnas
     cols = "".join(f"""<article class="col-f aparece" style="--d:{i*.08:.2f}s"><div class="col-foto"><img src="assets/img/{f}-800.jpg" alt="" width="800" height="600" loading="lazy"><h3>{t}</h3></div><p>{d}</p><ul class="checks">{lista_serv(xs)}</ul></article>""" for i, (_, f, t, d, xs) in enumerate(FRENTES))
@@ -299,7 +299,7 @@ def index(intro=False, nuevo=False, variante=None):
   <div class="guardar"><p>Guarda nuestro teléfono, WhatsApp y correo en tu móvil con un toque. Cuando la parcela lo pida, nos tienes a mano sin buscar.</p><a class="btn btn-lima" href="contacto.vcf" download="Mario Sotos - Gestion Integral de Parcelas.vcf">{CONTACTO_SVG}Añádeme a tus contactos para que siempre me tengas a una llamada</a></div>
 </div></section>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211b" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211c" defer></script>
 <script src="assets/js/config.js?v=2"></script>
 <script src="assets/js/trabajos.js?v=3" defer></script>
 </body>
@@ -311,7 +311,7 @@ def trabajos():
 <section class="wrap pag-cab"><h1>Trabajos realizados</h1><p class="lead">Lo que hemos hecho en parcelas, fincas y jardines, contado por nosotros. Pulsa en cada trabajo para ver todas sus fotos y vídeos.</p></section>
 <section class="wrap pag-cuerpo"><div class="trab-grid" data-trabajos></div></section>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211b" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211c" defer></script>
 <script src="assets/js/config.js?v=2"></script>
 <script src="assets/js/trabajos.js?v=3" defer></script>
 </body>
@@ -319,7 +319,7 @@ def trabajos():
 """
 
 _previa = lambda html: html.replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=5" defer></script>\n<script src="assets/js/efectos.js', 1)
-(AQUI / "index.html").write_text(_previa(index(intro=True, nuevo=True).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
+(AQUI / "index.html").write_text(_previa(index(intro=True, nuevo=True, variante="b").replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
 for _v in "abc":
     (AQUI / f"propuesta-bloque-{_v}.html").write_text(_previa(index(intro=True, nuevo=True, variante=_v).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-portada.html").write_text(_previa(index(intro=True, nuevo=True).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
@@ -338,7 +338,7 @@ def pagina_legal(archivo, titulo, cuerpo):
 <section class="wrap pag-cab"><h1>{titulo}</h1><p class="lead">Última actualización: diciembre de 2026.</p></section>
 <article class="wrap legal-txt">{cuerpo}</article>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211b" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211c" defer></script>
 </body>
 </html>
 """
