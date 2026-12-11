@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Gestión Integral de Parcelas</title>
+<link rel="icon" href="../assets/img/simbolo.svg" type="image/svg+xml">
+<style>
+/* Hallmark · panel de trabajos · tema de la web «Verde vivo» */
+@font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage-grotesque-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--fondo:#F4F8EC;--blanco:#FCFEF7;--verde:#0E3B1F;--verde-2:#1F5A33;--lima:#C5EA6B;--lima-2:#E3F4B8;--lima-osc:#B2DB4F;--tinta:#0E1A10;--suave:#4A5A4C;--linea:#D5E0C6;--rojo:#A3261B;--rojo-2:#FBE4E1;--velo:rgb(14 26 16 / .6);--f:"Bricolage Grotesque",system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:400 17px/1.5 var(--f)}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--verde);overflow-wrap:break-word;min-width:0}
+p{margin:0}
+.wrap{max-width:1040px;margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}
+[hidden]{display:none!important}
+.cab{background:var(--verde);color:var(--blanco)}
+.cab .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;flex-wrap:wrap;padding-block:10px}
+.cab img{height:38px;width:auto}
+.cab .quien{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--lima-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid transparent;font:700 16px/1.1 var(--f);cursor:pointer;text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
+.btn-prim{background:var(--verde);color:var(--lima)}.btn-prim:hover{background:var(--verde-2)}
+.btn-lima{background:var(--lima);color:var(--verde)}.btn-lima:hover{background:var(--lima-osc)}
+.btn-sec{background:transparent;color:var(--verde);border-color:var(--verde)}.btn-sec:hover{background:var(--verde);color:var(--blanco)}
+.btn-borde-claro{background:transparent;color:var(--blanco);border-color:var(--lima-2)}.btn-borde-claro:hover{background:var(--lima);color:var(--verde);border-color:var(--lima)}
+.btn-peligro{background:transparent;color:var(--rojo);border-color:var(--rojo)}.btn-peligro:hover{background:var(--rojo);color:var(--blanco)}
+.btn-peligro-lleno{background:var(--rojo);color:var(--blanco)}.btn-peligro-lleno:hover{background:var(--tinta)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--verde-2);outline-offset:3px}
+.cab :focus-visible{outline-color:var(--lima)}
+main{padding-block:40px 96px}
+.caja{background:var(--blanco);border-radius:24px;padding:clamp(20px,4vw,40px);box-shadow:0 0 0 1px var(--linea)}
+.entrar{max-width:440px;margin:6vh auto 0}
+.entrar h1{font-size:clamp(30px,5vw,40px)}
+.entrar p{color:var(--suave);margin-top:10px}
+form{display:grid;gap:18px}
+.entrar form{margin-top:28px}
+label{display:grid;gap:6px;font-weight:700;font-size:15px}
+input,textarea{width:100%;min-width:0;font:400 17px var(--f);color:var(--tinta);background:var(--blanco);border:2px solid var(--linea);border-radius:14px;padding:12px 14px;min-height:50px}
+input:hover,textarea:hover{border-color:var(--lima-osc)}
+textarea{min-height:130px;resize:vertical}
+.ayuda{font-weight:400;color:var(--suave);font-size:14px}
+.aviso{padding:12px 16px;border-radius:14px;font-size:15px}
+.aviso-error{background:var(--rojo-2);color:var(--rojo);font-weight:700}
+.aviso-ok{background:var(--lima-2);color:var(--verde);font-weight:700}
+.aviso-info{background:var(--lima-2);color:var(--verde)}
+.barra{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.barra h1{font-size:clamp(32px,5vw,48px)}
+.barra p{color:var(--suave);margin-top:6px}
+.lista{display:grid;gap:12px;list-style:none;padding:0;margin:0}
+.fila{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--blanco);border-radius:20px;padding:12px;box-shadow:0 0 0 1px var(--linea)}
+.fila .mini{width:96px;height:72px;border-radius:12px;overflow:clip;background:var(--lima-2)}
+.fila .mini img,.fila .mini video{width:100%;height:100%;object-fit:cover;display:block}
+.fila h2{font-size:20px}
+.fila .meta{font-size:14px;color:var(--suave);margin-top:4px}
+.fila .acc{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.fila .btn{min-height:44px;padding:8px 14px;font-size:15px}
+.icono{min-width:44px;padding:8px!important}
+@media (max-width:700px){.fila{grid-template-columns:72px minmax(0,1fr)}.fila .mini{width:72px;height:56px}.fila .acc{grid-column:1/-1;justify-content:flex-start}}
+.editor h1{font-size:clamp(28px,4vw,40px)}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:600px){.dos{grid-template-columns:minmax(0,1fr)}}
+.medios{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.medio{position:relative;border-radius:14px;overflow:clip;background:var(--lima-2);aspect-ratio:4/3}
+.medio img,.medio video{width:100%;height:100%;object-fit:cover;display:block}
+.medio .portada{position:absolute;left:8px;top:8px;background:var(--lima);color:var(--verde);font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.medio .tipo{position:absolute;right:8px;top:8px;background:var(--verde);color:var(--blanco);font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.medio .ops{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:4px;padding:8px;background:linear-gradient(0deg,var(--velo),transparent)}
+.medio .ops button{width:40px;height:40px;border-radius:50%;border:0;background:var(--blanco);color:var(--verde);font:700 18px var(--f);cursor:pointer}
+.medio .ops button:hover{background:var(--lima)}
+.medio .ops .quitar{color:var(--rojo)}
+.medio .ops .quitar:hover{background:var(--rojo);color:var(--blanco)}
+.subir{display:grid;place-items:center;text-align:center;gap:6px;border:2px dashed var(--verde-2);border-radius:14px;aspect-ratio:4/3;cursor:pointer;color:var(--verde);font-weight:700;padding:12px;background:transparent}
+.subir:hover{background:var(--lima-2)}
+.subir span{font-weight:400;font-size:13px;color:var(--suave)}
+.subir input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.subir:focus-within{outline:3px solid var(--verde-2);outline-offset:3px}
+.progreso{height:8px;border-radius:8px;background:var(--lima-2);overflow:clip}
+.progreso span{display:block;height:100%;background:var(--verde-2);width:0;transition:width .2s}
+.pie-ed{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:8px}
+.pie-ed div{display:flex;flex-wrap:wrap;gap:12px}
+dialog{border:0;border-radius:24px;padding:28px;max-width:460px;width:92vw;background:var(--blanco);color:var(--tinta)}
+dialog::backdrop{background:var(--velo)}
+dialog h2{font-size:26px}
+dialog p{margin-top:10px;color:var(--suave)}
+dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.vacio{padding:32px;text-align:center;color:var(--suave)}
+.cargando{color:var(--suave);padding:24px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="cab"><div class="wrap">
+  <a href="../index.html" aria-label="Ver la web"><img src="../assets/img/logo-horizontal-blanco.svg" alt="Gestión Integral de Parcelas" width="641" height="204"></a>
+  <div class="quien" id="quien" hidden><span id="correo-usuario"></span><button class="btn btn-borde-claro" type="button" id="salir">Salir</button></div>
+</div></header>
+
+<main class="wrap">
+  <p class="aviso aviso-error" id="sin-config" hidden>El panel todavía no está conectado a Supabase. Falta poner la dirección y la clave pública en assets/js/config.js.</p>
+
+  <!-- Entrar -->
+  <section class="caja entrar" id="vista-entrar" hidden>
+    <h1>Panel de trabajos</h1>
+    <p>Entra con tu correo y tu contraseña para subir, editar o borrar trabajos.</p>
+    <form id="form-entrar" novalidate>
+      <label>Correo<input type="email" name="correo" autocomplete="username" required></label>
+      <label>Contraseña<input type="password" name="clave" autocomplete="current-password" required></label>
+      <p class="aviso aviso-error" id="error-entrar" role="alert" hidden></p>
+      <button class="btn btn-prim" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <!-- Lista -->
+  <section id="vista-lista" hidden>
+    <div class="barra">
+      <div><h1>Trabajos</h1><p>Lo que pongas aquí sale en la web al momento. El de arriba sale el primero.</p></div>
+      <button class="btn btn-lima" type="button" id="nuevo">+ Nuevo trabajo</button>
+    </div>
+    <p class="aviso aviso-ok" id="ok-lista" role="status" hidden></p>
+    <p class="cargando" id="cargando">Cargando trabajos…</p>
+    <ul class="lista" id="lista"></ul>
+  </section>
+
+  <!-- Editor -->
+  <section class="caja editor" id="vista-editor" hidden>
+    <h1 id="titulo-editor">Nuevo trabajo</h1>
+    <form id="form-trabajo" novalidate style="margin-top:24px">
+      <label>Título<input name="titulo" required maxlength="120" placeholder="Desbroce de una parcela"></label>
+      <div class="dos">
+        <label>Fecha <span class="ayuda">(opcional)</span><input type="date" name="fecha"></label>
+        <label>Zona <span class="ayuda">(opcional, sin pueblos: «Provincia de Albacete»)</span><input name="lugar" maxlength="80"></label>
+      </div>
+      <label>Qué hicimos<textarea name="texto" maxlength="1200" placeholder="Contado en pocas frases, en plural: «Desbrozamos…»"></textarea></label>
+      <div>
+        <p style="font-weight:700;font-size:15px;margin-bottom:6px">Fotos y vídeos <span class="ayuda">La primera es la portada. Usa las flechas para cambiar el orden.</span></p>
+        <div class="medios" id="medios"></div>
+        <div class="progreso" id="progreso" hidden style="margin-top:12px"><span></span></div>
+        <p class="ayuda" id="estado-subida" role="status" style="margin-top:6px"></p>
+      </div>
+      <p class="aviso aviso-error" id="error-trabajo" role="alert" hidden></p>
+      <div class="pie-ed">
+        <div><button class="btn btn-prim" type="submit" id="guardar">Guardar trabajo</button><button class="btn btn-sec" type="button" id="cancelar">Volver sin guardar</button></div>
+        <button class="btn btn-peligro" type="button" id="borrar-desde-editor" hidden>Borrar este trabajo</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<dialog id="confirmar" aria-labelledby="conf-t">
+  <h2 id="conf-t">¿Borrar este trabajo?</h2>
+  <p id="conf-p"></p>
+  <div class="acc"><button class="btn btn-peligro-lleno" type="button" id="conf-si">Sí, borrar</button><button class="btn btn-sec" type="button" id="conf-no">No, dejarlo</button></div>
+</dialog>
+
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/vendor/supabase.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const cfg = window.GIP_SUPABASE || {};
+  if (!cfg.url || !cfg.key) { $('#sin-config').hidden = false; return; }
+  const sb = supabase.createClient(cfg.url, cfg.key);
+  const BUCKET = 'medios', MAX_VIDEO = 50 * 1024 * 1024;
+  let trabajos = [], editando = null, medios = [], subidos = [], usuario = null;
+
+  const vistas = { entrar: $('#vista-entrar'), lista: $('#vista-lista'), editor: $('#vista-editor') };
+  const ver = v => { Object.entries(vistas).forEach(([k, el]) => el.hidden = k !== v); scrollTo(0, 0); };
+  const el = (tag, attrs = {}, ...hijos) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'text') e.textContent = v; else if (k === 'class') e.className = v; else e.setAttribute(k, v); } hijos.forEach(h => h && e.append(h)); return e; };
+  const fecha = f => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f || ''); return m ? `${+m[3]}/${+m[2]}/${m[1]}` : ''; };
+  const mensajeError = e => {
+    const t = (e && (e.message || e.error_description)) || '';
+    if (/invalid login/i.test(t)) return 'El correo o la contraseña no son correctos.';
+    if (/exceeded|too large|payload/i.test(t)) return 'El archivo es demasiado grande. El máximo son 50 MB por vídeo.';
+    if (/fetch|network/i.test(t)) return 'No hay conexión. Comprueba internet e inténtalo otra vez.';
+    return 'Algo ha fallado: ' + (t || 'error desconocido') + '. Inténtalo otra vez.';
+  };
+
+  // Sesión
+  async function arrancar() {
+    const { data } = await sb.auth.getSession();
+    usuario = data.session && data.session.user;
+    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); ver('lista'); }
+    else { $('#quien').hidden = true; ver('entrar'); }
+  }
+  $('#form-entrar').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, err = $('#error-entrar'), b = f.querySelector('button');
+    err.hidden = true; b.disabled = true; b.textContent = 'Entrando…';
+    const { error } = await sb.auth.signInWithPassword({ email: f.correo.value.trim(), password: f.clave.value });
+    b.disabled = false; b.textContent = 'Entrar';
+    if (error) { err.textContent = mensajeError(error); err.hidden = false; return; }
+    f.reset(); arrancar();
+  });
+  $('#salir').addEventListener('click', async () => { await sb.auth.signOut(); arrancar(); });
+
+  // Lista
+  const miniatura = m => !m ? el('div') : m.tipo === 'video' ? (m.poster ? el('img', { src: m.poster, alt: '' }) : el('video', { src: m.src, muted: '', preload: 'metadata' })) : el('img', { src: m.src, alt: '', loading: 'lazy' });
+  async function cargarLista() {
+    $('#cargando').hidden = false;
+    const { data, error } = await sb.from('trabajos').select('*').order('orden', { ascending: false }).order('creado', { ascending: false });
+    $('#cargando').hidden = true;
+    if (error) { $('#lista').replaceChildren(el('li', { class: 'aviso aviso-error', text: mensajeError(error) })); return; }
+    trabajos = data;
+    pintarLista();
+  }
+  function pintarLista() {
+    if (!trabajos.length) { $('#lista').replaceChildren(el('li', { class: 'vacio', text: 'Aún no hay trabajos. Pulsa «Nuevo trabajo» para subir el primero.' })); return; }
+    $('#lista').replaceChildren(...trabajos.map((t, i) => {
+      const n = (t.medios || []).length;
+      const subir = el('button', { class: 'btn btn-sec icono', type: 'button', 'aria-label': `Subir «${t.titulo}» en la lista`, title: 'Subir' , text: '↑' });
+      const bajar = el('button', { class: 'btn btn-sec icono', type: 'button', 'aria-label': `Bajar «${t.titulo}» en la lista`, title: 'Bajar', text: '↓' });
+      const editar = el('button', { class: 'btn btn-prim', type: 'button', text: 'Editar' });
+      const borrar = el('button', { class: 'btn btn-peligro', type: 'button', text: 'Borrar' });
+      subir.disabled = i === 0; bajar.disabled = i === trabajos.length - 1;
+      subir.addEventListener('click', () => mover(i, -1)); bajar.addEventListener('click', () => mover(i, 1));
+      editar.addEventListener('click', () => abrirEditor(t));
+      borrar.addEventListener('click', () => confirmarBorrado(t));
+      return el('li', { class: 'fila' }, el('div', { class: 'mini' }, miniatura((t.medios || [])[0])),
+        el('div', {}, el('h2', { text: t.titulo }), el('p', { class: 'meta', text: [fecha(t.fecha), t.lugar, `${n} ${n === 1 ? 'archivo' : 'archivos'}`].filter(Boolean).join(' · ') })),
+        el('div', { class: 'acc' }, subir, bajar, editar, borrar));
+    }));
+  }
+  async function mover(i, d) {
+    const j = i + d; if (j < 0 || j >= trabajos.length) return;
+    [trabajos[i], trabajos[j]] = [trabajos[j], trabajos[i]];
+    const total = trabajos.length;
+    pintarLista();
+    await Promise.all(trabajos.map((t, k) => sb.from('trabajos').update({ orden: total - k }).eq('id', t.id)));
+    trabajos.forEach((t, k) => t.orden = total - k);
+  }
+  const avisoOk = t => { const a = $('#ok-lista'); a.className = 'aviso aviso-ok'; a.textContent = t; a.hidden = false; setTimeout(() => a.hidden = true, 5000); };
+
+  // Borrar
+  const enMiAlmacen = src => src && src.includes('/storage/v1/object/public/' + BUCKET + '/');
+  const rutaAlmacen = src => decodeURIComponent(src.split('/storage/v1/object/public/' + BUCKET + '/')[1] || '');
+  async function borrarArchivos(lista) {
+    const rutas = lista.flatMap(m => [m.src, m.poster]).filter(enMiAlmacen).map(rutaAlmacen);
+    if (rutas.length) await sb.storage.from(BUCKET).remove(rutas);
+  }
+  function confirmarBorrado(t) {
+    $('#conf-t').textContent = `¿Borrar «${t.titulo}»?`;
+    $('#conf-p').textContent = 'Desaparece de la web con todas sus fotos y vídeos. No se puede deshacer.';
+    const d = $('#confirmar'); d.showModal();
+    $('#conf-si').onclick = async () => {
+      $('#conf-si').disabled = true;
+      const { error } = await sb.from('trabajos').delete().eq('id', t.id);
+      if (!error) await borrarArchivos(t.medios || []);
+      $('#conf-si').disabled = false; d.close();
+      if (error) { alertaLista(mensajeError(error)); return; }
+      if (editando && editando.id === t.id) editando = null;
+      await cargarLista(); ver('lista'); avisoOk(`«${t.titulo}» borrado.`);
+    };
+    $('#conf-no').onclick = () => d.close();
+  }
+  const alertaLista = t => { const a = $('#ok-lista'); a.className = 'aviso aviso-error'; a.textContent = t; a.hidden = false; };
+
+  // Editor
+  function abrirEditor(t) {
+    editando = t || null; subidos = [];
+    const f = $('#form-trabajo'); f.reset();
+    $('#titulo-editor').textContent = t ? 'Editar trabajo' : 'Nuevo trabajo';
+    f.titulo.value = t ? t.titulo : ''; f.fecha.value = t && t.fecha ? t.fecha : ''; f.lugar.value = t ? t.lugar || '' : ''; f.texto.value = t ? t.texto || '' : '';
+    medios = t ? JSON.parse(JSON.stringify(t.medios || [])) : [];
+    $('#borrar-desde-editor').hidden = !t;
+    $('#error-trabajo').hidden = true; $('#estado-subida').textContent = '';
+    pintarMedios(); ver('editor'); f.titulo.focus();
+  }
+  function pintarMedios() {
+    const cajas = medios.map((m, i) => {
+      const izq = el('button', { type: 'button', 'aria-label': 'Mover antes', title: 'Mover antes', text: '←' });
+      const der = el('button', { type: 'button', 'aria-label': 'Mover después', title: 'Mover después', text: '→' });
+      const quitar = el('button', { type: 'button', class: 'quitar', 'aria-label': 'Quitar este archivo', title: 'Quitar', text: '✕' });
+      izq.disabled = i === 0; der.disabled = i === medios.length - 1;
+      izq.addEventListener('click', () => { [medios[i - 1], medios[i]] = [medios[i], medios[i - 1]]; pintarMedios(); });
+      der.addEventListener('click', () => { [medios[i + 1], medios[i]] = [medios[i], medios[i + 1]]; pintarMedios(); });
+      quitar.addEventListener('click', () => { medios.splice(i, 1); pintarMedios(); });
+      return el('div', { class: 'medio' }, miniatura(m), i === 0 ? el('span', { class: 'portada', text: 'Portada' }) : null, m.tipo === 'video' ? el('span', { class: 'tipo', text: 'Vídeo' }) : null, el('div', { class: 'ops' }, izq, quitar, der));
+    });
+    const inp = el('input', { type: 'file', accept: 'image/*,video/*', multiple: '' });
+    inp.addEventListener('change', () => subirArchivos([...inp.files]));
+    const boton = el('label', { class: 'subir' }, inp, document.createTextNode('+ Añadir fotos o vídeos'), el('span', { text: 'Desde el móvil puedes hacer la foto en el momento' }));
+    $('#medios').replaceChildren(...cajas, boton);
+  }
+  // Fotos: se reducen a 1600 px antes de subir, para que la web cargue rápido
+  function reducirFoto(file) {
+    return new Promise(res => {
+      if (!/^image\/(jpeg|png|webp|heic|heif)/.test(file.type)) return res(file);
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const max = 1600, s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => { URL.revokeObjectURL(url); res(b ? new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); res(file); };
+      img.src = url;
+    });
+  }
+  const limpio = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '');
+  async function subirArchivos(files) {
+    if (!files.length) return;
+    const barra = $('#progreso'), est = $('#estado-subida'), guardar = $('#guardar');
+    barra.hidden = false; guardar.disabled = true; $('#error-trabajo').hidden = true;
+    let hechos = 0;
+    for (const original of files) {
+      const esVideo = original.type.startsWith('video/');
+      est.textContent = `Subiendo ${hechos + 1} de ${files.length}: ${original.name}…`;
+      if (esVideo && original.size > MAX_VIDEO) { mostrarError(`«${original.name}» pesa ${(original.size / 1048576).toFixed(0)} MB y el máximo son 50 MB. Recórtalo o mándalo por WhatsApp a ti mismo para que se reduzca, y vuelve a subirlo.`); hechos++; continue; }
+      const file = esVideo ? original : await reducirFoto(original);
+      const ruta = `${new Date().toISOString().slice(0, 10)}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${limpio(file.name)}`;
+      const { error } = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: file.type, upsert: false });
+      if (error) { mostrarError(mensajeError(error)); hechos++; continue; }
+      const src = sb.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+      const m = { tipo: esVideo ? 'video' : 'foto', src };
+      medios.push(m); subidos.push(m);
+      hechos++; barra.firstElementChild.style.width = (hechos / files.length * 100) + '%';
+      pintarMedios();
+    }
+    est.textContent = `Listo: ${hechos} ${hechos === 1 ? 'archivo' : 'archivos'}. Pulsa «Guardar trabajo» para publicarlo.`;
+    barra.hidden = true; barra.firstElementChild.style.width = '0'; guardar.disabled = false;
+  }
+  const mostrarError = t => { const e = $('#error-trabajo'); e.textContent = t; e.hidden = false; };
+
+  $('#form-trabajo').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.titulo.value.trim()) { mostrarError('Ponle un título al trabajo.'); f.titulo.focus(); return; }
+    if (!medios.length) { mostrarError('Añade al menos una foto o un vídeo.'); return; }
+    const datos = { titulo: f.titulo.value.trim(), fecha: f.fecha.value || null, lugar: f.lugar.value.trim(), texto: f.texto.value.trim(), medios, editado_por: usuario.email };
+    const b = $('#guardar'); b.disabled = true; b.textContent = 'Guardando…';
+    let res;
+    if (editando) {
+      res = await sb.from('trabajos').update(datos).eq('id', editando.id);
+      if (!res.error) await borrarArchivos((editando.medios || []).filter(v => !medios.some(m => m.src === v.src)));
+    } else {
+      const max = trabajos.reduce((a, t) => Math.max(a, t.orden || 0), 0);
+      res = await sb.from('trabajos').insert({ ...datos, orden: max + 1 });
+    }
+    b.disabled = false; b.textContent = 'Guardar trabajo';
+    if (res.error) { mostrarError(mensajeError(res.error)); return; }
+    subidos = [];
+    await cargarLista(); ver('lista'); avisoOk(`«${datos.titulo}» guardado. Ya sale en la web.`);
+  });
+  $('#cancelar').addEventListener('click', async () => {
+    if (subidos.length) await borrarArchivos(subidos);
+    subidos = []; ver('lista');
+  });
+  $('#borrar-desde-editor').addEventListener('click', () => editando && confirmarBorrado(editando));
+  $('#nuevo').addEventListener('click', () => abrirEditor(null));
+
+  arrancar();
+})();
+</script>
+</body>
+</html>

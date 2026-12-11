@@ -12,10 +12,11 @@
     return e;
   };
   const medio = (m, base, opciones = {}) => {
-    const src = m.src.startsWith('data:') ? m.src : base + m.src;
+    const abs = s => /^(data:|https?:)/.test(s) ? s : base + s;
+    const src = abs(m.src);
     if (m.tipo === 'video') {
       const v = el('video', { src, playsinline: '', preload: 'metadata' });
-      if (m.poster) v.poster = m.poster.startsWith('data:') ? m.poster : base + m.poster;
+      if (m.poster) v.poster = abs(m.poster);
       if (opciones.controles) v.controls = true; else { v.muted = true; }
       return v;
     }
@@ -23,10 +24,17 @@
   };
 
   async function cargar(base) {
+    // Si la web está conectada a Supabase, los trabajos salen de ahí (los que se suben desde el panel)
+    const sb = window.GIP_SUPABASE;
+    if (sb && sb.url && sb.key) {
+      try {
+        const r = await fetch(sb.url + '/rest/v1/trabajos?select=*&order=orden.desc,creado.desc', { headers: { apikey: sb.key, Authorization: 'Bearer ' + sb.key } });
+        if (r.ok) return (await r.json()).filter(t => t && t.titulo);
+      } catch (e) {}
+    }
     let datos = [];
     try { const r = await fetch(base + 'datos/trabajos.json', { cache: 'no-store' }); if (r.ok) datos = await r.json(); } catch (e) {}
-    try { const d = JSON.parse(localStorage.getItem(CLAVE_DEMO) || 'null'); if (Array.isArray(d)) datos = d; } catch (e) {}
-    return datos.filter(t => t && t.titulo).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+    return datos.filter(t => t && t.titulo);
   }
 
   // Visor
@@ -97,6 +105,5 @@
     const lista = await cargar(base);
     if (!lista.length) { cont.append(el('p', { class: 'vacio', text: 'Pronto subiremos aquí nuestros trabajos.' })); return; }
     cont.replaceChildren(...lista.slice(0, max).map(t => tarjeta(t, base)));
-    if (localStorage.getItem(CLAVE_DEMO)) cont.insertAdjacentElement('beforebegin', el('p', { class: 'aviso-demo', text: 'Estás viendo los trabajos de prueba que has subido en este navegador.' }));
   });
 }
