@@ -70,7 +70,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="assets/img/simbolo-ms.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png?v=3">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/estilo.css?v=20261211u">
+<link rel="stylesheet" href="assets/css/estilo.css?v=20261211v">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Castilla-La Mancha","Región de Murcia","Provincia de Alicante"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
 </head>
 <body>
@@ -299,7 +299,7 @@ def index(intro=False, nuevo=False, variante=None):
   <div class="guardar"><p>Guarda nuestro teléfono, WhatsApp y correo en tu móvil con un toque. Cuando la parcela lo pida, nos tienes a mano sin buscar.</p><a class="btn btn-lima" href="contacto.vcf" download="Mario Sotos - Gestion Integral de Parcelas.vcf">{CONTACTO_SVG}Añádeme a tus contactos para que siempre me tengas a una llamada</a></div>
 </div></section>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211c" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211d" defer></script>
 <script src="assets/js/config.js?v=2"></script>
 <script src="assets/js/trabajos.js?v=3" defer></script>
 </body>
@@ -311,7 +311,7 @@ def trabajos():
 <section class="wrap pag-cab"><h1>Trabajos realizados</h1><p class="lead">Lo que hemos hecho en parcelas, fincas y jardines, contado por nosotros. Pulsa en cada trabajo para ver todas sus fotos y vídeos.</p></section>
 <section class="wrap pag-cuerpo"><div class="trab-grid" data-trabajos></div></section>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211c" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211d" defer></script>
 <script src="assets/js/config.js?v=2"></script>
 <script src="assets/js/trabajos.js?v=3" defer></script>
 </body>
@@ -338,7 +338,7 @@ def pagina_legal(archivo, titulo, cuerpo):
 <section class="wrap pag-cab"><h1>{titulo}</h1><p class="lead">Última actualización: diciembre de 2026.</p></section>
 <article class="wrap legal-txt">{cuerpo}</article>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211c" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211d" defer></script>
 </body>
 </html>
 """
@@ -413,6 +413,10 @@ def _desp(h):
     comp = _re.search(r'<div class="comparador aparece">.*?</div>\n</div>', m.group(1), flags=_re.S).group(0)[:-len('\n</div>')]
     h = h.replace(m.group(0), '', 1)
     ad = f'<details class="ad-d"><summary><span class="bd-txt"><span class="bd-t">Mira la diferencia</span><span class="bd-d">Un callejón que desbrozamos, antes y después. Desliza para comparar.</span></span>{CHEV}</summary>{comp.replace("comparador aparece", "comparador")}</details>'
+    # preguntas: toda la sección en un desplegable cerrado
+    mq = _re.search(r'<section class="sec" id="preguntas"><div class="wrap pf">\s*<div class="aparece"><h2>Preguntas frecuentes</h2></div>\s*(<div class="faq aparece">.*?</div>)\s*</div></section>', h, flags=_re.S)
+    if mq:
+        h = h.replace(mq.group(0), f'<section class="sec sec-faq-d" id="preguntas"><div class="wrap"><details class="faq-d aparece"><summary><span class="bd-txt"><span class="bd-t">Preguntas frecuentes</span><span class="bd-d">Precio de la visita, mantenimiento, antimosquitos, zona…</span></span>{CHEV}</summary>{mq.group(1).replace("faq aparece", "faq")}</details></div></section>', 1)
     h = h.replace('<div class="trab-grid" data-trabajos data-max="3"></div>', '<div class="trab-grid carrusel" data-trabajos data-max="3"></div>' + ad, 1)
     return h
 (AQUI / "propuesta-desplegables.html").write_text(_desp((AQUI / "propuesta-corta.html").read_text(encoding="utf-8")), encoding="utf-8")

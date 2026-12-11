@@ -485,3 +485,11 @@ details[open] > summary .chev{transform:rotate(180deg)}
 /* Entrada más corta: 2 pantallas */
 @media (prefers-reduced-motion:no-preference){.intro{height:200vh;height:200svh}}
 @supports (height:100lvh) and (top:calc(100dvh - 100lvh)){@media (prefers-reduced-motion:no-preference){.intro{height:calc(100svh + 100lvh)}}}
+.sec-faq-d{padding-block:clamp(32px,4vw,56px)}
+.faq-d{background:var(--blanco);box-shadow:0 0 0 1px var(--linea);border-radius:var(--r-l)}
+.faq-d > summary{display:flex;align-items:center;gap:16px;padding:16px 20px;cursor:pointer;list-style:none;min-height:64px}
+.faq-d > summary::-webkit-details-marker{display:none}
+.faq-d > summary .bd-t{font-size:clamp(24px,2.6vw,34px)}
+.faq-d > summary .bd-d{color:var(--tinta-suave,#4A5A4C)}
+.faq-d > summary:focus-visible{outline:3px solid var(--verde);outline-offset:-3px}
+.faq-d .faq{padding:0 20px 20px}

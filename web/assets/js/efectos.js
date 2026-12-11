@@ -179,3 +179,8 @@
     setTimeout(() => { location.href = a.href; }, 300);
   }));
 })();
+// Si un enlace del menú lleva a una sección plegada, se abre sola
+(function () {
+  function abrir() { const s = location.hash && document.querySelector(location.hash); const d = s && s.querySelector('details.faq-d'); if (d) d.open = true; }
+  addEventListener('hashchange', abrir); abrir();
+})();
