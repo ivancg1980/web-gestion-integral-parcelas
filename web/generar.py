@@ -16,6 +16,16 @@ MAIL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><
 MAILTO = f"mailto:{MAIL}?subject=Presupuesto&body=Hola%20Mario%2C%20quer%C3%ADa%20pedir%20presupuesto%20para%20"
 CONTACTO_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 8v6M16 11h6"/></svg>'
 
+from urllib.parse import quote
+def botones_tema(titulo):
+    tema = titulo[0].lower() + titulo[1:] if not titulo.isupper() else titulo
+    txt = f"Hola, Mario. Quiero pedir presupuesto sobre {tema} para que me aconsejes. Muchas gracias."
+    w = "https://wa.me/34695191696?text=" + quote(txt)
+    m = f"mailto:{MAIL}?subject=" + quote(f"Presupuesto sobre {tema}") + "&body=" + quote(txt)
+    return (f'<div class="tema-btns"><a class="mini mini-wa" href="{w}" aria-label="Pedir presupuesto de {tema} por WhatsApp" title="WhatsApp">{wa(20)}</a>'
+            f'<a class="mini" href="{m}" aria-label="Pedir presupuesto de {tema} por correo" title="Correo">{MAIL_SVG}</a>'
+            f'<a class="mini" href="{TEL_HREF}" aria-label="Llamar para hablar de {tema}" title="Llamar">{TEL_SVG}</a></div>')
+
 def wa(s=20): return WA_SVG.format(s=s)
 
 # Fotos de archivo (Unsplash, uso libre), guardadas en la propia web. Se cambian por las de Mario al final.
@@ -144,7 +154,7 @@ def mapa():
 def index():
     caps_fotos = "".join(img(k, 1200, lazy=(i > 0)) for i, (k, _, _) in enumerate(CAPS))
     caps = "".join(f'<li class="capitulo">{img(k, 900)}<span class="num">{("1 · Adecuación","2 · Mantenimiento")[i]}</span><h3>{t}</h3><p>{d}</p></li>' for i, (k, t, d) in enumerate(CAPS))
-    serv = "".join(f'<article class="caja {c}">{img(k, 1200 if c else 700)}<div><h3>{t}</h3><p>{d}</p></div></article>' for k, t, d, c in SERV)
+    serv = "".join(f'<article class="caja {c}">{img(k, 1200 if c else 700)}<div><h3>{t}</h3><p>{d}</p>{botones_tema(t)}</div></article>' for k, t, d, c in SERV)
     ademas = "".join(f"<li>{a}</li>" for a in ADEMAS)
     faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)
     return HEAD.format(titulo="Gestión Integral de Parcelas · Jardinería y terrenos en Albacete", mail=MAIL, ig=IG, fb=FB) + cabecera() + f"""<main id="contenido">

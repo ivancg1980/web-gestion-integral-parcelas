@@ -144,12 +144,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 @media (max-width:900px){.ad{grid-template-columns:minmax(0,1fr)}}
 
 /* Servicios (mosaico) */
-.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:300px;gap:16px;margin-top:64px}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(340px,auto);gap:16px;margin-top:64px}
 .caja{position:relative;border-radius:var(--r-m);overflow:clip;color:var(--blanco);display:flex;align-items:flex-end;background:var(--verde-2)}
 .caja img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
-.caja::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--velo) 0%,var(--velo-medio) 45%,var(--velo-0) 85%)}
+.caja::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--velo) 0%,var(--velo) 40%,var(--velo-medio) 70%,var(--velo-0) 100%)}
 .caja:hover img{transform:scale(1.05)}
-.caja div{position:relative;z-index:1;padding:24px}
+.caja > div{position:relative;z-index:1;padding:24px}
 .caja h3{color:var(--blanco)}
 .caja p{margin-top:8px;color:var(--sobre-verde);font-size:16px;line-height:1.45;max-width:34ch}
 .c-grande{grid-column:span 2;grid-row:span 2}
@@ -353,3 +353,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .guardar{margin-top:48px;padding-top:32px;border-top:1px solid var(--linea);display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px}
 .guardar p{max-width:44ch;color:var(--suave)}
 .guardar .btn{white-space:normal;text-align:left}
+.tema-btns{display:flex;gap:8px;margin-top:16px}
+.mini{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--blanco);color:var(--verde);transition:background-color .2s,transform .2s var(--ease)}
+.mini:hover{background:var(--lima);transform:translateY(-2px)}
+.mini-wa{background:var(--lima)}
+.mini-wa:hover{background:var(--lima-osc)}
+.caja .mini:focus-visible{outline:3px solid var(--lima);outline-offset:3px}
