@@ -303,11 +303,11 @@ PRIV = f"""
 <h2>Base legal</h2>
 <p>Tu consentimiento al escribirnos y la aplicación de medidas precontractuales a petición tuya (el presupuesto). Si nos contratas, la ejecución del contrato y nuestras obligaciones fiscales y contables.</p>
 <h2>Cómo nos llegan los datos del formulario</h2>
-<p>El formulario no guarda nada en esta web. Al pulsar el botón se abre WhatsApp con tus datos ya escritos y eres tú quien decide enviarlos. A partir de ahí el mensaje viaja por WhatsApp, un servicio de Meta Platforms con su propia política de privacidad.</p>
+<p>El formulario no guarda nada en esta web. Al pulsar el botón pasan dos cosas: se abre WhatsApp con tus datos ya escritos, y eres tú quien decide enviarlos, y nos llega una copia de esos mismos datos a nuestro correo. El WhatsApp viaja por un servicio de Meta Platforms con su propia política de privacidad. La copia por correo pasa por FormSubmit (formsubmit.co), un servicio que solo la reenvía a nuestro buzón.</p>
 <h2>Cuánto tiempo los guardamos</h2>
 <p>Mientras hablamos contigo sobre el presupuesto y, si no nos contratas, un máximo de un año. Si hay trabajo, el tiempo que obliga la ley para facturas y contabilidad.</p>
 <h2>A quién se los damos</h2>
-<p>A nadie, salvo obligación legal o a nuestra gestoría para la facturación. No vendemos ni cedemos datos.</p>
+<p>A nadie, salvo obligación legal o a nuestra gestoría para la facturación. Para hacernos llegar el formulario usamos WhatsApp y FormSubmit, que solo transportan el mensaje. No vendemos ni cedemos datos.</p>
 <h2>Tus derechos</h2>
 <p>Puedes pedir ver, corregir o borrar tus datos, oponerte a que los usemos, limitar su uso o llevártelos, escribiendo a <a href="mailto:{MAIL}">{MAIL}</a>. Si crees que no los tratamos bien, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es">aepd.es</a>).</p>
 """

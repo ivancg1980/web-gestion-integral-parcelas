@@ -114,6 +114,19 @@
       g.textContent = `Gracias, ${d.nombre.trim().split(' ')[0]}. Se abre WhatsApp con tus datos para que nos los envíes.`;
       g.hidden = false;
       window.open('https://wa.me/34695191696?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+      // Copia por correo a la empresa (FormSubmit reenvía a gestionintegraldeparcelas@gmail.com)
+      const zona = { timeZone: 'Europe/Madrid' }, hoy = new Date();
+      const ahora = hoy.toLocaleDateString('es-ES', { ...zona, day: '2-digit', month: '2-digit', year: 'numeric' }) + ' a las ' + hoy.toLocaleTimeString('es-ES', { ...zona, hour: '2-digit', minute: '2-digit' });
+      fetch('https://formsubmit.co/ajax/gestionintegraldeparcelas@gmail.com', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: `Presupuesto de ${d.telefono.trim()} el día ${ahora}`,
+          _template: 'table', _captcha: 'false',
+          'Teléfono': d.telefono.trim(), 'Nombre': d.nombre.trim(), 'Qué necesita': d.servicio, 'Pueblo': d.pueblo.trim(),
+          'Mensaje': d.mensaje || '(sin mensaje)', 'Texto completo del WhatsApp': texto
+        })
+      }).catch(() => {});
     });
   }
   // Correo: asunto «Presupuesto de [nombre]» con el nombre del formulario si ya lo ha escrito
