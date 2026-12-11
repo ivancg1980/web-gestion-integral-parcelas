@@ -1,5 +1,17 @@
 // Efectos de la web: cabecera, menú, 360 con scroll, antes y después, formulario y respaldo de animaciones.
 (() => {
+  // Copia por correo (FormSubmit reenvía a gestionintegraldeparcelas@gmail.com). keepalive y sendBeacon para que salga aunque se cambie de página.
+  const FS = 'https://formsubmit.co/ajax/gestionintegraldeparcelas@gmail.com';
+  const copiaCorreo = datos => {
+    const cuerpo = JSON.stringify(datos);
+    try {
+      fetch(FS, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: cuerpo }).catch(() => {
+        try { navigator.sendBeacon && navigator.sendBeacon(FS, new Blob([cuerpo], { type: 'application/json' })); } catch (e) {}
+      });
+    } catch (e) {
+      try { navigator.sendBeacon && navigator.sendBeacon(FS, new Blob([cuerpo], { type: 'application/json' })); } catch (e2) {}
+    }
+  };
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Cabecera: se compacta al bajar
@@ -113,20 +125,17 @@
       const g = f.querySelector('.gracias');
       g.textContent = `Gracias, ${d.nombre.trim().split(' ')[0]}. Se abre WhatsApp con tus datos para que nos los envíes.`;
       g.hidden = false;
-      window.open('https://wa.me/34695191696?text=' + encodeURIComponent(texto), '_blank', 'noopener');
       // Copia por correo a la empresa (FormSubmit reenvía a gestionintegraldeparcelas@gmail.com)
       const zona = { timeZone: 'Europe/Madrid' }, hoy = new Date();
       const ahora = hoy.toLocaleDateString('es-ES', { ...zona, day: '2-digit', month: '2-digit', year: 'numeric' }) + ' a las ' + hoy.toLocaleTimeString('es-ES', { ...zona, hour: '2-digit', minute: '2-digit' });
-      fetch('https://formsubmit.co/ajax/gestionintegraldeparcelas@gmail.com', {
-        method: 'POST', keepalive: true,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
+      copiaCorreo({
           _subject: `Presupuesto de ${d.telefono.trim()} el día ${ahora}`,
           _template: 'table', _captcha: 'false',
           'Teléfono': d.telefono.trim(), 'Nombre': d.nombre.trim(), 'Qué necesita': d.servicio, 'Pueblo': d.pueblo.trim(),
           'Mensaje': d.mensaje || '(sin mensaje)', 'Texto completo del WhatsApp': texto
-        })
-      }).catch(() => {});
+      });
+      // Misma pestaña: en los navegadores dentro de apps (Google, Instagram…) una ventana nueva se queda en blanco
+      setTimeout(() => { location.href = 'https://wa.me/34695191696?text=' + encodeURIComponent(texto); }, 400);
     });
   }
   // Correo: asunto «Presupuesto de [nombre]» con el nombre del formulario si ya lo ha escrito
@@ -142,22 +151,20 @@
     const z = { timeZone: 'Europe/Madrid' }, h = new Date();
     return h.toLocaleDateString('es-ES', { ...z, day: '2-digit', month: '2-digit', year: 'numeric' }) + ' a las ' + h.toLocaleTimeString('es-ES', { ...z, hour: '2-digit', minute: '2-digit' });
   };
-  document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a => a.addEventListener('click', () => {
+  document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a => a.addEventListener('click', e => {
     let texto = '';
     try { texto = new URL(a.href).searchParams.get('text') || ''; } catch (e) {}
     const m = /sobre (.+?) para que/.exec(texto);
     const tema = m ? m[1] : /vender/i.test(texto) ? 'vender terreno' : 'visita para la parcela';
     const donde = a.closest('.caja') ? 'tarjeta del servicio' : a.closest('.venta') ? 'bloque de vender terreno' : a.closest('.cab') ? 'cabecera' : a.closest('.wa-flota') || a.classList.contains('wa-flota') ? 'botón flotante' : a.closest('.barra-movil') ? 'barra del móvil' : a.closest('.portada') ? 'portada' : a.closest('.cierre') ? 'final de la página' : 'web';
     const cuando = fechaHora();
-    fetch('https://formsubmit.co/ajax/gestionintegraldeparcelas@gmail.com', {
-      method: 'POST', keepalive: true,
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
+    copiaCorreo({
         _subject: `WhatsApp desde la web: ${tema} el día ${cuando}`, _template: 'table', _captcha: 'false',
         'Tema': tema, 'Botón pulsado': donde, 'Página': location.pathname, 'Fecha y hora': cuando,
         'Texto que se abre en WhatsApp': texto,
         'Aviso': 'Alguien ha pulsado este botón. El teléfono lo verás en WhatsApp si llega a enviar el mensaje.'
-      })
-    }).catch(() => {});
+    });
+    e.preventDefault();
+    setTimeout(() => { location.href = a.href; }, 300);
   }));
 })();
