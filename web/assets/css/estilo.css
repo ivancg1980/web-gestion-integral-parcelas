@@ -444,3 +444,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 }
 @media (max-width:560px){.panel-f .checks{grid-template-columns:minmax(0,1fr)}.tabs{display:flex}.tabs button{flex:1 1 auto;padding:10px 14px;font-size:15px}}
 .panel-f[hidden]{display:none}
+.comparador input[type=range]{background:transparent}
