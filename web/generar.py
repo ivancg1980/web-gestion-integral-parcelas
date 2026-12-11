@@ -70,7 +70,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="assets/img/simbolo.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/estilo.css?v=20261211e">
+<link rel="stylesheet" href="assets/css/estilo.css?v=20261211g">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Castilla-La Mancha","Región de Murcia","Provincia de Alicante"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
 </head>
 <body>
@@ -95,6 +95,29 @@ FASES = [
     ("real/foto-19", "3 · Mantenimiento", "Nosotros nos encargamos", "Vamos cuando hace falta y hacemos solo lo que necesitas. Antes de cada visita te avisamos y tú decides."),
     ("real/foto-12", "4 · A disfrutar", "Tu parcela, siempre a punto", "Sin acordarte de nada y sin sorpresas en el precio. Solo te queda disfrutarla."),
 ]
+FRENTES = [
+    ("adecuacion", "real/desbroce-valla", "Adecuación", "Dejamos lista la parcela, aunque lleve años abandonada.",
+     ["Desbroces", "Limpieza de parcelas", "Poda y tala en altura", "Vallados nuevos y arreglos", "Riego automático", "Césped y plantaciones"]),
+    ("mantenimiento", "real/foto-19", "Mantenimiento", "Vamos cuando hace falta. Antes te avisamos y tú decides.",
+     ["Jardines siempre a punto", "Setos perfilados", "Recogida de hojas", "Tratamiento antimosquitos", "Comunidades de vecinos", "Fincas todo el año"]),
+    ("obras", "real/foto-09", "Obras y reparaciones", "Si hay que adecuar algo, lo hacemos nosotros.",
+     ["Piscinas a punto para el verano", "Albañilería", "Zanjas y encofrados", "Tejados", "Fontanería y electricidad", "Jardines de ayuntamientos"]),
+]
+CHECK = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+CAB_CICLO = """<div class="cab-sec aparece"><h2>Del primer desbroce a un jardín que da gusto ver</h2><p class="lead">Nada de buscar a uno para desbrozar y a otro para el jardín. Lo hacemos todo nosotros.</p></div>"""
+def lista_serv(xs): return "".join(f"<li>{CHECK}{x}</li>" for x in xs)
+def ciclo_variante(v):
+    if v == "a":   # bandas alternas
+        cuerpo = "".join(f"""<article class="banda-f aparece"><img src="assets/img/{f}-800.jpg" alt="" width="800" height="600" loading="lazy"><div><h3>{t}</h3><p>{d}</p><ul class="pastillas">{"".join(f"<li>{x}</li>" for x in xs)}</ul></div></article>""" for _, f, t, d, xs in FRENTES)
+        return f'<section class="sec oscuro redondo ciclo var-a" id="como-trabajamos"><div class="wrap">{CAB_CICLO}<div class="bandas-f">{cuerpo}</div></div></section>\n'
+    if v == "b":   # pestañas
+        tabs = "".join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="pan-{k}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{t}</button>' for i, (k, _, t, _, _) in enumerate(FRENTES))
+        pans = "".join(f"""<div class="panel-f" role="tabpanel" id="pan-{k}" aria-labelledby="tab-{k}"{" hidden" if i else ""}><img src="assets/img/{f}.jpg" alt="" width="1600" height="1200" loading="lazy"><div><h3>{t}</h3><p>{d}</p><ul class="checks">{lista_serv(xs)}</ul><a class="btn btn-lima" href="{WA}">{wa()}Pide presupuesto</a></div></div>""" for i, (k, f, t, d, xs) in enumerate(FRENTES))
+        return f'<section class="sec oscuro redondo ciclo var-b" id="como-trabajamos"><div class="wrap">{CAB_CICLO}<div class="pestanas"><div class="tabs" role="tablist" aria-label="Tipos de trabajo">{tabs}</div>{pans}</div></div></section>\n'
+    # c: tres columnas
+    cols = "".join(f"""<article class="col-f aparece" style="--d:{i*.08:.2f}s"><div class="col-foto"><img src="assets/img/{f}-800.jpg" alt="" width="800" height="600" loading="lazy"><h3>{t}</h3></div><p>{d}</p><ul class="checks">{lista_serv(xs)}</ul></article>""" for i, (_, f, t, d, xs) in enumerate(FRENTES))
+    return f'<section class="sec oscuro redondo ciclo var-c" id="como-trabajamos"><div class="wrap">{CAB_CICLO}<div class="cols-f">{cols}</div></div></section>\n'
+
 def ciclo_nuevo():
     fases = "".join(f'<li class="fase aparece" style="--d:{i*.08:.2f}s"><img src="assets/img/{k}-800.jpg" alt="" width="800" height="600" loading="lazy"><span class="num">{n}</span><h3>{t}</h3><p>{d}</p></li>' for i, (k, n, t, d) in enumerate(FASES))
     return f"""<section class="sec oscuro redondo ciclo ciclo-4" id="como-trabajamos"><div class="wrap">
@@ -179,13 +202,13 @@ def mapa():
 <circle class="casa" cx="{ax}" cy="{ay}" r="11"/><text class="t-casa" x="{ax-14}" y="{ay-18}" text-anchor="end">Albacete</text>{c}
 <text class="t-region" x="{xy(-4.3,39.7)[0]}" y="{xy(-4.3,39.7)[1]}">Castilla-La Mancha</text><text class="t-region" x="{xy(-1.35,37.95)[0]}" y="{xy(-1.35,37.95)[1]}" text-anchor="middle">Murcia</text><text class="t-region" x="{xy(-0.35,38.62)[0]}" y="{xy(-0.35,38.62)[1]}" text-anchor="middle">Alicante</text></svg>"""
 
-def index(intro=False, nuevo=False):
+def index(intro=False, nuevo=False, variante=None):
     caps_fotos = "".join(img(k, 1200, lazy=(i > 0)) for i, (k, _, _) in enumerate(CAPS))
     caps = "".join(f'<li class="capitulo">{img(k, 900)}<span class="num">{("1 · Adecuación","2 · Mantenimiento")[i]}</span><h3>{t}</h3><p>{d}</p></li>' for i, (k, t, d) in enumerate(CAPS))
     serv = "".join(f'<article class="caja {c}">{img(k, 1200 if c else 700)}<div><h3>{t}</h3><p>{d}</p>{botones_tema(t)}</div></article>' for k, t, d, c in SERV)
     ademas = "".join(f"<li>{a}</li>" for a in ADEMAS)
     faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)
-    CICLO = ciclo_nuevo() if nuevo else f"""<section class="sec oscuro redondo ciclo" id="como-trabajamos"><div class="wrap">
+    CICLO = ciclo_variante(variante) if variante else ciclo_nuevo() if nuevo else f"""<section class="sec oscuro redondo ciclo" id="como-trabajamos"><div class="wrap">
   <div class="cab-sec aparece"><h2>Del primer desbroce a un jardín que da gusto ver</h2><p class="lead">Nada de buscar a uno para desbrozar y a otro para el jardín. Lo hacemos todo nosotros.</p></div>
   <div class="ciclo-cuerpo">
     <div class="ciclo-fotos" aria-hidden="true"><div class="progreso"><span></span></div>{caps_fotos}</div>
@@ -276,7 +299,7 @@ def index(intro=False, nuevo=False):
   <div class="guardar"><p>Guarda nuestro teléfono, WhatsApp y correo en tu móvil con un toque. Cuando la parcela lo pida, nos tienes a mano sin buscar.</p><a class="btn btn-lima" href="contacto.vcf" download="Mario Sotos - Gestion Integral de Parcelas.vcf">{CONTACTO_SVG}Añádeme a tus contactos para que siempre me tengas a una llamada</a></div>
 </div></section>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211b" defer></script>
 <script src="assets/js/config.js?v=2"></script>
 <script src="assets/js/trabajos.js?v=3" defer></script>
 </body>
@@ -288,7 +311,7 @@ def trabajos():
 <section class="wrap pag-cab"><h1>Trabajos realizados</h1><p class="lead">Lo que hemos hecho en parcelas, fincas y jardines, contado por nosotros. Pulsa en cada trabajo para ver todas sus fotos y vídeos.</p></section>
 <section class="wrap pag-cuerpo"><div class="trab-grid" data-trabajos></div></section>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211b" defer></script>
 <script src="assets/js/config.js?v=2"></script>
 <script src="assets/js/trabajos.js?v=3" defer></script>
 </body>
@@ -297,6 +320,8 @@ def trabajos():
 
 _previa = lambda html: html.replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=5" defer></script>\n<script src="assets/js/efectos.js', 1)
 (AQUI / "index.html").write_text(_previa(index(intro=True, nuevo=True).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
+for _v in "abc":
+    (AQUI / f"propuesta-bloque-{_v}.html").write_text(_previa(index(intro=True, nuevo=True, variante=_v).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-portada.html").write_text(_previa(index(intro=True, nuevo=True).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-maleza-hiedra.html").write_text(_previa(index(intro=True).replace('<section class="intro"', '<section class="intro" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-maleza.html").write_text(index(intro=True).replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=5" defer></script>\n<script src="assets/js/efectos.js', 1), encoding="utf-8")
@@ -313,7 +338,7 @@ def pagina_legal(archivo, titulo, cuerpo):
 <section class="wrap pag-cab"><h1>{titulo}</h1><p class="lead">Última actualización: diciembre de 2026.</p></section>
 <article class="wrap legal-txt">{cuerpo}</article>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211b" defer></script>
 </body>
 </html>
 """

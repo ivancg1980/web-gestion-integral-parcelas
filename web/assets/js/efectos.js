@@ -63,6 +63,16 @@
     avanza(); addEventListener('scroll', avanza, { passive: true });
   }
 
+  // Pestañas (propuesta B)
+  document.querySelectorAll('.pestanas').forEach(caja => {
+    const tabs = [...caja.querySelectorAll('[role=tab]')];
+    const elige = t => tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => elige(t));
+      t.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = tabs[(i + d + tabs.length) % tabs.length]; elige(n); n.focus(); });
+    });
+  });
+
   // Antes y después
   document.querySelectorAll('.comparador').forEach(c => {
     const r = c.querySelector('input');
