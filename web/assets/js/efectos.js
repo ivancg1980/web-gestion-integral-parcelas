@@ -184,3 +184,16 @@
   function abrir() { const s = location.hash && document.querySelector(location.hash); const d = s && s.querySelector('details.faq-d'); if (d) d.open = true; }
   addEventListener('hashchange', abrir); abrir();
 })();
+// Fotos de «Mira la diferencia» desde el panel (tabla ajustes, clave comparador)
+(function () {
+  const c = document.querySelector('.comparador'), cfg = window.GIP_SUPABASE;
+  if (!c || !cfg || !cfg.url || !cfg.key) return;
+  fetch(cfg.url + '/rest/v1/ajustes?clave=eq.comparador&select=valor', { headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key } })
+    .then(r => r.ok ? r.json() : []).then(f => {
+      const v = f && f[0] && f[0].valor; if (!v || !v.antes || !v.despues) return;
+      const [a, d] = c.querySelectorAll('img');
+      a.removeAttribute('srcset'); d.removeAttribute('srcset'); a.src = v.antes; d.src = v.despues;
+      if (v.alt_antes) a.alt = v.alt_antes; if (v.alt_despues) d.alt = v.alt_despues;
+      const n = document.querySelector('[data-comp-nota]'); if (n && v.nota) n.textContent = v.nota;
+    }).catch(() => {});
+})();

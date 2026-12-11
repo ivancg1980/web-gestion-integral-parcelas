@@ -230,7 +230,7 @@ def index(intro=False, nuevo=False, variante=None):
 
 {CICLO}
 <section class="sec" id="antes-despues"><div class="wrap ad">
-  <div class="aparece"><h2>Mira la diferencia</h2><p class="lead">Desliza y verás cómo queda una parcela cuando pasamos por ella.</p><p class="nota">Un callejón que desbrozamos, antes y después.</p></div>
+  <div class="aparece"><h2>Mira la diferencia</h2><p class="lead">Desliza y verás cómo queda una parcela cuando pasamos por ella.</p><p class="nota" data-comp-nota>Un callejón que desbrozamos, antes y después.</p></div>
   <div class="comparador aparece">
     {img("antes", 1400)}{img("despues", 1400, cls="despues")}
     <span class="rotulo a">Antes</span><span class="rotulo d">Después</span><span class="linea"></span>
@@ -408,15 +408,10 @@ def _desp(h):
     bandas = "".join(f"""<details class="banda-d aparece"><summary><img src="assets/img/{f}-800.jpg" alt="" width="800" height="600" loading="lazy"><span class="bd-txt"><span class="bd-t">{t}</span><span class="bd-d">{d}</span></span>{CHEV}</summary><ul class="pastillas">{"".join(f"<li>{x}</li>" for x in xs)}</ul></details>""" for k, f, t, d, xs in FRENTES)
     ciclo = f'<section class="sec oscuro redondo ciclo var-d" id="como-trabajamos"><div class="wrap">{CAB_CICLO}<div class="bandas-d">{bandas}</div></div></section>\n'
     h = _re.sub(r'<section class="sec oscuro redondo ciclo var-a".*?</section>\n', lambda m: ciclo, h, count=1, flags=_re.S)
-    # antes y después: dentro de Trabajos, plegado
-    m = _re.search(r'<section class="sec" id="antes-despues">(.*?)</section>\n*', h, flags=_re.S)
-    comp = _re.search(r'<div class="comparador aparece">.*?</div>\n</div>', m.group(1), flags=_re.S).group(0)[:-len('\n</div>')]
-    h = h.replace(m.group(0), '', 1)
-    ad = f'<details class="ad-d"><summary><span class="bd-txt"><span class="bd-t">Mira la diferencia</span><span class="bd-d">Un callejón que desbrozamos, antes y después. Desliza para comparar.</span></span>{CHEV}</summary>{comp.replace("comparador aparece", "comparador")}</details>'
     # preguntas: toda la sección en un desplegable cerrado
     mq = _re.search(r'<section class="sec" id="preguntas"><div class="wrap pf">\s*<div class="aparece"><h2>Preguntas frecuentes</h2></div>\s*(<div class="faq aparece">.*?</div>)\s*</div></section>', h, flags=_re.S)
     if mq:
         h = h.replace(mq.group(0), f'<section class="sec sec-faq-d" id="preguntas"><div class="wrap"><details class="faq-d aparece"><summary><span class="bd-txt"><span class="bd-t">Preguntas frecuentes</span><span class="bd-d">Precio de la visita, mantenimiento, antimosquitos, zona…</span></span>{CHEV}</summary>{mq.group(1).replace("faq aparece", "faq")}</details></div></section>', 1)
-    h = h.replace('<div class="trab-grid" data-trabajos data-max="3"></div>', '<div class="trab-grid carrusel" data-trabajos data-max="3"></div>' + ad, 1)
+    h = h.replace('<div class="trab-grid" data-trabajos data-max="3"></div>', '<div class="trab-grid carrusel" data-trabajos data-max="3"></div>', 1)
     return h
 (AQUI / "propuesta-desplegables.html").write_text(_desp((AQUI / "propuesta-corta.html").read_text(encoding="utf-8")), encoding="utf-8")

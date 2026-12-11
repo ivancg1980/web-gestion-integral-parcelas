@@ -49,6 +49,16 @@ textarea{min-height:130px;resize:vertical}
 .aviso-error{background:var(--rojo-2);color:var(--rojo);font-weight:700}
 .aviso-ok{background:var(--lima-2);color:var(--verde);font-weight:700}
 .aviso-info{background:var(--lima-2);color:var(--verde)}
+.comp-caja{margin-top:40px;display:grid;gap:16px}
+.comp-fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.comp-fotos figure{margin:0;display:grid;gap:8px;align-content:start}
+.comp-fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:var(--fondo)}
+.comp-fotos figcaption{font-weight:700;color:var(--verde)}
+.comp-acciones{display:flex;flex-wrap:wrap;gap:12px}
+.oculto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.comp-caja input[type=text]{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--linea);background:var(--fondo);color:var(--tinta)}
+.etq{font-weight:700}
+@media (max-width:560px){.comp-fotos{grid-template-columns:minmax(0,1fr)}}
 .barra{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px}
 .barra h1{font-size:clamp(32px,5vw,48px)}
 .barra p{color:var(--suave);margin-top:6px}
@@ -136,6 +146,19 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <p>No salen en la web. Puedes abrirlos para consultarlos o editarlos y volver a ponerlos en trabajos.</p>
       <ul class="lista" id="lista-eliminados"></ul>
     </div>
+    <div class="caja comp-caja" id="comp-caja">
+      <h2>Mira la diferencia</h2>
+      <p>Las dos fotos del antes y después de la portada. Hazlas desde el mismo sitio y con el móvil en la misma posición, para que coincidan al deslizar.</p>
+      <div class="comp-fotos">
+        <figure><img id="comp-antes-img" alt="" hidden><figcaption>Antes</figcaption><label class="btn btn-sec" for="comp-antes">Elegir foto de antes</label><input type="file" id="comp-antes" accept="image/*" class="oculto"></figure>
+        <figure><img id="comp-despues-img" alt="" hidden><figcaption>Después</figcaption><label class="btn btn-sec" for="comp-despues">Elegir foto de después</label><input type="file" id="comp-despues" accept="image/*" class="oculto"></figure>
+      </div>
+      <label for="comp-nota" class="etq">Texto debajo del título</label>
+      <input id="comp-nota" type="text" maxlength="140" placeholder="Por ejemplo: Un callejón que desbrozamos, antes y después.">
+      <p class="aviso aviso-error" id="comp-error" role="alert" hidden></p>
+      <p class="aviso aviso-ok" id="comp-ok" role="status" hidden></p>
+      <div class="comp-acciones"><button class="btn btn-prim" type="button" id="comp-guardar">Guardar antes y después</button><button class="btn btn-sec" type="button" id="comp-quitar">Volver a las fotos de siempre</button></div>
+    </div>
   </section>
 
   <!-- Editor -->
@@ -197,7 +220,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   async function arrancar() {
     const { data } = await sb.auth.getSession();
     usuario = data.session && data.session.user;
-    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); ver('lista'); }
+    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); ver('lista'); }
     else { $('#quien').hidden = true; ver('entrar'); }
   }
   $('#form-entrar').addEventListener('submit', async e => {
@@ -408,6 +431,56 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   $('#nuevo').addEventListener('click', () => abrirEditor(null));
 
   arrancar();
+
+  // ---- Mira la diferencia (tabla ajustes, clave comparador) ----
+  let comp = {};
+  const compNuevas = { antes: null, despues: null };
+  async function cargarComparador() {
+    const { data, error } = await sb.from('ajustes').select('valor').eq('clave', 'comparador').maybeSingle();
+    if (error) { $('#comp-error').textContent = 'No se pudieron leer las fotos del antes y después. ' + mensajeError(error); $('#comp-error').hidden = false; return; }
+    comp = (data && data.valor) || {};
+    pintarComp();
+  }
+  function pintarComp() {
+    for (const k of ['antes', 'despues']) {
+      const im = $('#comp-' + k + '-img'), src = compNuevas[k] ? URL.createObjectURL(compNuevas[k]) : (comp[k] || '../assets/img/real/' + (k === 'antes' ? 'antes' : 'despues') + '-callejon-800.jpg');
+      im.src = src; im.hidden = false;
+    }
+    $('#comp-nota').value = comp.nota || '';
+  }
+  for (const k of ['antes', 'despues']) $('#comp-' + k).addEventListener('change', e => { compNuevas[k] = e.target.files[0] || null; $('#comp-ok').hidden = true; pintarComp(); });
+  async function guardarComp(valor) {
+    const { error } = await sb.from('ajustes').upsert({ clave: 'comparador', valor, actualizado: new Date().toISOString() });
+    if (error) throw error;
+  }
+  $('#comp-guardar').addEventListener('click', async () => {
+    const b = $('#comp-guardar'), err = $('#comp-error'), ok = $('#comp-ok');
+    err.hidden = true; ok.hidden = true; b.disabled = true; b.textContent = 'Guardando…';
+    try {
+      const valor = { ...comp, nota: $('#comp-nota').value.trim() };
+      const viejas = [];
+      for (const k of ['antes', 'despues']) {
+        if (!compNuevas[k]) continue;
+        const file = await reducirFoto(compNuevas[k]);
+        const ruta = `comparador/${Date.now()}-${k}-${limpio(file.name)}`;
+        const { error } = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: file.type, upsert: false });
+        if (error) throw error;
+        if (comp[k]) viejas.push({ src: comp[k] });
+        valor[k] = sb.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+      }
+      if (!valor.antes !== !valor.despues) throw new Error('Faltan fotos: elige la de antes y la de después.');
+      await guardarComp(valor);
+      await borrarArchivos(viejas);
+      comp = valor; compNuevas.antes = compNuevas.despues = null; pintarComp();
+      ok.textContent = 'Guardado. La web ya enseña estas fotos.'; ok.hidden = false;
+    } catch (e) { err.textContent = e.message && !e.code ? e.message : mensajeError(e); err.hidden = false; }
+    b.disabled = false; b.textContent = 'Guardar antes y después';
+  });
+  $('#comp-quitar').addEventListener('click', async () => {
+    const err = $('#comp-error'), ok = $('#comp-ok'); err.hidden = true; ok.hidden = true;
+    try { await guardarComp({}); await borrarArchivos([comp.antes, comp.despues].filter(Boolean).map(src => ({ src }))); comp = {}; compNuevas.antes = compNuevas.despues = null; pintarComp(); ok.textContent = 'Listo: vuelven las fotos de siempre (el callejón).'; ok.hidden = false; }
+    catch (e) { err.textContent = mensajeError(e); err.hidden = false; }
+  });
 })();
 </script>
 </body>
