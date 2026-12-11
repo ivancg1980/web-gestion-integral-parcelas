@@ -215,7 +215,9 @@
   }
   function medir() {
     dpr = Math.min(2, devicePixelRatio || 1);
-    W = lienzo.clientWidth; H = lienzo.clientHeight;
+    const w = lienzo.clientWidth, h = lienzo.clientHeight;
+    if (w === W && h === H && matas.length) return;   // la barra del móvil no rehace la maleza
+    W = w; H = h;
     lienzo.width = W * dpr; lienzo.height = H * dpr;
     crear();
   }

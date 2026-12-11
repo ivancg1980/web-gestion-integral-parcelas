@@ -454,3 +454,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .intro.con-fondo .intro-logo{background:#ECEFD8;box-shadow:0 0 0 1px #D5E0C6}
 /* La foto de la entrada queda fija mientras se poda (sin zoom) */
 .intro.con-fondo .intro-fondo{transform:none}
+/* Móvil: la entrada ocupa el alto grande de pantalla y se ancla abajo, así no se desplaza cuando la barra del navegador se esconde */
+@supports (height:100lvh) and (top:calc(100dvh - 100lvh)){
+  @media (prefers-reduced-motion:no-preference){
+    .intro-fijo{height:100lvh;top:calc(100dvh - 100lvh)}
+    .intro{height:calc(220svh + 100lvh)}
+  }
+}
