@@ -450,3 +450,5 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .intro.con-fondo .intro-velo{opacity:calc(.28 - var(--p,0) * .28)}
 @media (min-width:900px){.intro.con-fondo .intro-logo{width:min(36vw,520px)}}
 @media (max-width:899px){.intro.con-fondo .intro-fondo{object-position:50% 50%;transform-origin:50% 62%}}
+/* Tarjeta del logo en la entrada: crema roto claramente distinto del blanco (norma: nunca blanco ni negro puros) */
+.intro.con-fondo .intro-logo{background:#ECEFD8;box-shadow:0 0 0 1px #D5E0C6}
