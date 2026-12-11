@@ -70,7 +70,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="assets/img/simbolo.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/estilo.css?v=20261211n">
+<link rel="stylesheet" href="assets/css/estilo.css?v=20261211p">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Castilla-La Mancha","Región de Murcia","Provincia de Alicante"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
 </head>
 <body>
@@ -87,7 +87,7 @@ INTRO_T = """<section class="intro" aria-label="Gestión Integral de Parcelas, M
 """
 
 INTRO = INTRO_T.replace("{fondo}", "")
-INTRO_FONDO = INTRO_T.replace("{fondo}", '<img class="intro-fondo" src="assets/img/real/foto-13.jpg" srcset="assets/img/real/foto-13-800.jpg 800w, assets/img/real/foto-13.jpg 900w" sizes="100vw" alt="" width="900" height="1600"><div class="intro-velo"></div>').replace('class="intro"', 'class="intro con-fondo"', 1)
+INTRO_FONDO = INTRO_T.replace("{fondo}", '<picture><source media="(max-width: 899px)" srcset="assets/img/real/atardecer-movil-600.jpg?v=2 600w, assets/img/real/atardecer-movil-900.jpg?v=2 900w" sizes="100vw"><img class="intro-fondo" src="assets/img/real/atardecer-pc-2000.jpg" srcset="assets/img/real/atardecer-pc-1280.jpg 1280w, assets/img/real/atardecer-pc-2000.jpg 2000w" sizes="100vw" alt="" width="2000" height="1250"></picture><div class="intro-velo"></div>').replace('class="intro"', 'class="intro con-fondo"', 1)
 
 FASES = [
     ("real/foto-06", "1 · Visita", "Te visitamos gratis", "Vemos la parcela contigo, te aconsejamos lo que de verdad necesita y te damos precio sin compromiso."),
