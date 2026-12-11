@@ -247,7 +247,7 @@ def index():
 </div></section>
 </main>
 """ + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211" defer></script>
-<script src="assets/js/config.js?v=1"></script>
+<script src="assets/js/config.js?v=2"></script>
 <script src="assets/js/trabajos.js?v=2" defer></script>
 </body>
 </html>
@@ -259,7 +259,7 @@ def trabajos():
 <section class="wrap pag-cuerpo"><div class="trab-grid" data-trabajos></div></section>
 </main>
 """ + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211" defer></script>
-<script src="assets/js/config.js?v=1"></script>
+<script src="assets/js/config.js?v=2"></script>
 <script src="assets/js/trabajos.js?v=2" defer></script>
 </body>
 </html>
