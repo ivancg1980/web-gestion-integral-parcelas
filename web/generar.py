@@ -69,7 +69,7 @@ HEAD = """<!DOCTYPE html>
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/img/simbolo.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/estilo.css">
+<link rel="stylesheet" href="assets/css/estilo.css?v=20261211">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Castilla-La Mancha","Región de Murcia","Provincia de Alicante"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
 </head>
 <body>
@@ -246,7 +246,7 @@ def index():
   <div class="guardar"><p>Guarda nuestro teléfono, WhatsApp y correo en tu móvil con un toque. Cuando la parcela lo pida, nos tienes a mano sin buscar.</p><a class="btn btn-lima" href="contacto.vcf" download="Mario Sotos - Gestion Integral de Parcelas.vcf">{CONTACTO_SVG}Añádeme a tus contactos para que siempre me tengas a una llamada</a></div>
 </div></section>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211" defer></script>
 <script src="assets/js/trabajos.js" defer></script>
 </body>
 </html>
@@ -257,7 +257,7 @@ def trabajos():
 <section class="wrap pag-cab"><h1>Trabajos realizados</h1><p class="lead">Lo que hemos hecho en parcelas, fincas y jardines, contado por nosotros. Pulsa en cada trabajo para ver todas sus fotos y vídeos.</p></section>
 <section class="wrap pag-cuerpo"><div class="trab-grid" data-trabajos></div></section>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211" defer></script>
 <script src="assets/js/trabajos.js" defer></script>
 </body>
 </html>
@@ -277,7 +277,7 @@ def pagina_legal(archivo, titulo, cuerpo):
 <section class="wrap pag-cab"><h1>{titulo}</h1><p class="lead">Última actualización: diciembre de 2026.</p></section>
 <article class="wrap legal-txt">{cuerpo}</article>
 </main>
-""" + pie_y_fijos() + """<script src="assets/js/efectos.js" defer></script>
+""" + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211" defer></script>
 </body>
 </html>
 """
