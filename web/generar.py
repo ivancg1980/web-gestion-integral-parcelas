@@ -29,6 +29,7 @@ FOTO = {  # real/ = fotos y fotogramas de vídeo de la empresa; el resto, de arc
     "desbroces":   ("real/desbroce-hierba", "Desbrozando hierba alta entre casas"),
     "fincas":      ("finca-arboles", "Finca con olivos y la sierra al fondo"),
     "comunidades": ("real/foto-18", "Setos de ciprés recortados en una urbanización"),
+    "piscinas":    ("real/foto-09", "Piscina vacía preparada para limpiarla y pintarla"),
     "venta":       ("terreno-tierra-arbustos", "Terreno de tierra con arbustos listo para vender"),
     "banda":       ("real/foto-03", "Seto alto recortado junto a un bloque de pisos"),
 }
@@ -95,12 +96,12 @@ SERV = [  # (foto, título, texto, clase) · elegidos por Ivan, bloque 4
     ("poda", "Poda y tala en altura", "¿Ese árbol te da miedo? Subimos nosotros, lo podamos o lo talamos con seguridad y nos llevamos todo.", ""),
     ("hojas", "Recogida de hojas", "¿El jardín lleno de hojas? Pasamos cuando haga falta, lo recogemos todo y no te dejamos ni un saco.", ""),
     ("desbroces", "Desbroces", "¿La hierba te llega por la cintura? La cortamos, la retiramos y tu parcela queda limpia y sin riesgo de incendio.", ""),
-    ("fincas", "Fincas", "Fincas cuidadas todo el año: talas controladas, limpieza del monte y prevención de incendios.", "c-ancha"),
+    ("fincas", "Fincas", "Fincas cuidadas todo el año: talas controladas, limpieza del monte y prevención de incendios.", ""),
     ("comunidades", "Comunidades de vecinos", "Vecinos contentos y administrador tranquilo: cuidamos jardines y zonas comunes con visitas fijas y una sola persona de contacto.", "c-ancha"),
+    ("piscinas", "Piscinas y reparaciones", "Piscina lista para el verano: la limpiamos, la pintamos y la ponemos a punto. Y arreglamos lo que haga falta en la casa y el jardín.", ""),
 ]
-ADEMAS = ["Césped natural, artificial y siembra", "Setos perfilados y recortados", "Plantaciones y paisajismo", "Piscinas: pintura, limpieza y puesta a punto",
-          "Tratamientos contra plagas y malas hierbas", "Desbroces para prevenir incendios", "Hierba entre adoquines y limpieza de suelos", "Vallados",
-          "Pequeñas reparaciones: albañilería, fontanería y electricidad", "Leña de olivo, almendro y carrasca a domicilio"]
+ADEMAS = ["Césped natural, artificial y siembra", "Setos perfilados y recortados", "Plantaciones y paisajismo",           "Tratamientos contra plagas y malas hierbas", "Desbroces para prevenir incendios", "Hierba entre adoquines y limpieza de suelos", "Vallados",
+          "Reparaciones: albañilería, fontanería y electricidad", "Leña de olivo, almendro y carrasca a domicilio"]
 FAQ = [  # bloque 7, ideas de Ivan
     ("¿Cuánto cuesta venir a ver mi parcela?", "Nada. Vamos, te aconsejamos lo que de verdad necesita y te damos precio sin compromiso."),
     ("¿Qué incluye el mantenimiento?", "Solo lo que tu parcela necesita y tú quieres, nada más. Te decimos qué haríamos, tú eliges y no pagas por trabajos que no hacen falta."),
@@ -212,7 +213,7 @@ def index():
   <form class="form aparece" id="form-cita" novalidate>
     <label>Nombre<input name="nombre" autocomplete="name" required aria-describedby="e-nombre"><span class="error" id="e-nombre" aria-live="polite"></span></label>
     <label>Teléfono<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-telefono" placeholder="600 000 000"><span class="error" id="e-telefono" aria-live="polite"></span></label>
-    <label>¿Qué necesitas?<select name="servicio"><option>Limpieza de parcela</option><option>Desbroce</option><option>Poda o tala</option><option>Riego</option><option>Recogida de hojas</option><option>Mantenimiento del jardín</option><option>Comunidad de vecinos</option><option>Vender mi terreno</option><option>Otra cosa</option></select></label>
+    <label>¿Qué necesitas?<select name="servicio"><option>Limpieza de parcela</option><option>Desbroce</option><option>Poda o tala</option><option>Riego</option><option>Recogida de hojas</option><option>Mantenimiento del jardín</option><option>Comunidad de vecinos</option><option>Piscina o reparaciones</option><option>Vender mi terreno</option><option>Otra cosa</option></select></label>
     <label>Pueblo<input name="pueblo" autocomplete="address-level2" required aria-describedby="e-pueblo"><span class="error" id="e-pueblo" aria-live="polite"></span></label>
     <label class="ancho">Mensaje (opcional)<textarea name="mensaje"></textarea></label>
     <label class="ancho casilla"><input type="checkbox" name="acepto" aria-describedby="e-acepto"> <span>He leído la <a href="privacidad.html">política de privacidad</a> y acepto que usemos mis datos solo para contestarme.</span><span class="error" id="e-acepto" aria-live="polite"></span></label>
