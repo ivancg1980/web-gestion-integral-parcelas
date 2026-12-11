@@ -171,7 +171,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     for (const m of matas) {
-      const c = suave(m.corte, m.corte + 0.24, p);             // 0 entera, 1 podada
+      const c = suave(Math.max(0, m.corte - 0.05), Math.max(0, m.corte - 0.05) + 0.24, p);             // 0 entera, 1 podada
       const queda = 1 - c;                                      // se poda entera: no queda nada
       const viento = Math.sin(tiempo / 1400 + m.fase) * 0.06 * (1 - c);
       const largo = m.largo * queda;

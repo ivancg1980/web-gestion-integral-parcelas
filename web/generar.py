@@ -70,7 +70,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="assets/img/simbolo-ms.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png?v=3">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/estilo.css?v=20261211q">
+<link rel="stylesheet" href="assets/css/estilo.css?v=20261211r">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Castilla-La Mancha","Región de Murcia","Provincia de Alicante"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
 </head>
 <body>
@@ -318,13 +318,13 @@ def trabajos():
 </html>
 """
 
-_previa = lambda html: html.replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=5" defer></script>\n<script src="assets/js/efectos.js', 1)
+_previa = lambda html: html.replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=6" defer></script>\n<script src="assets/js/efectos.js', 1)
 (AQUI / "index.html").write_text(_previa(index(intro=True, nuevo=True, variante="a").replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
 for _v in "abc":
     (AQUI / f"propuesta-bloque-{_v}.html").write_text(_previa(index(intro=True, nuevo=True, variante=_v).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-portada.html").write_text(_previa(index(intro=True, nuevo=True).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-maleza-hiedra.html").write_text(_previa(index(intro=True).replace('<section class="intro"', '<section class="intro" data-variante="hiedra"', 1)), encoding="utf-8")
-(AQUI / "previa-maleza.html").write_text(index(intro=True).replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=5" defer></script>\n<script src="assets/js/efectos.js', 1), encoding="utf-8")
+(AQUI / "previa-maleza.html").write_text(index(intro=True).replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=6" defer></script>\n<script src="assets/js/efectos.js', 1), encoding="utf-8")
 (AQUI / "trabajos.html").write_text(trabajos(), encoding="utf-8")
 
 R = "[%s]"
