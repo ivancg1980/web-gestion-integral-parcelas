@@ -136,4 +136,28 @@
     const asunto = nombre ? `Presupuesto de ${nombre}` : 'Presupuesto';
     a.href = 'mailto:gestionintegraldeparcelas@gmail.com?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent('Hola Mario, quería pedir presupuesto para ');
   }));
+
+  // Copia por correo de cada botón de WhatsApp (la web no sabe el teléfono de quien escribe)
+  const fechaHora = () => {
+    const z = { timeZone: 'Europe/Madrid' }, h = new Date();
+    return h.toLocaleDateString('es-ES', { ...z, day: '2-digit', month: '2-digit', year: 'numeric' }) + ' a las ' + h.toLocaleTimeString('es-ES', { ...z, hour: '2-digit', minute: '2-digit' });
+  };
+  document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a => a.addEventListener('click', () => {
+    let texto = '';
+    try { texto = new URL(a.href).searchParams.get('text') || ''; } catch (e) {}
+    const m = /sobre (.+?) para que/.exec(texto);
+    const tema = m ? m[1] : /vender/i.test(texto) ? 'vender terreno' : 'visita para la parcela';
+    const donde = a.closest('.caja') ? 'tarjeta del servicio' : a.closest('.venta') ? 'bloque de vender terreno' : a.closest('.cab') ? 'cabecera' : a.closest('.wa-flota') || a.classList.contains('wa-flota') ? 'botón flotante' : a.closest('.barra-movil') ? 'barra del móvil' : a.closest('.portada') ? 'portada' : a.closest('.cierre') ? 'final de la página' : 'web';
+    const cuando = fechaHora();
+    fetch('https://formsubmit.co/ajax/gestionintegraldeparcelas@gmail.com', {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        _subject: `WhatsApp desde la web: ${tema} el día ${cuando}`, _template: 'table', _captcha: 'false',
+        'Tema': tema, 'Botón pulsado': donde, 'Página': location.pathname, 'Fecha y hora': cuando,
+        'Texto que se abre en WhatsApp': texto,
+        'Aviso': 'Alguien ha pulsado este botón. El teléfono lo verás en WhatsApp si llega a enviar el mensaje.'
+      })
+    }).catch(() => {});
+  }));
 })();

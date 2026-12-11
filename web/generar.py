@@ -303,7 +303,7 @@ PRIV = f"""
 <h2>Base legal</h2>
 <p>Tu consentimiento al escribirnos y la aplicación de medidas precontractuales a petición tuya (el presupuesto). Si nos contratas, la ejecución del contrato y nuestras obligaciones fiscales y contables.</p>
 <h2>Cómo nos llegan los datos del formulario</h2>
-<p>El formulario no guarda nada en esta web. Al pulsar el botón pasan dos cosas: se abre WhatsApp con tus datos ya escritos, y eres tú quien decide enviarlos, y nos llega una copia de esos mismos datos a nuestro correo. El WhatsApp viaja por un servicio de Meta Platforms con su propia política de privacidad. La copia por correo pasa por FormSubmit (formsubmit.co), un servicio que solo la reenvía a nuestro buzón.</p>
+<p>El formulario no guarda nada en esta web. Al pulsar el botón pasan dos cosas: se abre WhatsApp con tus datos ya escritos, y eres tú quien decide enviarlos, y nos llega una copia de esos mismos datos a nuestro correo. El WhatsApp viaja por un servicio de Meta Platforms con su propia política de privacidad. La copia por correo pasa por FormSubmit (formsubmit.co), un servicio que solo la reenvía a nuestro buzón. Cuando pulsas cualquier otro botón de WhatsApp de la web, nos llega un aviso por el mismo camino con el tema y la hora, sin ningún dato tuyo.</p>
 <h2>Cuánto tiempo los guardamos</h2>
 <p>Mientras hablamos contigo sobre el presupuesto y, si no nos contratas, un máximo de un año. Si hay trabajo, el tiempo que obliga la ley para facturas y contabilidad.</p>
 <h2>A quién se los damos</h2>
