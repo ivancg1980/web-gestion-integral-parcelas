@@ -197,12 +197,16 @@
     return Math.min(1, Math.max(0, -r.top / (recorrido * 0.8)));
   }
   let suavizado = 0;
+  const LIMPIO = 0.76;                                     // a partir de aquí ya no queda maleza
   function bucle(t) {
     // La poda sigue al scroll con retraso, para que sea suave aunque se baje de golpe
     const objetivo = leer();
-    suavizado += (objetivo - suavizado) * 0.045;
+    suavizado += (objetivo - suavizado) * (objetivo > suavizado + 0.3 ? 0.07 : 0.045);
     if (Math.abs(objetivo - suavizado) < 0.001) suavizado = objetivo;
     const p = suavizado;
+    // La página no sigue hasta que la poda ha terminado: si se baja de golpe, se espera al final de la entrada
+    const limite = intro.offsetTop + intro.offsetHeight - innerHeight;
+    if (p < LIMPIO && scrollY > limite + 2) scrollTo({ top: limite, behavior: 'instant' });
     intro.style.setProperty('--p', p.toFixed(3));
     if (cab) cab.classList.toggle('oculta-intro', p < 0.85 && intro.getBoundingClientRect().bottom > 0);
     if (p < 1) dibujar(p, t); else if (progreso < 1) ctx.clearRect(0, 0, W, H);
