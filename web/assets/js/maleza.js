@@ -172,7 +172,7 @@
     ctx.clearRect(0, 0, W, H);
     for (const m of matas) {
       const c = suave(m.corte, m.corte + 0.24, p);             // 0 entera, 1 podada
-      const queda = m.tipo === 'hoja' ? 1 - c * 0.9 : 1 - c;   // de la hierba queda un poco de rastrojo
+      const queda = 1 - c;                                      // se poda entera: no queda nada
       const viento = Math.sin(tiempo / 1400 + m.fase) * 0.06 * (1 - c);
       const largo = m.largo * queda;
       if (m.tipo === 'hiedra') { if (c < 1) hiedra(m, 1 - c, viento * 0.5, c); continue; }
