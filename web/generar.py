@@ -87,7 +87,7 @@ INTRO_T = """<section class="intro" aria-label="Gestión Integral de Parcelas, M
 """
 
 INTRO = INTRO_T.replace("{fondo}", "")
-INTRO_FONDO = INTRO_T.replace("{fondo}", '<img class="intro-fondo" src="assets/img/real/foto-15.jpg" srcset="assets/img/real/foto-15-800.jpg 800w, assets/img/real/foto-15.jpg 1600w" sizes="100vw" alt="" width="1600" height="900"><div class="intro-velo"></div>').replace('class="intro"', 'class="intro con-fondo"', 1)
+INTRO_FONDO = INTRO_T.replace("{fondo}", '<img class="intro-fondo" src="assets/img/real/foto-13.jpg" srcset="assets/img/real/foto-13-800.jpg 800w, assets/img/real/foto-13.jpg 900w" sizes="100vw" alt="" width="900" height="1600"><div class="intro-velo"></div>').replace('class="intro"', 'class="intro con-fondo"', 1)
 
 FASES = [
     ("real/foto-06", "1 · Visita", "Te visitamos gratis", "Vemos la parcela contigo, te aconsejamos lo que de verdad necesita y te damos precio sin compromiso."),
