@@ -387,3 +387,16 @@ pagina_legal("privacidad.html", "Política de privacidad", PRIV)
 pagina_legal("cookies.html", "Política de cookies", COOK)
 
 print("ok")
+
+# Propuesta de web más corta (para que Ivan elija; no toca index.html)
+def _corta(h):
+    import re as _re
+    for pat in [r'<section class="sec oscuro redondo" id="servicios">.*?</section>\n*',
+                r'<section class="banda-sec".*?</section>\n*',
+                r'<section class="sec oscuro redondo" id="zona">.*?</section>\n*',
+                r'<section class="sec cierre">.*?</section>\n*']:
+        h = _re.sub(pat, '', h, count=1, flags=_re.S)
+    for q in ['¿Me ayudáis a vender mi terreno?', '¿Tenéis seguro?', '¿Hacéis también obras?', '¿Trabajáis con comunidades de vecinos?']:
+        h = _re.sub(r'<details><summary>' + _re.escape(q) + r'</summary>.*?</details>', '', h, count=1, flags=_re.S)
+    return h.replace('href="#servicios"', 'href="#como-trabajamos"').replace('href="index.html#servicios"', 'href="index.html#como-trabajamos"')
+(AQUI / "propuesta-corta.html").write_text(_corta((AQUI / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
