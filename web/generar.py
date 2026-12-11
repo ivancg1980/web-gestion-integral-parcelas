@@ -277,8 +277,8 @@ def trabajos():
 </html>
 """
 
-(AQUI / "index.html").write_text(index(), encoding="utf-8")
 _previa = lambda html: html.replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=3" defer></script>\n<script src="assets/js/efectos.js', 1)
+(AQUI / "index.html").write_text(_previa(index(intro=True).replace('<section class="intro"', '<section class="intro" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-maleza-hiedra.html").write_text(_previa(index(intro=True).replace('<section class="intro"', '<section class="intro" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-maleza.html").write_text(index(intro=True).replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=3" defer></script>\n<script src="assets/js/efectos.js', 1), encoding="utf-8")
 (AQUI / "trabajos.html").write_text(trabajos(), encoding="utf-8")
