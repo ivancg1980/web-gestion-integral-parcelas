@@ -89,6 +89,13 @@ dialog::backdrop{background:var(--velo)}
 dialog h2{font-size:26px}
 dialog p{margin-top:10px;color:var(--suave)}
 dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.fila.oculta .mini,.fila.oculta h2{opacity:.5}
+.estado{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:8px;vertical-align:middle;background:var(--lima-2);color:var(--verde)}
+.estado.no{background:var(--linea);color:var(--suave)}
+.btn-ver[aria-pressed="false"]{border-style:dashed}
+.papelera{margin-top:48px}
+.papelera h2{font-size:24px}
+.papelera > p{color:var(--suave);margin:6px 0 16px;font-size:15px}
 .vacio{padding:32px;text-align:center;color:var(--suave)}
 .cargando{color:var(--suave);padding:24px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
@@ -118,12 +125,17 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   <!-- Lista -->
   <section id="vista-lista" hidden>
     <div class="barra">
-      <div><h1>Trabajos</h1><p>Lo que pongas aquí sale en la web al momento. El de arriba sale el primero.</p></div>
+      <div><h1>Trabajos</h1><p>En la web solo salen los que están en «Se muestra». El de arriba sale el primero.</p></div>
       <button class="btn btn-lima" type="button" id="nuevo">+ Nuevo trabajo</button>
     </div>
     <p class="aviso aviso-ok" id="ok-lista" role="status" hidden></p>
     <p class="cargando" id="cargando">Cargando trabajos…</p>
     <ul class="lista" id="lista"></ul>
+    <div class="papelera" id="papelera">
+      <h2>Eliminados</h2>
+      <p>No salen en la web. Puedes abrirlos para consultarlos o editarlos y volver a ponerlos en trabajos.</p>
+      <ul class="lista" id="lista-eliminados"></ul>
+    </div>
   </section>
 
   <!-- Editor -->
@@ -145,7 +157,8 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <p class="aviso aviso-error" id="error-trabajo" role="alert" hidden></p>
       <div class="pie-ed">
         <div><button class="btn btn-prim" type="submit" id="guardar">Guardar trabajo</button><button class="btn btn-sec" type="button" id="cancelar">Volver sin guardar</button></div>
-        <button class="btn btn-peligro" type="button" id="borrar-desde-editor" hidden>Borrar este trabajo</button>
+        <button class="btn btn-peligro" type="button" id="borrar-desde-editor" hidden>Eliminar este trabajo</button>
+        <button class="btn btn-lima" type="button" id="recuperar-desde-editor" hidden>Volver a poner en trabajos</button>
       </div>
     </form>
   </section>
@@ -166,7 +179,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   if (!cfg.url || !cfg.key) { $('#sin-config').hidden = false; return; }
   const sb = supabase.createClient(cfg.url, cfg.key);
   const BUCKET = 'medios', MAX_VIDEO = 50 * 1024 * 1024;
-  let trabajos = [], editando = null, medios = [], subidos = [], usuario = null;
+  let todos = [], eliminados = [], trabajos = [], editando = null, medios = [], subidos = [], usuario = null;
 
   const vistas = { entrar: $('#vista-entrar'), lista: $('#vista-lista'), editor: $('#vista-editor') };
   const ver = v => { Object.entries(vistas).forEach(([k, el]) => el.hidden = k !== v); scrollTo(0, 0); };
@@ -205,8 +218,10 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     const { data, error } = await sb.from('trabajos').select('*').order('orden', { ascending: false }).order('creado', { ascending: false });
     $('#cargando').hidden = true;
     if (error) { $('#lista').replaceChildren(el('li', { class: 'aviso aviso-error', text: mensajeError(error) })); return; }
-    trabajos = data;
-    pintarLista();
+    todos = data;
+    trabajos = data.filter(t => !t.eliminado);
+    eliminados = data.filter(t => t.eliminado).sort((a, b) => b.eliminado.localeCompare(a.eliminado));
+    pintarLista(); pintarEliminados();
   }
   function pintarLista() {
     if (!trabajos.length) { $('#lista').replaceChildren(el('li', { class: 'vacio', text: 'Aún no hay trabajos. Pulsa «Nuevo trabajo» para subir el primero.' })); return; }
@@ -215,14 +230,17 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const subir = el('button', { class: 'btn btn-sec icono', type: 'button', 'aria-label': `Subir «${t.titulo}» en la lista`, title: 'Subir' , text: '↑' });
       const bajar = el('button', { class: 'btn btn-sec icono', type: 'button', 'aria-label': `Bajar «${t.titulo}» en la lista`, title: 'Bajar', text: '↓' });
       const editar = el('button', { class: 'btn btn-prim', type: 'button', text: 'Editar' });
-      const borrar = el('button', { class: 'btn btn-peligro', type: 'button', text: 'Borrar' });
+      const borrar = el('button', { class: 'btn btn-peligro', type: 'button', text: 'Eliminar' });
+      const visible = t.visible !== false;
+      const mostrar = el('button', { class: 'btn btn-sec btn-ver', type: 'button', 'aria-pressed': String(visible), text: visible ? 'Ocultar' : 'Mostrar' });
+      mostrar.addEventListener('click', () => cambiarVisible(t, !visible));
       subir.disabled = i === 0; bajar.disabled = i === trabajos.length - 1;
       subir.addEventListener('click', () => mover(i, -1)); bajar.addEventListener('click', () => mover(i, 1));
       editar.addEventListener('click', () => abrirEditor(t));
       borrar.addEventListener('click', () => confirmarBorrado(t));
-      return el('li', { class: 'fila' }, el('div', { class: 'mini' }, miniatura((t.medios || [])[0])),
-        el('div', {}, el('h2', { text: t.titulo }), el('p', { class: 'meta', text: [fecha(t.fecha), t.lugar, `${n} ${n === 1 ? 'archivo' : 'archivos'}`].filter(Boolean).join(' · ') })),
-        el('div', { class: 'acc' }, subir, bajar, editar, borrar));
+      return el('li', { class: 'fila' + (visible ? '' : ' oculta') }, el('div', { class: 'mini' }, miniatura((t.medios || [])[0])),
+        el('div', {}, el('h2', { text: t.titulo }, el('span', { class: 'estado' + (visible ? '' : ' no'), text: visible ? 'Se muestra' : 'Oculto' })), el('p', { class: 'meta', text: [fecha(t.fecha), t.lugar, `${n} ${n === 1 ? 'archivo' : 'archivos'}`].filter(Boolean).join(' · ') })),
+        el('div', { class: 'acc' }, subir, bajar, mostrar, editar, borrar));
     }));
   }
   async function mover(i, d) {
@@ -233,6 +251,32 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     await Promise.all(trabajos.map((t, k) => sb.from('trabajos').update({ orden: total - k }).eq('id', t.id)));
     trabajos.forEach((t, k) => t.orden = total - k);
   }
+  async function cambiarVisible(t, v) {
+    const { error } = await sb.from('trabajos').update({ visible: v }).eq('id', t.id);
+    if (error) { alertaLista(mensajeError(error)); return; }
+    t.visible = v; pintarLista(); avisoOk(v ? `«${t.titulo}» ya se muestra en la web.` : `«${t.titulo}» oculto: ya no sale en la web.`);
+  }
+  function pintarEliminados() {
+    if (!eliminados.length) { $('#lista-eliminados').replaceChildren(el('li', { class: 'vacio', text: 'No hay trabajos eliminados.' })); return; }
+    $('#lista-eliminados').replaceChildren(...eliminados.map(t => {
+      const n = (t.medios || []).length;
+      const abrir = el('button', { class: 'btn btn-prim', type: 'button', text: 'Abrir' });
+      const volver = el('button', { class: 'btn btn-lima', type: 'button', text: 'Volver a poner en trabajos' });
+      const fuera = el('button', { class: 'btn btn-peligro', type: 'button', text: 'Borrar para siempre' });
+      abrir.addEventListener('click', () => abrirEditor(t));
+      volver.addEventListener('click', () => recuperar(t));
+      fuera.addEventListener('click', () => confirmarBorrado(t, true));
+      return el('li', { class: 'fila oculta' }, el('div', { class: 'mini' }, miniatura((t.medios || [])[0])),
+        el('div', {}, el('h2', { text: t.titulo }), el('p', { class: 'meta', text: [`Eliminado el ${fecha(t.eliminado.slice(0, 10))}`, `${n} ${n === 1 ? 'archivo' : 'archivos'}`].join(' · ') })),
+        el('div', { class: 'acc' }, abrir, volver, fuera));
+    }));
+  }
+  async function recuperar(t) {
+    const max = trabajos.reduce((a, x) => Math.max(a, x.orden || 0), 0);
+    const { error } = await sb.from('trabajos').update({ eliminado: null, orden: max + 1 }).eq('id', t.id);
+    if (error) { alertaLista(mensajeError(error)); return; }
+    editando = null; await cargarLista(); ver('lista'); avisoOk(`«${t.titulo}» vuelve a estar en trabajos, arriba del todo.`);
+  }
   const avisoOk = t => { const a = $('#ok-lista'); a.className = 'aviso aviso-ok'; a.textContent = t; a.hidden = false; setTimeout(() => a.hidden = true, 5000); };
 
   // Borrar
@@ -242,9 +286,10 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     const rutas = lista.flatMap(m => [m.src, m.poster]).filter(enMiAlmacen).map(rutaAlmacen);
     if (rutas.length) await sb.storage.from(BUCKET).remove(rutas);
   }
-  function confirmarBorrado(t) {
-    $('#conf-t').textContent = `¿Borrar «${t.titulo}»?`;
-    $('#conf-p').textContent = 'Desaparece de la web con todas sus fotos y vídeos. No se puede deshacer.';
+  function confirmarBorrado(t, siempre) {
+    if (!siempre) return eliminar(t);
+    $('#conf-t').textContent = `¿Borrar «${t.titulo}» para siempre?`;
+    $('#conf-p').textContent = 'Se borra con todas sus fotos y vídeos. Esto no se puede deshacer.';
     const d = $('#confirmar'); d.showModal();
     $('#conf-si').onclick = async () => {
       $('#conf-si').disabled = true;
@@ -253,9 +298,15 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       $('#conf-si').disabled = false; d.close();
       if (error) { alertaLista(mensajeError(error)); return; }
       if (editando && editando.id === t.id) editando = null;
-      await cargarLista(); ver('lista'); avisoOk(`«${t.titulo}» borrado.`);
+      await cargarLista(); ver('lista'); avisoOk(`«${t.titulo}» borrado para siempre.`);
     };
     $('#conf-no').onclick = () => d.close();
+  }
+  async function eliminar(t) {
+    const { error } = await sb.from('trabajos').update({ eliminado: new Date().toISOString() }).eq('id', t.id);
+    if (error) { alertaLista(mensajeError(error)); return; }
+    if (editando && editando.id === t.id) editando = null;
+    await cargarLista(); ver('lista'); avisoOk(`«${t.titulo}» pasa a Eliminados. Desde allí lo puedes volver a poner.`);
   }
   const alertaLista = t => { const a = $('#ok-lista'); a.className = 'aviso aviso-error'; a.textContent = t; a.hidden = false; };
 
@@ -266,7 +317,9 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     $('#titulo-editor').textContent = t ? 'Editar trabajo' : 'Nuevo trabajo';
     f.titulo.value = t ? t.titulo : ''; f.fecha.value = t && t.fecha ? t.fecha : ''; f.lugar.value = t ? t.lugar || '' : ''; f.texto.value = t ? t.texto || '' : '';
     medios = t ? JSON.parse(JSON.stringify(t.medios || [])) : [];
-    $('#borrar-desde-editor').hidden = !t;
+    $('#borrar-desde-editor').hidden = !t || !!t.eliminado;
+    $('#recuperar-desde-editor').hidden = !(t && t.eliminado);
+    $('#titulo-editor').textContent = t ? (t.eliminado ? 'Trabajo eliminado' : 'Editar trabajo') : 'Nuevo trabajo';
     $('#error-trabajo').hidden = true; $('#estado-subida').textContent = '';
     pintarMedios(); ver('editor'); f.titulo.focus();
   }
@@ -344,13 +397,14 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     b.disabled = false; b.textContent = 'Guardar trabajo';
     if (res.error) { mostrarError(mensajeError(res.error)); return; }
     subidos = [];
-    await cargarLista(); ver('lista'); avisoOk(`«${datos.titulo}» guardado. Ya sale en la web.`);
+    await cargarLista(); ver('lista'); avisoOk(editando && editando.eliminado ? `«${datos.titulo}» guardado. Sigue en Eliminados.` : `«${datos.titulo}» guardado.` + (editando && editando.visible === false ? ' Está oculto: no sale en la web.' : ' Ya sale en la web.'));
   });
   $('#cancelar').addEventListener('click', async () => {
     if (subidos.length) await borrarArchivos(subidos);
     subidos = []; ver('lista');
   });
   $('#borrar-desde-editor').addEventListener('click', () => editando && confirmarBorrado(editando));
+  $('#recuperar-desde-editor').addEventListener('click', () => editando && recuperar(editando));
   $('#nuevo').addEventListener('click', () => abrirEditor(null));
 
   arrancar();

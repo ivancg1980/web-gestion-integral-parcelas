@@ -260,7 +260,7 @@ def index(intro=False):
 </main>
 """ + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211" defer></script>
 <script src="assets/js/config.js?v=2"></script>
-<script src="assets/js/trabajos.js?v=2" defer></script>
+<script src="assets/js/trabajos.js?v=3" defer></script>
 </body>
 </html>
 """
@@ -272,7 +272,7 @@ def trabajos():
 </main>
 """ + pie_y_fijos() + """<script src="assets/js/efectos.js?v=20261211" defer></script>
 <script src="assets/js/config.js?v=2"></script>
-<script src="assets/js/trabajos.js?v=2" defer></script>
+<script src="assets/js/trabajos.js?v=3" defer></script>
 </body>
 </html>
 """

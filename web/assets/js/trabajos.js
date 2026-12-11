@@ -28,7 +28,7 @@
     const sb = window.GIP_SUPABASE;
     if (sb && sb.url && sb.key) {
       try {
-        const r = await fetch(sb.url + '/rest/v1/trabajos?select=*&order=orden.desc,creado.desc', { headers: { apikey: sb.key, Authorization: 'Bearer ' + sb.key } });
+        const r = await fetch(sb.url + '/rest/v1/trabajos?select=*&visible=is.true&eliminado=is.null&order=orden.desc,creado.desc', { headers: { apikey: sb.key, Authorization: 'Bearer ' + sb.key } });
         if (r.ok) return (await r.json()).filter(t => t && t.titulo);
       } catch (e) {}
     }
