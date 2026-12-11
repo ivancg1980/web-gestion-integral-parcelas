@@ -445,3 +445,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 @media (max-width:560px){.panel-f .checks{grid-template-columns:minmax(0,1fr)}.tabs{display:flex}.tabs button{flex:1 1 auto;padding:10px 14px;font-size:15px}}
 .panel-f[hidden]{display:none}
 .comparador input[type=range]{background:transparent}
+/* Fondo del árbol: que se vea a Mario subido al tronco */
+.intro.con-fondo .intro-fondo{object-position:50% 46%}
+.intro.con-fondo .intro-fijo{align-items:start;padding-top:96px}
+@media (min-width:900px){
+  .intro.con-fondo .intro-fijo{align-items:center;justify-items:start;padding:0 var(--gut) 0 max(var(--gut),calc((100vw - var(--max)) / 2 + var(--gut)))}
+  .intro.con-fondo .intro-logo{width:min(38vw,540px)}
+}
