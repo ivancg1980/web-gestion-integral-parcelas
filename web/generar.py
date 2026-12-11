@@ -319,7 +319,7 @@ def trabajos():
 """
 
 _previa = lambda html: html.replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=5" defer></script>\n<script src="assets/js/efectos.js', 1)
-(AQUI / "index.html").write_text(_previa(index(intro=True, nuevo=True, variante="b").replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
+(AQUI / "index.html").write_text(_previa(index(intro=True, nuevo=True, variante="a").replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
 for _v in "abc":
     (AQUI / f"propuesta-bloque-{_v}.html").write_text(_previa(index(intro=True, nuevo=True, variante=_v).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-portada.html").write_text(_previa(index(intro=True, nuevo=True).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
