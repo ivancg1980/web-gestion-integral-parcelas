@@ -70,20 +70,37 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="assets/img/simbolo.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/estilo.css?v=20261211d">
+<link rel="stylesheet" href="assets/css/estilo.css?v=20261211e">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Castilla-La Mancha","Región de Murcia","Provincia de Alicante"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
 </head>
 <body>
 <a class="salto" href="#contenido">Saltar al contenido</a>
 """
 
-INTRO = """<section class="intro" aria-label="Gestión Integral de Parcelas, Mario Sotos">
+INTRO_T = """<section class="intro" aria-label="Gestión Integral de Parcelas, Mario Sotos">
   <div class="intro-fijo">
-    <img class="intro-logo" src="assets/img/logo-completo.svg" alt="Gestión Integral de Parcelas. Mario Sotos. Jardinería, albañilería y pintura" width="654" height="390">
+    {fondo}<img class="intro-logo" src="assets/img/logo-completo.svg" alt="Gestión Integral de Parcelas. Mario Sotos. Jardinería, albañilería y pintura" width="654" height="390">
     <canvas aria-hidden="true"></canvas>
     <p class="intro-pista" aria-hidden="true">Baja y lo dejamos limpio<svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></p>
   </div>
 </section>
+"""
+
+INTRO = INTRO_T.replace("{fondo}", "")
+INTRO_FONDO = INTRO_T.replace("{fondo}", '<img class="intro-fondo" src="assets/img/real/foto-15.jpg" srcset="assets/img/real/foto-15-800.jpg 800w, assets/img/real/foto-15.jpg 1600w" sizes="100vw" alt="" width="1600" height="900"><div class="intro-velo"></div>').replace('class="intro"', 'class="intro con-fondo"', 1)
+
+FASES = [
+    ("real/foto-06", "1 · Visita", "Te visitamos gratis", "Vemos la parcela contigo, te aconsejamos lo que de verdad necesita y te damos precio sin compromiso."),
+    ("real/desbroce-valla", "2 · Adecuación", "De solar abandonado a parcela lista", "Desbrozamos, limpiamos, vallamos y dejamos el riego y el césped funcionando."),
+    ("real/foto-19", "3 · Mantenimiento", "Nosotros nos encargamos", "Vamos cuando hace falta y hacemos solo lo que necesitas. Antes de cada visita te avisamos y tú decides."),
+    ("real/foto-12", "4 · A disfrutar", "Tu parcela, siempre a punto", "Sin acordarte de nada y sin sorpresas en el precio. Solo te queda disfrutarla."),
+]
+def ciclo_nuevo():
+    fases = "".join(f'<li class="fase aparece" style="--d:{i*.08:.2f}s"><img src="assets/img/{k}-800.jpg" alt="" width="800" height="600" loading="lazy"><span class="num">{n}</span><h3>{t}</h3><p>{d}</p></li>' for i, (k, n, t, d) in enumerate(FASES))
+    return f"""<section class="sec oscuro redondo ciclo ciclo-4" id="como-trabajamos"><div class="wrap">
+  <div class="cab-sec aparece"><h2>Del primer desbroce a un jardín que da gusto ver</h2><p class="lead">Nada de buscar a uno para desbrozar y a otro para el jardín. Lo hacemos todo nosotros.</p></div>
+  <ol class="fases">{fases}</ol>
+</div></section>
 """
 
 def cabecera(fija=False, inicio=""):
@@ -162,13 +179,21 @@ def mapa():
 <circle class="casa" cx="{ax}" cy="{ay}" r="11"/><text class="t-casa" x="{ax-14}" y="{ay-18}" text-anchor="end">Albacete</text>{c}
 <text class="t-region" x="{xy(-4.3,39.7)[0]}" y="{xy(-4.3,39.7)[1]}">Castilla-La Mancha</text><text class="t-region" x="{xy(-1.35,37.95)[0]}" y="{xy(-1.35,37.95)[1]}" text-anchor="middle">Murcia</text><text class="t-region" x="{xy(-0.35,38.62)[0]}" y="{xy(-0.35,38.62)[1]}" text-anchor="middle">Alicante</text></svg>"""
 
-def index(intro=False):
+def index(intro=False, nuevo=False):
     caps_fotos = "".join(img(k, 1200, lazy=(i > 0)) for i, (k, _, _) in enumerate(CAPS))
     caps = "".join(f'<li class="capitulo">{img(k, 900)}<span class="num">{("1 · Adecuación","2 · Mantenimiento")[i]}</span><h3>{t}</h3><p>{d}</p></li>' for i, (k, t, d) in enumerate(CAPS))
     serv = "".join(f'<article class="caja {c}">{img(k, 1200 if c else 700)}<div><h3>{t}</h3><p>{d}</p>{botones_tema(t)}</div></article>' for k, t, d, c in SERV)
     ademas = "".join(f"<li>{a}</li>" for a in ADEMAS)
     faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)
-    return HEAD.format(titulo="Gestión Integral de Parcelas · Jardinería y terrenos en Albacete", mail=MAIL, ig=IG, fb=FB) + cabecera() + (INTRO if intro else "") + f"""<main id="contenido">
+    CICLO = ciclo_nuevo() if nuevo else f"""<section class="sec oscuro redondo ciclo" id="como-trabajamos"><div class="wrap">
+  <div class="cab-sec aparece"><h2>Del primer desbroce a un jardín que da gusto ver</h2><p class="lead">Nada de buscar a uno para desbrozar y a otro para el jardín. Lo hacemos todo nosotros.</p></div>
+  <div class="ciclo-cuerpo">
+    <div class="ciclo-fotos" aria-hidden="true"><div class="progreso"><span></span></div>{caps_fotos}</div>
+    <ol class="capitulos">{caps}</ol>
+  </div>
+</div></section>
+"""
+    return HEAD.format(titulo="Gestión Integral de Parcelas · Jardinería y terrenos en Albacete", mail=MAIL, ig=IG, fb=FB) + cabecera() + ((INTRO_FONDO if nuevo else INTRO) if intro else "") + f"""<main id="contenido">
 
 <section class="portada" id="inicio"><div class="wrap portada-in">
   <div class="portada-txt">
@@ -180,14 +205,7 @@ def index(intro=False):
   <div class="portada-foto entra" style="--d:.2s"><div class="marco">{img("portada", 1000, lazy=False)}</div><span class="pegatina">Visita y presupuesto gratis</span></div>
 </div></section>
 
-<section class="sec oscuro redondo ciclo" id="como-trabajamos"><div class="wrap">
-  <div class="cab-sec aparece"><h2>Del primer desbroce a un jardín que da gusto ver</h2><p class="lead">Nada de buscar a uno para desbrozar y a otro para el jardín. Lo hacemos todo nosotros.</p></div>
-  <div class="ciclo-cuerpo">
-    <div class="ciclo-fotos" aria-hidden="true"><div class="progreso"><span></span></div>{caps_fotos}</div>
-    <ol class="capitulos">{caps}</ol>
-  </div>
-</div></section>
-
+{CICLO}
 <section class="sec" id="antes-despues"><div class="wrap ad">
   <div class="aparece"><h2>Mira la diferencia</h2><p class="lead">Desliza y verás cómo queda una parcela cuando pasamos por ella.</p><p class="nota">Un callejón que desbrozamos, antes y después.</p></div>
   <div class="comparador aparece">
@@ -279,6 +297,7 @@ def trabajos():
 
 _previa = lambda html: html.replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=5" defer></script>\n<script src="assets/js/efectos.js', 1)
 (AQUI / "index.html").write_text(_previa(index(intro=True).replace('<section class="intro"', '<section class="intro" data-variante="hiedra"', 1)), encoding="utf-8")
+(AQUI / "previa-portada.html").write_text(_previa(index(intro=True, nuevo=True).replace('<section class="intro con-fondo"', '<section class="intro con-fondo" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-maleza-hiedra.html").write_text(_previa(index(intro=True).replace('<section class="intro"', '<section class="intro" data-variante="hiedra"', 1)), encoding="utf-8")
 (AQUI / "previa-maleza.html").write_text(index(intro=True).replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=5" defer></script>\n<script src="assets/js/efectos.js', 1), encoding="utf-8")
 (AQUI / "trabajos.html").write_text(trabajos(), encoding="utf-8")

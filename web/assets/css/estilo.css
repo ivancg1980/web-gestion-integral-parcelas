@@ -385,3 +385,18 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   .cab.oculta-intro{opacity:0;pointer-events:none}
 }
 @keyframes pista{50%{transform:translateY(5px)}}
+
+/* Previa: fondo con foto en la entrada */
+.intro.con-fondo .intro-fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(calc(1.08 - var(--p,0) * .08))}
+.intro.con-fondo .intro-velo{position:absolute;inset:0;background:var(--fondo);opacity:calc(.82 - var(--p,0) * .5)}
+.intro.con-fondo .intro-logo{position:relative;background:var(--blanco);padding:clamp(20px,3vw,36px) clamp(24px,4vw,48px);border-radius:var(--r-l);width:min(86vw,600px);box-shadow:0 0 0 1px var(--linea)}
+
+/* Previa: ciclo en 4 fases, compacto */
+.ciclo-4{padding-block:clamp(64px,7vw,104px)}
+.fases{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--col);counter-reset:f}
+.fase img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-m);margin-bottom:18px}
+.fase .num{display:inline-block;background:var(--lima);color:var(--verde);font-weight:800;font-size:15px;padding:5px 12px;border-radius:999px}
+.fase h3{font-size:clamp(22px,1.8vw,27px);margin-top:14px;color:var(--blanco)}
+.fase p{margin-top:10px;font-size:17px;color:var(--sobre-verde);max-width:34ch}
+@media (max-width:1000px){.fases{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}}
+@media (max-width:560px){.fases{grid-template-columns:minmax(0,1fr)}.fase img{aspect-ratio:16/9}}
