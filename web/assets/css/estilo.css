@@ -349,3 +349,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .cita h2{font-size:clamp(36px,3.8vw,54px)}
 .redondo + .redondo{margin-top:16px}
 @media (max-width:560px){.portada .acciones .btn{width:100%;font-size:16px}}
+.ademas p{margin-top:12px;color:var(--sobre-verde);max-width:28ch}

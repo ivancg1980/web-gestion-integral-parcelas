@@ -30,6 +30,7 @@ FOTO = {  # real/ = fotos y fotogramas de vídeo de la empresa; el resto, de arc
     "fincas":      ("finca-arboles", "Finca con olivos y la sierra al fondo"),
     "comunidades": ("real/foto-18", "Setos de ciprés recortados en una urbanización"),
     "piscinas":    ("real/foto-09", "Piscina vacía preparada para limpiarla y pintarla"),
+    "mosquitos":   ("real/tratamiento-seto", "Aplicando el tratamiento antimosquitos en un seto"),
     "venta":       ("terreno-tierra-arbustos", "Terreno de tierra con arbustos listo para vender"),
     "banda":       ("real/foto-03", "Seto alto recortado junto a un bloque de pisos"),
 }
@@ -97,11 +98,12 @@ SERV = [  # (foto, título, texto, clase) · elegidos por Ivan, bloque 4
     ("hojas", "Recogida de hojas", "¿El jardín lleno de hojas? Pasamos cuando haga falta, lo recogemos todo y no te dejamos ni un saco.", ""),
     ("desbroces", "Desbroces", "¿La hierba te llega por la cintura? La cortamos, la retiramos y tu parcela queda limpia y sin riesgo de incendio.", ""),
     ("fincas", "Fincas", "Fincas cuidadas todo el año: talas controladas, limpieza del monte y prevención de incendios.", ""),
-    ("comunidades", "Comunidades de vecinos", "Vecinos contentos y administrador tranquilo: cuidamos jardines y zonas comunes con visitas fijas y una sola persona de contacto.", "c-ancha"),
+    ("comunidades", "Comunidades de vecinos", "Vecinos contentos y administrador tranquilo: cuidamos jardines y zonas comunes con visitas fijas y una sola persona de contacto.", ""),
     ("piscinas", "Piscinas y reparaciones", "Piscina lista para el verano: la limpiamos, la pintamos y la ponemos a punto. Y arreglamos lo que haga falta en la casa y el jardín.", ""),
+    ("mosquitos", "Tratamiento antimosquitos", "¿Mosquitos en la parcela? Tratamos los setos con un producto que los aleja durante un mes, más o menos.", ""),
 ]
-ADEMAS = ["Césped natural, artificial y siembra", "Setos perfilados y recortados", "Plantaciones y paisajismo",           "Tratamientos contra plagas y malas hierbas", "Desbroces para prevenir incendios", "Hierba entre adoquines y limpieza de suelos", "Vallados",
-          "Reparaciones: albañilería, fontanería y electricidad", "Leña de olivo, almendro y carrasca a domicilio"]
+ADEMAS = ["Césped natural, artificial y siembra", "Setos perfilados y recortados", "Plantaciones y paisajismo",           "Tratamientos contra plagas y malas hierbas", "Desbroces para prevenir incendios", "Hierba entre adoquines y limpieza de suelos", "Vallados y tejados: los ponemos y los arreglamos",
+          "Albañilería, zanjas y encofrados", "Fontanería y electricidad", "Jardines y zonas verdes de ayuntamientos", "Leña de olivo, almendro y carrasca a domicilio"]
 FAQ = [  # bloque 7, ideas de Ivan
     ("¿Cuánto cuesta venir a ver mi parcela?", "Nada. Vamos, te aconsejamos lo que de verdad necesita y te damos precio sin compromiso."),
     ("¿Qué incluye el mantenimiento?", "Solo lo que tu parcela necesita y tú quieres, nada más. Te decimos qué haríamos, tú eliges y no pagas por trabajos que no hacen falta."),
@@ -109,6 +111,8 @@ FAQ = [  # bloque 7, ideas de Ivan
     ("¿Trabajáis con comunidades de vecinos?", "Sí. Hacemos un plan para cada comunidad, con visitas fijas y una sola persona de contacto."),
     ("¿Me ayudáis a vender mi terreno?", "Sí. Lo dejamos limpio para que luzca, le buscamos comprador y te acompañamos hasta cerrar."),
     ("¿Tenéis seguro?", "Sí, de responsabilidad civil para todos los trabajos. Tú tranquilo."),
+    ("¿Cuánto dura el tratamiento antimosquitos?", "Más o menos un mes. Es un servicio aparte: lo pides cuando lo necesites, sin contratar nada más."),
+    ("¿Hacéis también obras?", "Sí, cualquier trabajo de adecuación: albañilería, zanjas, encofrados, vallados y tejados, nuevos o para arreglar. También adecuamos jardines y zonas verdes de ayuntamientos."),
     ("¿Usáis productos ecológicos?", "Sí, les damos preferencia siempre que es posible."),
     ("¿Cuándo conviene desbrozar?", "Cuanto antes. Una parcela limpia evita el riesgo de incendio, las plagas y los problemas con los vecinos."),
     ("¿Hasta dónde vais?", "De Albacete a Levante: toda Castilla-La Mancha, Murcia y Alicante. Si estás en otra zona, llámanos y lo hablamos."),
@@ -172,7 +176,7 @@ def index():
 <section class="sec oscuro redondo" id="servicios"><div class="wrap">
   <div class="aparece"><h2 class="t-lima">Lo que podemos hacer por tu parcela</h2></div>
   <div class="bento escalon">{serv}</div>
-  <div class="ademas aparece"><h3>Y además</h3><ul>{ademas}</ul></div>
+  <div class="ademas aparece"><div><h3>Y además</h3><p>Si hay que adecuar algo, lo hacemos. También trabajamos para ayuntamientos.</p></div><ul>{ademas}</ul></div>
 </div></section>
 
 <section class="sec venta-sec" id="vender"><div class="wrap">
@@ -213,7 +217,7 @@ def index():
   <form class="form aparece" id="form-cita" novalidate>
     <label>Nombre<input name="nombre" autocomplete="name" required aria-describedby="e-nombre"><span class="error" id="e-nombre" aria-live="polite"></span></label>
     <label>Teléfono<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-telefono" placeholder="600 000 000"><span class="error" id="e-telefono" aria-live="polite"></span></label>
-    <label>¿Qué necesitas?<select name="servicio"><option>Limpieza de parcela</option><option>Desbroce</option><option>Poda o tala</option><option>Riego</option><option>Recogida de hojas</option><option>Mantenimiento del jardín</option><option>Comunidad de vecinos</option><option>Piscina o reparaciones</option><option>Vender mi terreno</option><option>Otra cosa</option></select></label>
+    <label>¿Qué necesitas?<select name="servicio"><option>Limpieza de parcela</option><option>Desbroce</option><option>Poda o tala</option><option>Riego</option><option>Recogida de hojas</option><option>Mantenimiento del jardín</option><option>Comunidad de vecinos</option><option>Piscina o reparaciones</option><option>Obra: albañilería, vallado o tejado</option><option>Tratamiento antimosquitos</option><option>Vender mi terreno</option><option>Otra cosa</option></select></label>
     <label>Pueblo<input name="pueblo" autocomplete="address-level2" required aria-describedby="e-pueblo"><span class="error" id="e-pueblo" aria-live="polite"></span></label>
     <label class="ancho">Mensaje (opcional)<textarea name="mensaje"></textarea></label>
     <label class="ancho casilla"><input type="checkbox" name="acepto" aria-describedby="e-acepto"> <span>He leído la <a href="privacidad.html">política de privacidad</a> y acepto que usemos mis datos solo para contestarme.</span><span class="error" id="e-acepto" aria-live="polite"></span></label>
