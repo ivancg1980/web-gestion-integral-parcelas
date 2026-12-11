@@ -1,10 +1,10 @@
 [
   {
     "id": "trabajo-1",
-    "titulo": "Setos altos junto a un bloque de pisos",
+    "titulo": "Recorte de setos altos en una comunidad",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Setos de varios metros junto a un bloque de pisos. Subimos con escalera, los recortamos a la misma altura y dejamos la zona recogida.",
     "medios": [
       {
         "tipo": "foto",
@@ -21,7 +21,7 @@
     "titulo": "Jardín de un chalet",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Repaso de las jardineras y las plantas de la entrada para que la casa luzca desde la puerta.",
     "medios": [
       {
         "tipo": "foto",
@@ -46,7 +46,7 @@
     "titulo": "Setos de ciprés en calles y caminos",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Perfilado de setos largos de ciprés a pie de calle. Cortamos, recogemos los restos y dejamos el paso limpio.",
     "medios": [
       {
         "tipo": "foto",
@@ -71,7 +71,7 @@
     "titulo": "Setos en casas y en una pista de tenis",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Recorte de setos en viviendas y alrededor de una pista de tenis, con escalera donde hace falta altura.",
     "medios": [
       {
         "tipo": "foto",
@@ -92,7 +92,7 @@
     "titulo": "Poda y tala en altura",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Árboles grandes podados o talados con cuerdas y escalera, con seguridad y sin dañar lo que hay alrededor.",
     "medios": [
       {
         "tipo": "foto",
@@ -109,7 +109,7 @@
     "titulo": "Adecuación de piscinas y reparaciones",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Piscinas vaciadas, limpiadas a presión y preparadas para pintar y volver a llenar. Y los arreglos que haga falta alrededor.",
     "medios": [
       {
         "tipo": "foto",
@@ -134,7 +134,7 @@
     "titulo": "Recorte de seto con pértiga",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Cortasetos de pértiga para llegar a lo alto del seto desde el suelo y dejarlo recto.",
     "medios": [
       {
         "tipo": "video",
@@ -148,7 +148,7 @@
     "titulo": "Desbroce de un callejón",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Un callejón con la hierba por las rodillas. Lo desbrozamos de punta a punta y quedó limpio y transitable.",
     "medios": [
       {
         "tipo": "video",
@@ -172,7 +172,7 @@
     "titulo": "Desbroce de una parcela",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Hierba alta y matorral junto a una valla, cortados a ras y sin riesgo de incendio.",
     "medios": [
       {
         "tipo": "video",
@@ -186,7 +186,7 @@
     "titulo": "Piscina abandonada",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Una piscina llena de agua verde y hierba alrededor, el punto de partida antes de adecuarla.",
     "medios": [
       {
         "tipo": "video",
@@ -226,10 +226,10 @@
   },
   {
     "id": "trabajo-12",
-    "titulo": "Tratamiento de un jardín",
+    "titulo": "Tratamiento en un jardín",
     "fecha": "",
     "lugar": "",
-    "texto": "",
+    "texto": "Tratamiento de setos y plantas en un jardín con césped y adelfas.",
     "medios": [
       {
         "tipo": "video",
