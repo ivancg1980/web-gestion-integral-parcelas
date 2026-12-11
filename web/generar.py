@@ -97,9 +97,9 @@ FASES = [
 ]
 FRENTES = [
     ("adecuacion", "real/desbroce-valla", "Adecuación", "Dejamos lista la parcela, aunque lleve años abandonada.",
-     ["Desbroces", "Limpieza de parcelas", "Poda y tala en altura", "Vallados nuevos y arreglos", "Riego automático", "Césped y plantaciones"]),
+     ["Desbroces", "Limpieza de parcelas", "Poda y tala en altura", "Vallados nuevos y arreglos", "Riego automático", "Césped y plantaciones", "Desbroces para prevenir incendios"]),
     ("mantenimiento", "real/foto-19", "Mantenimiento", "Vamos cuando hace falta. Antes te avisamos y tú decides.",
-     ["Jardines siempre a punto", "Setos perfilados", "Recogida de hojas", "Tratamiento antimosquitos", "Comunidades de vecinos", "Fincas todo el año"]),
+     ["Jardines siempre a punto", "Setos perfilados", "Recogida de hojas", "Tratamiento antimosquitos", "Comunidades de vecinos", "Fincas todo el año", "Hierba entre adoquines y limpieza de suelos", "Leña de olivo, almendro y carrasca a domicilio"]),
     ("obras", "real/foto-09", "Obras y reparaciones", "Si hay que adecuar algo, lo hacemos nosotros.",
      ["Piscinas a punto para el verano", "Albañilería", "Zanjas y encofrados", "Tejados", "Fontanería y electricidad", "Jardines de ayuntamientos"]),
 ]
