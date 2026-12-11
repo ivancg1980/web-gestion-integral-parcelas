@@ -70,7 +70,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="assets/img/simbolo-ms.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png?v=3">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/estilo.css?v=20261211s">
+<link rel="stylesheet" href="assets/css/estilo.css?v=20261211t">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Castilla-La Mancha","Región de Murcia","Provincia de Alicante"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
 </head>
 <body>
@@ -400,3 +400,19 @@ def _corta(h):
         h = _re.sub(r'<details><summary>' + _re.escape(q) + r'</summary>.*?</details>', '', h, count=1, flags=_re.S)
     return h.replace('href="#servicios"', 'href="#como-trabajamos"').replace('href="index.html#servicios"', 'href="index.html#como-trabajamos"')
 (AQUI / "propuesta-corta.html").write_text(_corta((AQUI / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
+
+# Propuesta con desplegables (sobre la versión corta)
+CHEV = '<svg class="chev" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>'
+def _desp(h):
+    import re as _re
+    bandas = "".join(f"""<details class="banda-d aparece"><summary><img src="assets/img/{f}-800.jpg" alt="" width="800" height="600" loading="lazy"><span class="bd-txt"><span class="bd-t">{t}</span><span class="bd-d">{d}</span></span>{CHEV}</summary><ul class="pastillas">{"".join(f"<li>{x}</li>" for x in xs)}</ul></details>""" for k, f, t, d, xs in FRENTES)
+    ciclo = f'<section class="sec oscuro redondo ciclo var-d" id="como-trabajamos"><div class="wrap">{CAB_CICLO}<div class="bandas-d">{bandas}</div></div></section>\n'
+    h = _re.sub(r'<section class="sec oscuro redondo ciclo var-a".*?</section>\n', lambda m: ciclo, h, count=1, flags=_re.S)
+    # antes y después: dentro de Trabajos, plegado
+    m = _re.search(r'<section class="sec" id="antes-despues">(.*?)</section>\n*', h, flags=_re.S)
+    comp = _re.search(r'<div class="comparador aparece">.*?</div>\n</div>', m.group(1), flags=_re.S).group(0)[:-len('\n</div>')]
+    h = h.replace(m.group(0), '', 1)
+    ad = f'<details class="ad-d"><summary><span class="bd-txt"><span class="bd-t">Mira la diferencia</span><span class="bd-d">Un callejón que desbrozamos, antes y después. Desliza para comparar.</span></span>{CHEV}</summary>{comp.replace("comparador aparece", "comparador")}</details>'
+    h = h.replace('<div class="trab-grid" data-trabajos data-max="3"></div>', '<div class="trab-grid carrusel" data-trabajos data-max="3"></div>' + ad, 1)
+    return h
+(AQUI / "propuesta-desplegables.html").write_text(_desp((AQUI / "propuesta-corta.html").read_text(encoding="utf-8")), encoding="utf-8")
