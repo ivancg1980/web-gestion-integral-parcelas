@@ -70,11 +70,20 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="assets/img/simbolo.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/estilo.css?v=20261211b">
+<link rel="stylesheet" href="assets/css/estilo.css?v=20261211c">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Gestión Integral de Parcelas","founder":"Mario Sotos","telephone":"+34695191696","email":"{mail}","areaServed":["Albacete","Castilla-La Mancha","Región de Murcia","Provincia de Alicante"],"address":{{"@type":"PostalAddress","addressRegion":"Albacete","addressCountry":"ES"}},"sameAs":["{ig}","{fb}"]}}</script>
 </head>
 <body>
 <a class="salto" href="#contenido">Saltar al contenido</a>
+"""
+
+INTRO = """<section class="intro" aria-label="Gestión Integral de Parcelas, Mario Sotos">
+  <div class="intro-fijo">
+    <img class="intro-logo" src="assets/img/logo-completo.svg" alt="Gestión Integral de Parcelas. Mario Sotos. Jardinería, albañilería y pintura" width="654" height="390">
+    <canvas aria-hidden="true"></canvas>
+    <p class="intro-pista" aria-hidden="true">Baja y lo dejamos limpio<svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></p>
+  </div>
+</section>
 """
 
 def cabecera(fija=False, inicio=""):
@@ -83,6 +92,7 @@ def cabecera(fija=False, inicio=""):
   <nav id="menu" aria-label="Principal"><ul>
     <li><a href="{inicio}#servicios">Servicios</a></li><li><a href="{inicio}#trabajos">Trabajos</a></li><li><a href="{inicio}#vender">Vender tu terreno</a></li><li><a href="{inicio}#preguntas">Preguntas</a></li><li><a href="{inicio}#contacto">Presupuesto gratis</a></li>
   </ul></nav>
+  <a class="cab-tel" href="{TEL_HREF}">{TEL_SVG}{TEL}</a>
   <a class="btn btn-prim btn-cab" href="{WA}">{wa()}WhatsApp</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
 </div></header>
@@ -152,19 +162,20 @@ def mapa():
 <circle class="casa" cx="{ax}" cy="{ay}" r="11"/><text class="t-casa" x="{ax-14}" y="{ay-18}" text-anchor="end">Albacete</text>{c}
 <text class="t-region" x="{xy(-4.3,39.7)[0]}" y="{xy(-4.3,39.7)[1]}">Castilla-La Mancha</text><text class="t-region" x="{xy(-1.35,37.95)[0]}" y="{xy(-1.35,37.95)[1]}" text-anchor="middle">Murcia</text><text class="t-region" x="{xy(-0.35,38.62)[0]}" y="{xy(-0.35,38.62)[1]}" text-anchor="middle">Alicante</text></svg>"""
 
-def index():
+def index(intro=False):
     caps_fotos = "".join(img(k, 1200, lazy=(i > 0)) for i, (k, _, _) in enumerate(CAPS))
     caps = "".join(f'<li class="capitulo">{img(k, 900)}<span class="num">{("1 · Adecuación","2 · Mantenimiento")[i]}</span><h3>{t}</h3><p>{d}</p></li>' for i, (k, t, d) in enumerate(CAPS))
     serv = "".join(f'<article class="caja {c}">{img(k, 1200 if c else 700)}<div><h3>{t}</h3><p>{d}</p>{botones_tema(t)}</div></article>' for k, t, d, c in SERV)
     ademas = "".join(f"<li>{a}</li>" for a in ADEMAS)
     faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)
-    return HEAD.format(titulo="Gestión Integral de Parcelas · Jardinería y terrenos en Albacete", mail=MAIL, ig=IG, fb=FB) + cabecera() + f"""<main id="contenido">
+    return HEAD.format(titulo="Gestión Integral de Parcelas · Jardinería y terrenos en Albacete", mail=MAIL, ig=IG, fb=FB) + cabecera() + (INTRO if intro else "") + f"""<main id="contenido">
 
 <section class="portada" id="inicio"><div class="wrap portada-in">
   <div class="portada-txt">
     <h1>{h1_palabras("Tu parcela limpia, cuidada y sin preocupaciones")}</h1>
     <p class="frase entra">Un solo teléfono para limpiar, cuidar o vender tu parcela. 10 años trabajando de Albacete a Levante.</p>
     <div class="acciones entra" style="--d:.75s"><a class="btn btn-prim" href="{WA}">{wa()}Pide presupuesto por WhatsApp</a><a class="btn btn-sec" href="{TEL_HREF}">{TEL_SVG}Llamar al {TEL}</a></div>
+    <a class="enlace-contacto entra" style="--d:.9s" href="contacto.vcf" download="Mario Sotos - Gestion Integral de Parcelas.vcf">{CONTACTO_SVG}Añádeme a tus contactos y me tendrás siempre a una llamada</a>
   </div>
   <div class="portada-foto entra" style="--d:.2s"><div class="marco">{img("portada", 1000, lazy=False)}</div><span class="pegatina">Visita y presupuesto gratis</span></div>
 </div></section>
@@ -267,6 +278,7 @@ def trabajos():
 """
 
 (AQUI / "index.html").write_text(index(), encoding="utf-8")
+(AQUI / "previa-maleza.html").write_text(index(intro=True).replace('<script src="assets/js/efectos.js', '<script src="assets/js/maleza.js?v=1" defer></script>\n<script src="assets/js/efectos.js', 1), encoding="utf-8")
 (AQUI / "trabajos.html").write_text(trabajos(), encoding="utf-8")
 
 R = "[%s]"
