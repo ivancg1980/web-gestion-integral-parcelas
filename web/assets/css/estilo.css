@@ -446,7 +446,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .panel-f[hidden]{display:none}
 .comparador input[type=range]{background:transparent}
 /* Fondo del árbol: el logo va centrado y la foto se desplaza para que se vea a Mario subido al tronco */
-.intro.con-fondo .intro-fondo{transform-origin:82% 51%}
+.intro.con-fondo .intro-fondo{transform-origin:82% 51%;filter:blur(2px)}
 @media (min-width:900px){
   .intro.con-fondo .intro-fondo{width:165%;max-width:none;height:100%;left:0;right:auto;object-position:50% 51%}
   .intro.con-fondo .intro-logo{width:min(36vw,520px)}
