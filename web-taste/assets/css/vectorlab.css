@@ -12,3 +12,8 @@ h3,.tarjeta-titulo{line-height:1.2}
 .cab nav a{min-height:44px;display:flex;align-items:center}
 .form .casilla input[type=checkbox]{width:24px;height:24px}
 .vacio{display:grid;gap:16px;justify-items:start}
+/* Paso 4 · guías de interfaz web */
+a,button,summary,input,select,textarea,label{touch-action:manipulation}
+html{-webkit-tap-highlight-color:color-mix(in srgb,var(--lima) 40%,transparent)}
+.visor{overscroll-behavior:contain}
+@media (pointer:fine){html{overscroll-behavior-y:none}}
