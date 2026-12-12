@@ -8,7 +8,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 h1,h2{overflow-wrap:break-word;min-width:0}
 /* Botones: 52 px de alto y sin partir línea en móviles pequeños */
 .btn{min-height:52px;padding-block:12px}
-@media (max-width:400px){.btn{white-space:nowrap;font-size:15px;padding-inline:16px;gap:8px}}
+@media (max-width:400px){.btn{white-space:nowrap;font-size:var(--t-peq);padding-inline:16px;gap:8px}}
 /* Portada: texto y foto centrados entre sí */
 @media (min-width:901px){.portada-in{align-items:center}}
 /* Datos de Mario: los tres en una fila, sin uno suelto */

@@ -26,4 +26,4 @@
 /* Si se navega con el teclado durante la entrada, la cabecera aparece */
 .cab.oculta-intro:focus-within{opacity:1;pointer-events:auto}
 /* Carrusel de trabajos: cada tarjeta con ancho propio y títulos que parten línea */
-@media (max-width:560px){.trab-grid.carrusel > .tarjeta{min-width:0;width:82%}.tarjeta-titulo{font-size:22px;white-space:normal}}
+@media (max-width:560px){.trab-grid.carrusel > .tarjeta{min-width:0;width:82%}.tarjeta-titulo{font-size:var(--t-3);white-space:normal}}
