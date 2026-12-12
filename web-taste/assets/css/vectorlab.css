@@ -17,3 +17,11 @@ a,button,summary,input,select,textarea,label{touch-action:manipulation}
 html{-webkit-tap-highlight-color:color-mix(in srgb,var(--lima) 40%,transparent)}
 .visor{overscroll-behavior:contain}
 @media (pointer:fine){html{overscroll-behavior-y:none}}
+/* Paso 6 · revisión final */
+/* Tableta: los 3 trabajos de la portada en carrusel, sin tarjeta suelta en una segunda fila */
+@media (min-width:561px) and (max-width:900px){
+  .trab-grid.carrusel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:8px;margin-inline:calc(var(--gut) * -1);padding-inline:var(--gut)}
+  .trab-grid.carrusel > *{flex:0 0 46%;scroll-snap-align:start}
+}
+/* Móvil: botón de enviar del formulario a todo lo ancho */
+@media (max-width:560px){.form button[type=submit]{width:100%}}
