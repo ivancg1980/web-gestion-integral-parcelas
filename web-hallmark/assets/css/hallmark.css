@@ -1,0 +1,19 @@
+/* Hallmark · ajustes del audit (solo /web-hallmark/) */
+.banda-f,.col-f,.banda-d{color:var(--blanco)}
+.ad-d{color:var(--tinta)}
+/* Foco visible e inmediato en todo lo que se pulsa */
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--verde);outline-offset:3px;transition:none}
+.oscuro a:focus-visible,.oscuro button:focus-visible,.oscuro summary:focus-visible,.pie a:focus-visible{outline-color:var(--lima)}
+/* Titulares grandes: que nunca se salgan */
+h1,h2{overflow-wrap:break-word;min-width:0}
+/* Botones: 52 px de alto y sin partir línea en móviles pequeños */
+.btn{min-height:52px;padding-block:12px}
+@media (max-width:400px){.btn{white-space:nowrap;font-size:15px;padding-inline:16px;gap:8px}}
+/* Portada: texto y foto centrados entre sí */
+@media (min-width:901px){.portada-in{align-items:center}}
+/* Datos de Mario: los tres en una fila, sin uno suelto */
+@media (min-width:901px){.datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Más aire entre Preguntas y el formulario */
+.sec-faq-d{padding-block:clamp(64px,8vw,120px)}
+/* Aire entre el formulario y el pie */
+.contacto-sec{padding-bottom:clamp(96px,10vw,140px)}

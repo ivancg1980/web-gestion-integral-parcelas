@@ -1,0 +1,2 @@
+// Conexión con Supabase (datos públicos: URL del proyecto y clave anon, que solo permite lo que dejan las reglas RLS).
+window.GIP_SUPABASE = { url: 'https://luujsiowgrkroabiccml.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1dWpzaW93Z3Jrcm9hYmljY21sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5Nzk2OTYsImV4cCI6MjExMjU1NTY5Nn0.zJex0TSe1xkWLHMulR5L_MvxLLH3nOETwZ8jyyvHr7Y' };

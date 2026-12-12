@@ -15,7 +15,7 @@
 .cab.oculta-intro a:focus-visible{outline-color:var(--lima)}
 /* Una sola familia de botones: Menú como contorno, el botón del formulario como el principal */
 .menu-btn{background:transparent;box-shadow:inset 0 0 0 2px var(--verde)}
-.contacto-sec .btn-lima{background:var(--verde);color:var(--lima)}
+.contacto-sec .btn-lima{background:var(--lima);color:var(--verde)}
 /* Enlaces del pie con 44 px de alto para el dedo */
 .pie ul{gap:0}
 .pie ul a,.pie .legal a{display:inline-flex;align-items:center;min-height:44px}
