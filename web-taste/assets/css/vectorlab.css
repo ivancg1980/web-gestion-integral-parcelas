@@ -1,0 +1,14 @@
+/* Paso 3 · VectorLab sobre la revisada.
+   Tipografía: texto 16 / secundario 14 / meta 12; titulares con interlineado 1.1–1.25.
+   El peso 800 de los titulares se mantiene: es la letra de la marca (identidad visual). */
+:root{--t-peq:14px;--t-meta:12px}
+h1,h2{line-height:1.1}
+.portada h1{line-height:1} /* excepción: titular de portada, para que las acciones se vean sin bajar */
+h3,.tarjeta-titulo{line-height:1.2}
+.banda p{line-height:1.1}
+.faq summary{line-height:1.3}
+/* Viewports: objetivos táctiles de 44 px como mínimo */
+.cab .logo{min-height:44px;display:inline-flex;align-items:center}
+.cab nav a{min-height:44px;display:flex;align-items:center}
+.form .casilla input[type=checkbox]{width:24px;height:24px}
+.vacio{display:grid;gap:16px;justify-items:start}
