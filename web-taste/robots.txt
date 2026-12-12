@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /panel/
+Disallow: /propuesta-
+Disallow: /previa-
+
+Sitemap: https://gestionintegraldeparcelas.es/sitemap.xml
