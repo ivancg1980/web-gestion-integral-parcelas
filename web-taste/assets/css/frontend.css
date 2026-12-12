@@ -1,0 +1,14 @@
+/* Paso 2 · frontend-design: ajustes de composición sobre la revisada.
+   No toca textos, fotos, logo, colores ni letra. */
+/* Ritmo: sin doble hueco entre «Mira la diferencia» y «¿Quieres vender…?» */
+#vender{padding-top:0}
+:root{--sec:clamp(72px,9vw,120px)}
+/* Botones sin flecha pegada: el verbo ya dice lo que pasa */
+.btn svg.flecha{display:none}
+/* Portada: las dos acciones en la misma línea en escritorio */
+@media (min-width:1400px){.portada .acciones{flex-wrap:nowrap}.portada .acciones .btn{white-space:nowrap}}
+/* Pie: verde de la marca en vez de casi negro; columnas de enlaces arriba y con el mismo paso */
+.pie{background:var(--verde)}
+.pie ul{align-content:start;grid-auto-rows:min-content}
+/* El botón flotante de WhatsApp sobra en escritorio: la cabecera ya lo tiene a la vista */
+@media (min-width:901px){.wa-flota{display:none}}
