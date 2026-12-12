@@ -1,0 +1,199 @@
+// Efectos de la web: cabecera, menú, 360 con scroll, antes y después, formulario y respaldo de animaciones.
+(() => {
+  // Copia por correo (FormSubmit reenvía a gestionintegraldeparcelas@gmail.com). keepalive y sendBeacon para que salga aunque se cambie de página.
+  const FS = 'https://formsubmit.co/ajax/gestionintegraldeparcelas@gmail.com';
+  const copiaCorreo = datos => {
+    const cuerpo = JSON.stringify(datos);
+    try {
+      fetch(FS, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: cuerpo }).catch(() => {
+        try { navigator.sendBeacon && navigator.sendBeacon(FS, new Blob([cuerpo], { type: 'application/json' })); } catch (e) {}
+      });
+    } catch (e) {
+      try { navigator.sendBeacon && navigator.sendBeacon(FS, new Blob([cuerpo], { type: 'application/json' })); } catch (e2) {}
+    }
+  };
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Cabecera: se compacta al bajar
+  const cab = document.querySelector('.cab');
+  if (cab) {
+    const fijo = cab.dataset.fija === 'si';
+    const mira = () => cab.classList.toggle('compacta', fijo || scrollY > 40);
+    mira(); addEventListener('scroll', mira, { passive: true });
+  }
+
+  // Menú móvil
+  const mb = document.querySelector('.menu-btn'), nav = document.querySelector('.cab nav');
+  if (mb && nav) {
+    mb.addEventListener('click', () => {
+      const ab = nav.classList.toggle('abierto');
+      mb.setAttribute('aria-expanded', ab);
+      cab.classList.add('compacta');
+    });
+    nav.addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('abierto'); mb.setAttribute('aria-expanded', 'false'); } });
+  }
+
+  // Imágenes de archivo: si no cargan, se usa la copia local
+  document.querySelectorAll('img[data-local]').forEach(img => {
+    const usarLocal = () => { if (img.src.indexOf(img.dataset.local) === -1) { img.removeAttribute('srcset'); img.src = img.dataset.local; } };
+    img.addEventListener('error', usarLocal, { once: true });
+    if (img.complete && img.naturalWidth === 0) usarLocal();
+  });
+
+  // 360: la foto fija cambia según el capítulo que se lee
+  const fotos = document.querySelector('.ciclo-fotos');
+  const caps = [...document.querySelectorAll('.capitulo')];
+  if (fotos && caps.length) {
+    const imgs = [...fotos.querySelectorAll('img')];
+    const barra = fotos.querySelector('.progreso span');
+    fotos.classList.add('listo');
+    imgs[0].classList.add('activa');
+    const io = new IntersectionObserver(ents => ents.forEach(en => {
+      if (!en.isIntersecting) return;
+      const i = caps.indexOf(en.target);
+      imgs.forEach((im, k) => im.classList.toggle('activa', k === i));
+    }), { rootMargin: '-45% 0px -45% 0px' });
+    caps.forEach(c => io.observe(c));
+    const lista = document.querySelector('.capitulos');
+    const avanza = () => {
+      const r = lista.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / r.height));
+      barra.style.setProperty('--p', p.toFixed(3));
+    };
+    avanza(); addEventListener('scroll', avanza, { passive: true });
+  }
+
+  // Pestañas (propuesta B)
+  document.querySelectorAll('.pestanas').forEach(caja => {
+    const tabs = [...caja.querySelectorAll('[role=tab]')];
+    const elige = t => tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => elige(t));
+      if (i === 0) setTimeout(() => elige(t));
+      t.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = tabs[(i + d + tabs.length) % tabs.length]; elige(n); n.focus(); });
+    });
+  });
+
+  // Antes y después
+  document.querySelectorAll('.comparador').forEach(c => {
+    const r = c.querySelector('input');
+    const pon = () => c.style.setProperty('--pos', r.value + '%');
+    r.addEventListener('input', pon); pon();
+  });
+
+  // Respaldo de apariciones si el navegador no tiene animaciones ligadas al scroll
+  if (!quieto && !CSS.supports('animation-timeline: view()') && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-revela');
+    const io = new IntersectionObserver(ents => ents.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('visto'); io.unobserve(en.target); }
+    }), { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('.aparece,.escalon').forEach(e => io.observe(e));
+    // Parallax de respaldo, solo portada y banda
+    const capas = [...document.querySelectorAll('.portada-foto img,.banda img')];
+    let pend = false;
+    const mueve = () => {
+      pend = false;
+      capas.forEach(im => {
+        const r = im.parentElement.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        const d = (r.top + r.height / 2 - innerHeight / 2) * -0.12;
+        im.style.transform = `translateY(${d.toFixed(1)}px)`;
+      });
+    };
+    addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(mueve); } }, { passive: true });
+    mueve();
+  }
+
+  // Formulario: valida al salir del campo y abre WhatsApp con los datos
+  const f = document.querySelector('#form-cita');
+  if (f) {
+    const reglas = {
+      nombre: v => v.trim().length >= 2 || 'Escribe tu nombre para saber a quién llamar.',
+      telefono: v => /^[+\d][\d\s]{8,}$/.test(v.trim()) || 'Revisa el teléfono: faltan números o hay alguno de más.',
+      pueblo: v => v.trim().length >= 2 || 'Dinos el pueblo para organizar la visita.',
+      acepto: v => v === true || 'Marca la casilla para que podamos contestarte.'
+    };
+    const comprueba = campo => {
+      const regla = reglas[campo.name]; if (!regla) return true;
+      const r = regla(campo.type === 'checkbox' ? campo.checked : campo.value), err = document.getElementById('e-' + campo.name);
+      const ok = r === true;
+      campo.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      err.textContent = ok ? '' : r;
+      return ok;
+    };
+    f.querySelectorAll('input').forEach(c => {
+      c.addEventListener('blur', () => { if (c.type !== 'checkbox' && c.value) comprueba(c); });
+      c.addEventListener('change', () => { if (c.type === 'checkbox') comprueba(c); });
+      c.addEventListener('input', () => { if (c.getAttribute('aria-invalid') === 'true') comprueba(c); });
+    });
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const campos = [...f.querySelectorAll('input[name]')];
+      const malos = campos.filter(c => !comprueba(c));
+      if (malos.length) { malos[0].focus(); return; }
+      const d = Object.fromEntries(new FormData(f));
+      const texto = `Hola Mario, soy ${d.nombre}. Quiero pedir presupuesto.\nQué necesito: ${d.servicio}\nPueblo: ${d.pueblo}\nTeléfono: ${d.telefono}` + (d.mensaje ? `\n${d.mensaje}` : '') + '\nMuchas gracias.';
+      const g = f.querySelector('.gracias');
+      g.textContent = `Gracias, ${d.nombre.trim().split(' ')[0]}. Se abre WhatsApp con tus datos para que nos los envíes.`;
+      g.hidden = false;
+      // Copia por correo a la empresa (FormSubmit reenvía a gestionintegraldeparcelas@gmail.com)
+      const zona = { timeZone: 'Europe/Madrid' }, hoy = new Date();
+      const ahora = hoy.toLocaleDateString('es-ES', { ...zona, day: '2-digit', month: '2-digit', year: 'numeric' }) + ' a las ' + hoy.toLocaleTimeString('es-ES', { ...zona, hour: '2-digit', minute: '2-digit' });
+      copiaCorreo({
+          _subject: `Presupuesto de ${d.telefono.trim()} el día ${ahora}`,
+          _template: 'table', _captcha: 'false',
+          'Teléfono': d.telefono.trim(), 'Nombre': d.nombre.trim(), 'Qué necesita': d.servicio, 'Pueblo': d.pueblo.trim(),
+          'Mensaje': d.mensaje || '(sin mensaje)', 'Texto completo del WhatsApp': texto
+      });
+      // Misma pestaña: en los navegadores dentro de apps (Google, Instagram…) una ventana nueva se queda en blanco
+      setTimeout(() => { location.href = 'https://wa.me/34695191696?text=' + encodeURIComponent(texto); }, 400);
+    });
+  }
+  // Correo: asunto «Presupuesto de [nombre]» con el nombre del formulario si ya lo ha escrito
+  document.querySelectorAll('a[data-correo]').forEach(a => a.addEventListener('click', () => {
+    const campo = document.querySelector('#form-cita [name="nombre"]');
+    const nombre = campo && campo.value.trim();
+    const asunto = nombre ? `Presupuesto de ${nombre}` : 'Presupuesto';
+    a.href = 'mailto:gestionintegraldeparcelas@gmail.com?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent('Hola Mario, quería pedir presupuesto para ');
+  }));
+
+  // Copia por correo de cada botón de WhatsApp (la web no sabe el teléfono de quien escribe)
+  const fechaHora = () => {
+    const z = { timeZone: 'Europe/Madrid' }, h = new Date();
+    return h.toLocaleDateString('es-ES', { ...z, day: '2-digit', month: '2-digit', year: 'numeric' }) + ' a las ' + h.toLocaleTimeString('es-ES', { ...z, hour: '2-digit', minute: '2-digit' });
+  };
+  document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a => a.addEventListener('click', e => {
+    let texto = '';
+    try { texto = new URL(a.href).searchParams.get('text') || ''; } catch (e) {}
+    const m = /sobre (.+?) para que/.exec(texto);
+    const tema = m ? m[1] : /vender/i.test(texto) ? 'vender terreno' : 'visita para la parcela';
+    const donde = a.closest('.caja') ? 'tarjeta del servicio' : a.closest('.venta') ? 'bloque de vender terreno' : a.closest('.cab') ? 'cabecera' : a.closest('.wa-flota') || a.classList.contains('wa-flota') ? 'botón flotante' : a.closest('.barra-movil') ? 'barra del móvil' : a.closest('.portada') ? 'portada' : a.closest('.cierre') ? 'final de la página' : 'web';
+    const cuando = fechaHora();
+    copiaCorreo({
+        _subject: `WhatsApp desde la web: ${tema} el día ${cuando}`, _template: 'table', _captcha: 'false',
+        'Tema': tema, 'Botón pulsado': donde, 'Página': location.pathname, 'Fecha y hora': cuando,
+        'Texto que se abre en WhatsApp': texto,
+        'Aviso': 'Alguien ha pulsado este botón. El teléfono lo verás en WhatsApp si llega a enviar el mensaje.'
+    });
+    e.preventDefault();
+    setTimeout(() => { location.href = a.href; }, 300);
+  }));
+})();
+// Si un enlace del menú lleva a una sección plegada, se abre sola
+(function () {
+  function abrir() { const s = location.hash && document.querySelector(location.hash); const d = s && s.querySelector('details.faq-d'); if (d) d.open = true; }
+  addEventListener('hashchange', abrir); abrir();
+})();
+// Fotos de «Mira la diferencia» desde el panel (tabla ajustes, clave comparador)
+(function () {
+  const c = document.querySelector('.comparador'), cfg = window.GIP_SUPABASE;
+  if (!c || !cfg || !cfg.url || !cfg.key) return;
+  fetch(cfg.url + '/rest/v1/ajustes?clave=eq.comparador&select=valor', { headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key } })
+    .then(r => r.ok ? r.json() : []).then(f => {
+      const v = f && f[0] && f[0].valor; if (!v || !v.antes || !v.despues) return;
+      const [a, d] = c.querySelectorAll('img');
+      a.removeAttribute('srcset'); d.removeAttribute('srcset'); a.src = v.antes; d.src = v.despues;
+      if (v.alt_antes) a.alt = v.alt_antes; if (v.alt_despues) d.alt = v.alt_despues;
+      const n = document.querySelector('[data-comp-nota]'); if (n && v.nota) n.textContent = v.nota;
+    }).catch(() => {});
+})();

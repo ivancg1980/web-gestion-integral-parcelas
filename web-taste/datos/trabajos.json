@@ -1,0 +1,241 @@
+[
+  {
+    "id": "trabajo-1",
+    "titulo": "Recorte de setos altos en una comunidad",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Setos de varios metros junto a un bloque de pisos. Subimos con escalera, los recortamos a la misma altura y dejamos la zona recogida.",
+    "medios": [
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-03.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-02.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-2",
+    "titulo": "Jardín de un chalet",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Repaso de las jardineras y las plantas de la entrada para que la casa luzca desde la puerta.",
+    "medios": [
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-07.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-04.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-05.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-06.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-3",
+    "titulo": "Setos de ciprés en calles y caminos",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Perfilado de setos largos de ciprés a pie de calle. Cortamos, recogemos los restos y dejamos el paso limpio.",
+    "medios": [
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-17.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-18.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-01.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-08.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-4",
+    "titulo": "Setos en casas y en una pista de tenis",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Recorte de setos en viviendas y alrededor de una pista de tenis, con escalera donde hace falta altura.",
+    "medios": [
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-15.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-14.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-19.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-5",
+    "titulo": "Poda y tala en altura",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Árboles grandes podados o talados con cuerdas y escalera, con seguridad y sin dañar lo que hay alrededor.",
+    "medios": [
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-16.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-13.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-6",
+    "titulo": "Adecuación de piscinas y reparaciones",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Piscinas vaciadas, limpiadas a presión y preparadas para pintar y volver a llenar. Y los arreglos que haga falta alrededor.",
+    "medios": [
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-12.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-09.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-10.jpg"
+      },
+      {
+        "tipo": "foto",
+        "src": "datos/medios/foto-11.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-7",
+    "titulo": "Recorte de seto con pértiga",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Cortasetos de pértiga para llegar a lo alto del seto desde el suelo y dejarlo recto.",
+    "medios": [
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-01.mp4",
+        "poster": "datos/medios/video-01.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-8",
+    "titulo": "Desbroce de un callejón",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Un callejón con la hierba por las rodillas. Lo desbrozamos de punta a punta y quedó limpio y transitable.",
+    "medios": [
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-03.mp4",
+        "poster": "datos/medios/video-03.jpg"
+      },
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-02.mp4",
+        "poster": "datos/medios/video-02.jpg"
+      },
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-06.mp4",
+        "poster": "datos/medios/video-06.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-9",
+    "titulo": "Desbroce de una parcela",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Hierba alta y matorral junto a una valla, cortados a ras y sin riesgo de incendio.",
+    "medios": [
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-07.mp4",
+        "poster": "datos/medios/video-07.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-10",
+    "titulo": "Piscina abandonada",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Una piscina llena de agua verde y hierba alrededor, el punto de partida antes de adecuarla.",
+    "medios": [
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-04.mp4",
+        "poster": "datos/medios/video-04.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-11",
+    "titulo": "Tratamiento antimosquitos en setos",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Tratamos los setos con un producto que aleja a los mosquitos de la parcela durante un mes, más o menos.",
+    "medios": [
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-10.mp4",
+        "poster": "datos/medios/video-10.jpg"
+      },
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-05.mp4",
+        "poster": "datos/medios/video-05.jpg"
+      },
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-09.mp4",
+        "poster": "datos/medios/video-09.jpg"
+      },
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-11.mp4",
+        "poster": "datos/medios/video-11.jpg"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-12",
+    "titulo": "Tratamiento en un jardín",
+    "fecha": "",
+    "lugar": "",
+    "texto": "Tratamiento de setos y plantas en un jardín con césped y adelfas.",
+    "medios": [
+      {
+        "tipo": "video",
+        "src": "datos/medios/video-08.mp4",
+        "poster": "datos/medios/video-08.jpg"
+      }
+    ]
+  }
+]

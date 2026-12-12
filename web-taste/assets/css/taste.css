@@ -1,0 +1,29 @@
+/* Ajustes de la revisión design-taste-frontend (solo en /web-taste/) */
+/* Titular: que «preocupaciones» quepa en móviles pequeños */
+@media (max-width:380px){.portada h1{font-size:clamp(30px,10.2vw,40px)}}
+.portada h1{overflow-wrap:break-word;min-width:0}
+/* Contraste: texto de la portada en tinta y rótulos del antes/después legibles */
+.portada .frase{color:var(--tinta)}
+.rotulo{background:var(--verde);color:var(--blanco)}
+.rotulo.d{background:var(--verde);color:var(--lima)}
+/* Pegatina recta y dentro de la foto */
+.pegatina{transform:none;left:20px;bottom:20px}
+@media (max-width:900px){.pegatina{left:12px;bottom:12px}}
+@keyframes pegatina{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Foco visible con teclado en la cabecera y el menú */
+.cab a:focus-visible,.cab button:focus-visible,.menu-btn:focus-visible{outline:3px solid var(--verde);outline-offset:3px;border-radius:999px}
+.cab.oculta-intro a:focus-visible{outline-color:var(--lima)}
+/* Una sola familia de botones: Menú como contorno, el botón del formulario como el principal */
+.menu-btn{background:transparent;box-shadow:inset 0 0 0 2px var(--verde)}
+.contacto-sec .btn-lima{background:var(--verde);color:var(--lima)}
+/* Enlaces del pie con 44 px de alto para el dedo */
+.pie ul{gap:0}
+.pie ul a,.pie .legal a{display:inline-flex;align-items:center;min-height:44px}
+/* Títulos de las tarjetas: que partan línea en vez de salirse */
+.tarjeta-titulo{overflow-wrap:break-word;min-width:0}
+/* Sin apariciones al bajar: el contenido está quieto; quedan la entrada, la poda y los efectos al pasar el ratón */
+.aparece,.escalon > *,.js-revela .aparece,.js-revela .escalon > *{animation:none!important;opacity:1!important;transform:none!important}
+/* Si se navega con el teclado durante la entrada, la cabecera aparece */
+.cab.oculta-intro:focus-within{opacity:1;pointer-events:auto}
+/* Carrusel de trabajos: cada tarjeta con ancho propio y títulos que parten línea */
+@media (max-width:560px){.trab-grid.carrusel > .tarjeta{min-width:0;width:82%}.tarjeta-titulo{font-size:22px;white-space:normal}}
