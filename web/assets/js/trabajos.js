@@ -103,22 +103,4 @@
     if (!lista.length) { const a = el('a', { class: 'btn btn-prim', href: 'https://wa.me/34695191696?text=' + encodeURIComponent('Hola, Mario. ¿Me enseñas algún trabajo parecido al que necesito? Muchas gracias.'), text: 'Pide fotos de trabajos por WhatsApp' }); cont.append(el('div', { class: 'vacio' }, el('p', { text: 'Pronto subiremos aquí nuestros trabajos.' }), a)); return; }
     cont.replaceChildren(...lista.slice(0, max).map(t => tarjeta(t, base)));
   });
-
-  // Lo último en Instagram (lo guarda el hosting; si no hay nada, la sección no se enseña)
-  document.querySelectorAll('[data-instagram]').forEach(async cont => {
-    let d = null;
-    try { const r = await fetch((cont.dataset.base || '') + 'api/?r=instagram'); if (r.ok && /json/.test(r.headers.get('content-type') || '')) d = await r.json(); } catch (e) {}
-    const pubs = (d && d.publicaciones) || [];
-    if (!pubs.length) return;
-    cont.replaceChildren(...pubs.slice(0, 3).map(p => {
-      const fig = el('div', { class: 'tarjeta-foto' }, el('img', { src: p.foto, alt: p.texto ? p.texto.slice(0, 120) : 'Publicación de Instagram', loading: 'lazy' }));
-      if (p.video) fig.append(el('span', { class: 'marca-video', text: 'Vídeo' }));
-      const texto = p.texto && p.texto.length > 120 ? p.texto.slice(0, 117) + '…' : p.texto;
-      return el('a', { class: 'tarjeta ig-tarjeta', href: p.enlace, target: '_blank', rel: 'noopener' }, fig,
-        p.fecha ? el('span', { class: 'tarjeta-meta', text: fechaBonita(p.fecha) }) : null,
-        texto ? el('span', { class: 'tarjeta-texto', text: texto }) : null,
-        el('span', { class: 'tarjeta-cuenta', text: 'Ver en Instagram' }));
-    }));
-    const sec = cont.closest('section'); if (sec) sec.hidden = false;
-  });
 }
