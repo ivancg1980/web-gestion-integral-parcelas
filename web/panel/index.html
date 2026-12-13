@@ -159,6 +159,15 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <p class="aviso aviso-ok" id="comp-ok" role="status" hidden></p>
       <div class="comp-acciones"><button class="btn btn-prim" type="button" id="comp-guardar">Guardar antes y después</button><button class="btn btn-sec" type="button" id="comp-quitar">Volver a las fotos de siempre</button></div>
     </div>
+    <div class="caja comp-caja" id="ig-caja">
+      <h2>Instagram</h2>
+      <p id="ig-estado">Conecta la cuenta de Instagram para que la web enseñe sola las 3 últimas publicaciones.</p>
+      <label for="ig-clave" class="etq">Clave de acceso de Instagram (la sacas en Meta, una sola vez)</label>
+      <input id="ig-clave" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí la clave">
+      <p class="aviso aviso-error" id="ig-error" role="alert" hidden></p>
+      <p class="aviso aviso-ok" id="ig-ok" role="status" hidden></p>
+      <div class="comp-acciones"><button class="btn btn-prim" type="button" id="ig-guardar">Conectar Instagram</button><button class="btn btn-sec" type="button" id="ig-quitar" hidden>Desconectar</button></div>
+    </div>
   </section>
 
   <!-- Editor -->
@@ -217,7 +226,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   async function arrancar() {
     const { data } = await sb.auth.getSession();
     usuario = data.session && data.session.user;
-    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); ver('lista'); }
+    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); cargarInstagram(); ver('lista'); }
     else { $('#quien').hidden = true; ver('entrar'); }
   }
   $('#form-entrar').addEventListener('submit', async e => {
@@ -428,6 +437,33 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   $('#nuevo').addEventListener('click', () => abrirEditor(null));
 
   arrancar();
+
+
+  // ---- Instagram ----
+  const igApi = (metodo, cuerpo) => fetch('../api/?r=instagram-clave', { method: metodo, credentials: 'same-origin', headers: cuerpo ? { 'Content-Type': 'application/json' } : {}, body: cuerpo ? JSON.stringify(cuerpo) : undefined }).then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }));
+  const fechaCorta = iso => iso ? new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+  async function cargarInstagram() {
+    const { ok, d } = await igApi('GET');
+    if (!ok) return;
+    $('#ig-quitar').hidden = !d.conectado;
+    $('#ig-guardar').textContent = d.conectado ? 'Cambiar la clave' : 'Conectar Instagram';
+    $('#ig-estado').textContent = d.conectado
+      ? `Conectado con @${d.usuario}. La web enseña las 3 últimas publicaciones y se actualiza sola cada hora.` + (d.actualizado ? ` Última vez: ${fechaCorta(d.actualizado)}.` : '') + (d.error ? ` Aviso de Instagram: ${d.error}` : '')
+      : 'Conecta la cuenta de Instagram para que la web enseñe sola las 3 últimas publicaciones.';
+  }
+  $('#ig-guardar').addEventListener('click', async () => {
+    const b = $('#ig-guardar'), err = $('#ig-error'), ok = $('#ig-ok'), campo = $('#ig-clave');
+    err.hidden = ok.hidden = true;
+    if (!campo.value.trim()) { err.textContent = 'Pega primero la clave de Instagram.'; err.hidden = false; campo.focus(); return; }
+    b.disabled = true; b.textContent = 'Conectando…';
+    const r = await igApi('PUT', { token: campo.value });
+    b.disabled = false;
+    if (!r.ok) { err.textContent = (r.d.error && r.d.error.message) || 'No se ha podido conectar.'; err.hidden = false; await cargarInstagram(); return; }
+    campo.value = '';
+    ok.textContent = `Conectado con @${r.d.usuario}. Ya salen ${r.d.publicaciones} publicaciones en la web.`; ok.hidden = false;
+    cargarInstagram();
+  });
+  $('#ig-quitar').addEventListener('click', async () => { await igApi('DELETE'); $('#ig-ok').textContent = 'Instagram desconectado. La sección deja de salir en la web.'; $('#ig-ok').hidden = false; cargarInstagram(); });
 
   // ---- Mira la diferencia (tabla ajustes, clave comparador) ----
   let comp = {};
