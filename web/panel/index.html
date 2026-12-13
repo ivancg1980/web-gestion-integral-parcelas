@@ -109,6 +109,14 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .vacio{padding:32px;text-align:center;color:var(--suave)}
 .cargando{color:var(--suave);padding:24px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
+.ig-fila{display:flex;gap:8px}.ig-fila input{flex:1;min-width:0}
+.ig-previa{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;margin:16px 0;padding:16px;border:1px solid var(--linea,#D5E0C6);border-radius:16px}
+.ig-previa img{width:100%;border-radius:12px;aspect-ratio:1/1;object-fit:cover}
+.ig-previa textarea{width:100%}
+.ig-donde{border:0;padding:0;margin:12px 0;display:flex;gap:20px;flex-wrap:wrap}.ig-donde label{display:flex;gap:8px;align-items:center;min-height:44px}
+.ig-donde input{width:22px;height:22px;accent-color:var(--verde)}
+.ig-sub{margin-top:24px;font-size:18px}
+@media (max-width:640px){.ig-previa{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -160,19 +168,29 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <div class="comp-acciones"><button class="btn btn-prim" type="button" id="comp-guardar">Guardar antes y después</button><button class="btn btn-sec" type="button" id="comp-quitar">Volver a las fotos de siempre</button></div>
     </div>
     <div class="caja comp-caja" id="ig-caja">
-      <h2>Lo último en Instagram</h2>
-      <p>Las 3 publicaciones que salen en la portada. Cuando publiquéis algo en Instagram, añadidlo aquí: la nueva sale la primera y la más antigua se quita sola.</p>
-      <ul class="lista" id="ig-lista"></ul>
+      <h2>Publicar desde Instagram</h2>
+      <p>Pega el enlace de una publicación, mira la vista previa y elige dónde sale en la web. En «Últimas noticias» salen las 3 más nuevas; la más antigua se quita sola.</p>
       <label for="ig-enlace" class="etq">Enlace de la publicación</label>
-      <input id="ig-enlace" type="url" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/p/…">
+      <div class="ig-fila"><input id="ig-enlace" type="url" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/p/…"><button class="btn btn-sec" type="button" id="ig-cargar">Cargar</button></div>
       <p class="meta">En Instagram: los tres puntos de la publicación, «Copiar enlace».</p>
-      <label for="ig-texto" class="etq">Texto corto (opcional)</label>
-      <input id="ig-texto" type="text" maxlength="220" placeholder="Por ejemplo: Setos recortados en una comunidad.">
-      <div class="comp-fotos"><figure><img id="ig-previa" alt="" hidden><figcaption>Foto de la publicación</figcaption><label class="btn btn-sec" for="ig-foto">Elegir la foto</label><input type="file" id="ig-foto" accept="image/*" class="oculto"></figure></div>
-      <label class="casilla-ig"><input type="checkbox" id="ig-video"> Es un vídeo (pon de foto una captura)</label>
       <p class="aviso aviso-error" id="ig-error" role="alert" hidden></p>
       <p class="aviso aviso-ok" id="ig-ok" role="status" hidden></p>
-      <div class="comp-acciones"><button class="btn btn-prim" type="button" id="ig-anadir">Añadir a la web</button></div>
+      <div id="ig-previa-caja" class="ig-previa" hidden>
+        <img id="ig-previa" alt="Vista previa de la publicación">
+        <div>
+          <label for="ig-titulo" class="etq">Título (para Trabajos)</label>
+          <input id="ig-titulo" type="text" maxlength="120">
+          <label for="ig-texto" class="etq">Texto</label>
+          <textarea id="ig-texto" rows="4" maxlength="1200"></textarea>
+          <fieldset class="ig-donde"><legend class="etq">¿Dónde sale?</legend>
+            <label><input type="checkbox" id="ig-en-noticias" checked> Últimas noticias</label>
+            <label><input type="checkbox" id="ig-en-trabajos"> Trabajos</label>
+          </fieldset>
+          <div class="comp-acciones"><button class="btn btn-prim" type="button" id="ig-publicar">Publicar en la web</button><button class="btn btn-sec" type="button" id="ig-descartar">Descartar</button></div>
+        </div>
+      </div>
+      <h3 class="ig-sub">Ahora en «Últimas noticias»</h3>
+      <ul class="lista" id="ig-lista"></ul>
     </div>
   </section>
 
@@ -445,52 +463,78 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   arrancar();
 
 
-  // ---- Instagram (a mano: enlace + foto, las 3 últimas) ----
-  let igLista = [], igFoto = null;
+  // ---- Publicar desde Instagram: enlace → vista previa → Últimas noticias y/o Trabajos ----
+  let igLista = [], igPrevia = null;
   const igPut = lista => fetch('../api/?r=instagram-manual', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ publicaciones: lista }) }).then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }));
+  const igMal = t => { $('#ig-ok').hidden = true; const e = $('#ig-error'); e.textContent = t; e.hidden = false; };
+  const igBien = t => { $('#ig-error').hidden = true; const e = $('#ig-ok'); e.textContent = t; e.hidden = false; setTimeout(() => e.hidden = true, 6000); };
+  // Una foto solo se borra si ya no la usa ni una noticia ni un trabajo
+  const fotoEnUso = src => igLista.some(p => p.foto === src) || todos.some(t => (t.medios || []).some(m => m.src === src || m.poster === src));
+  const borrarSiSuelta = async src => { if (src && !fotoEnUso(src)) await borrarArchivos([{ src }]); };
   async function cargarInstagram() {
     const r = await fetch('../api/?r=instagram-manual', { credentials: 'same-origin' });
     igLista = r.ok ? await r.json() : [];
     pintarInstagram();
   }
   function pintarInstagram() {
-    if (!igLista.length) { $('#ig-lista').replaceChildren(el('li', { class: 'vacio', text: 'Todavía no hay ninguna. Mientras esté vacío, la sección no sale en la web.' })); return; }
+    if (!igLista.length) { $('#ig-lista').replaceChildren(el('li', { class: 'vacio', text: 'Ninguna todavía. Mientras esté vacío, la sección no sale en la web.' })); return; }
     $('#ig-lista').replaceChildren(...igLista.map((p, i) => {
       const quitar = el('button', { class: 'btn btn-peligro', type: 'button', text: 'Quitar' });
       quitar.addEventListener('click', async () => {
-        const nueva = igLista.filter((_, k) => k !== i);
-        const r = await igPut(nueva);
+        const r = await igPut(igLista.filter((_, k) => k !== i));
         if (!r.ok) { igMal((r.d.error && r.d.error.message) || 'No se ha podido quitar.'); return; }
-        await borrarArchivos([{ src: p.foto }]); igLista = r.d; pintarInstagram(); igBien('Quitada de la web.');
+        igLista = r.d; await borrarSiSuelta(p.foto); pintarInstagram(); igBien('Quitada de Últimas noticias.');
       });
       return el('li', { class: 'fila' }, el('div', { class: 'mini' }, el('img', { src: p.foto, alt: '' })),
-        el('div', {}, el('h2', { text: p.texto || 'Publicación de Instagram' }), el('p', { class: 'meta', text: fecha(p.fecha) + (p.video ? ' · Vídeo' : '') })),
+        el('div', {}, el('h2', { text: (p.texto || 'Publicación de Instagram').slice(0, 80) }), el('p', { class: 'meta', text: fecha(p.fecha) + (p.video ? ' · Vídeo' : '') })),
         el('div', { class: 'acc' }, el('a', { class: 'btn btn-sec', href: p.enlace, target: '_blank', rel: 'noopener', text: 'Ver' }), quitar));
     }));
   }
-  const igMal = t => { $('#ig-ok').hidden = true; const e = $('#ig-error'); e.textContent = t; e.hidden = false; };
-  const igBien = t => { $('#ig-error').hidden = true; const e = $('#ig-ok'); e.textContent = t; e.hidden = false; setTimeout(() => e.hidden = true, 5000); };
-  $('#ig-foto').addEventListener('change', e => { igFoto = e.target.files[0] || null; const im = $('#ig-previa'); if (igFoto) { im.src = URL.createObjectURL(igFoto); im.hidden = false; } else im.hidden = true; });
-  $('#ig-anadir').addEventListener('click', async () => {
-    const enlace = $('#ig-enlace').value.trim().split('?')[0];
-    if (!/^https:\/\/(www\.)?instagram\.com\//.test(enlace)) { igMal('Pega el enlace de la publicación. Empieza por https://www.instagram.com/'); $('#ig-enlace').focus(); return; }
-    if (!igFoto) { igMal('Elige la foto de la publicación.'); return; }
-    const b = $('#ig-anadir'); b.disabled = true; b.textContent = 'Subiendo…';
+  const tituloDe = t => { const l = (t || '').split('\n').map(x => x.trim()).find(Boolean) || ''; const c = l.replace(/#\S+/g, '').replace(/\s+/g, ' ').trim(); return c.length > 80 ? c.slice(0, 77).replace(/\s+\S*$/, '') + '…' : c; };
+  async function descartarPrevia() { if (igPrevia) await borrarSiSuelta(igPrevia.foto); igPrevia = null; $('#ig-previa-caja').hidden = true; }
+  $('#ig-cargar').addEventListener('click', async () => {
+    const enlace = $('#ig-enlace').value.trim();
+    if (!/^https:\/\/(www\.)?instagram\.com\/.*(p|reel|reels|tv)\//.test(enlace)) { igMal('Pega el enlace de una publicación. Empieza por https://www.instagram.com/p/ o /reel/'); $('#ig-enlace').focus(); return; }
+    const b = $('#ig-cargar'); b.disabled = true; b.textContent = 'Cargando…'; $('#ig-error').hidden = true;
+    await descartarPrevia();
     try {
-      const file = await reducirFoto(igFoto);
-      const ruta = `instagram/${Date.now()}-${limpio(file.name)}`;
-      const { error } = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: file.type });
-      if (error) throw error;
-      const foto = sb.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
-      const nueva = [{ enlace, foto, texto: $('#ig-texto').value.trim(), video: $('#ig-video').checked, fecha: new Date().toISOString().slice(0, 10) }, ...igLista.filter(p => p.enlace !== enlace)];
-      const fuera = nueva.slice(3);
-      const r = await igPut(nueva.slice(0, 3));
-      if (!r.ok) { await borrarArchivos([{ src: foto }]); throw new Error((r.d.error && r.d.error.message) || 'No se ha podido guardar.'); }
-      await borrarArchivos(fuera.map(p => ({ src: p.foto })));
-      igLista = r.d; igFoto = null; $('#ig-enlace').value = ''; $('#ig-texto').value = ''; $('#ig-video').checked = false; $('#ig-foto').value = ''; $('#ig-previa').hidden = true;
-      pintarInstagram(); igBien('Añadida. Ya sale en la portada de la web.');
-    } catch (e) { igMal(e.message && !e.code ? e.message : mensajeError(e)); }
-    b.disabled = false; b.textContent = 'Añadir a la web';
+      const r = await fetch('../api/?r=instagram-previa&url=' + encodeURIComponent(enlace), { credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error((d.error && d.error.message) || 'No se ha podido cargar la publicación.');
+      igPrevia = d;
+      $('#ig-previa').src = d.foto; $('#ig-texto').value = d.texto || ''; $('#ig-titulo').value = tituloDe(d.texto) || 'Trabajo publicado en Instagram';
+      $('#ig-previa-caja').hidden = false;
+    } catch (e) { igMal(e.message); }
+    b.disabled = false; b.textContent = 'Cargar';
+  });
+  $('#ig-descartar').addEventListener('click', async () => { await descartarPrevia(); $('#ig-enlace').value = ''; });
+  $('#ig-publicar').addEventListener('click', async () => {
+    if (!igPrevia) return;
+    const enNot = $('#ig-en-noticias').checked, enTrab = $('#ig-en-trabajos').checked;
+    if (!enNot && !enTrab) { igMal('Marca al menos un sitio: Últimas noticias o Trabajos.'); return; }
+    const texto = $('#ig-texto').value.trim(), titulo = $('#ig-titulo').value.trim();
+    if (enTrab && !titulo) { igMal('Ponle un título para Trabajos.'); $('#ig-titulo').focus(); return; }
+    const b = $('#ig-publicar'); b.disabled = true; b.textContent = 'Publicando…';
+    const hecho = [];
+    try {
+      if (enTrab) {
+        const max = trabajos.reduce((a, t) => Math.max(a, t.orden || 0), 0);
+        const { error } = await sb.from('trabajos').insert({ titulo, texto, fecha: new Date().toISOString().slice(0, 10), lugar: '', medios: [{ tipo: 'foto', src: igPrevia.foto }], orden: max + 1, editado_por: usuario.email });
+        if (error) throw new Error(mensajeError(error));
+        hecho.push('Trabajos'); await cargarLista();
+      }
+      if (enNot) {
+        const nueva = [{ enlace: igPrevia.enlace, foto: igPrevia.foto, texto: texto.slice(0, 220), video: !!igPrevia.video, fecha: new Date().toISOString().slice(0, 10) }, ...igLista.filter(p => p.enlace !== igPrevia.enlace)];
+        const fuera = nueva.slice(3);
+        const r = await igPut(nueva.slice(0, 3));
+        if (!r.ok) throw new Error((r.d.error && r.d.error.message) || 'No se ha podido guardar en Últimas noticias.');
+        igLista = r.d; for (const p of fuera) await borrarSiSuelta(p.foto);
+        hecho.push('Últimas noticias');
+      }
+      igPrevia = null; $('#ig-previa-caja').hidden = true; $('#ig-enlace').value = '';
+      pintarInstagram(); igBien('Publicada en la web, en ' + hecho.join(' y ') + '.');
+    } catch (e) { igMal((hecho.length ? 'Se publicó en ' + hecho.join(' y ') + ', pero ' : '') + e.message); }
+    b.disabled = false; b.textContent = 'Publicar en la web';
   });
 
   // ---- Mira la diferencia (tabla ajustes, clave comparador) ----

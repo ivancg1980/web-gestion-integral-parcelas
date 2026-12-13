@@ -189,6 +189,45 @@ function instagramPublico(string $DATOS, string $RAIZ_WEB, bool $forzar): array 
     });
 }
 
+// Lee una publicación pública de Instagram a partir de su enlace (página de inserción o etiquetas og:)
+function igLeerEnlace(string $enlace): array {
+    if (!preg_match('#^https://(?:www\.)?instagram\.com/(?:[A-Za-z0-9_.]+/)?(p|reel|reels|tv)/([A-Za-z0-9_-]+)#', $enlace, $m)) return ['error' => 'Ese enlace no es de una publicación de Instagram.'];
+    $tipo = $m[1] === 'p' ? 'p' : 'reel'; $codigo = $m[2];
+    $limpio = "https://www.instagram.com/$tipo/$codigo/";
+    $pedir = function (string $url, string $ua) {
+        $c = curl_init($url);
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_FOLLOWLOCATION => true, CURLOPT_USERAGENT => $ua, CURLOPT_HTTPHEADER => ['Accept-Language: es-ES,es;q=0.9']]);
+        $t = curl_exec($c); curl_close($c);
+        return is_string($t) ? $t : '';
+    };
+    $dec = fn($t) => trim(html_entity_decode(strip_tags(preg_replace('#<br\s*/?>#i', "\n", (string) $t)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    $foto = null; $texto = ''; $video = $tipo === 'reel';
+    // 1) Página de inserción (no pide iniciar sesión)
+    $h = $pedir("https://www.instagram.com/p/$codigo/embed/captioned/", 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');
+    if ($h) {
+        if (preg_match('#class="EmbeddedMediaImage"[^>]*src="([^"]+)"#', $h, $x) || preg_match('#<img[^>]+class="[^"]*EmbeddedMediaImage[^"]*"[^>]+src="([^"]+)"#', $h, $x)) $foto = html_entity_decode($x[1]);
+        if (preg_match('#<div class="Caption">(.*?)<div class="CaptionComments">#s', $h, $x)) {
+            $cap = preg_replace('#^\s*<a[^>]*class="CaptionUsername"[^>]*>.*?</a>#s', '', $x[1]);
+            $texto = $dec($cap);
+        }
+        if (strpos($h, '"is_video":true') !== false || strpos($h, 'VideoPlayer') !== false) $video = true;
+    }
+    // 2) Etiquetas og: de la página normal
+    if (!$foto) {
+        $h2 = $pedir($limpio, 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)');
+        if (preg_match('#<meta[^>]+property="og:image"[^>]+content="([^"]+)"#', $h2, $x)) $foto = html_entity_decode($x[1]);
+        if (!$texto && preg_match('#<meta[^>]+property="og:description"[^>]+content="([^"]*)"#', $h2, $x)) {
+            $d = $dec($x[1]);
+            // «123 likes, 4 comments - cuenta on 1 de diciembre: "texto"»
+            if (preg_match('#:\s*["“](.*)["”]\s*\.?$#su', $d, $y)) $d = $y[1];
+            $texto = $d;
+        }
+        if (preg_match('#og:video#', $h2)) $video = true;
+    }
+    if (!$foto) return ['error' => 'No he podido leer esa publicación. Comprueba que la cuenta es pública y que el enlace está completo.'];
+    return ['enlace' => $limpio, 'foto_remota' => $foto, 'texto' => mb_substr($texto, 0, 2000), 'video' => $video, 'codigo' => $codigo];
+}
+
 $ARCH_T = $DATOS . '/trabajos.json';
 $ARCH_A = $DATOS . '/ajustes.json';
 $ARCH_U = $DATOS . '/usuarios.json';
@@ -311,6 +350,18 @@ switch ($r) {
 
     case 'instagram':
         responde(instagramPublico($DATOS, $RAIZ_WEB, false));
+
+    case 'instagram-previa':
+        exigeSesion($usuario);
+        $d = igLeerEnlace(texto($_GET['url'] ?? '', 400));
+        if (!empty($d['error'])) falla($d['error'], 422);
+        $bin = igBajar($d['foto_remota']);
+        if (!$bin) falla('He leído la publicación pero no he podido bajar la foto. Inténtalo otra vez.', 502);
+        $carpeta = gmdate('Y-m');
+        if (!is_dir("$SUBIDAS/$carpeta")) mkdir("$SUBIDAS/$carpeta", 0755, true);
+        $ruta = "$carpeta/ig-" . preg_replace('/[^A-Za-z0-9_-]/', '', $d['codigo']) . '-' . bin2hex(random_bytes(3)) . '.jpg';
+        if (!igGuardarFoto($bin, "$SUBIDAS/$ruta")) falla('La foto de Instagram no se ha podido guardar.', 500);
+        responde(['enlace' => $d['enlace'], 'foto' => "/datos/subidas/$ruta", 'texto' => $d['texto'], 'video' => $d['video']]);
 
     case 'instagram-manual':
         $M = $DATOS . '/instagram-manual.json';
