@@ -220,6 +220,14 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       </div>
       <h3 style="margin-top:32px;font-size:20px">Enlaces enviados</h3>
       <ul class="envios" id="envios"></ul>
+      <h3 style="margin-top:32px;font-size:20px">Actualizar los archivos</h3>
+      <p style="color:var(--suave);font-size:15px;margin:6px 0 12px">Cuando te pasemos una versión nueva, sube aquí el zip de archivos sueltos y se cambian todos de golpe. Los enlaces ya enviados siguen funcionando con lo que tenían.</p>
+      <div class="acc" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <label class="btn btn-sec" for="paq-zip">Elegir zip</label><input type="file" id="paq-zip" accept=".zip,application/zip" class="oculto">
+        <span id="paq-zip-nombre" style="color:var(--suave);font-size:15px"></span>
+        <button class="btn btn-prim" type="button" id="paq-subir" disabled>Subir y cambiar</button>
+      </div>
+      <p class="aviso" id="paq-subir-msg" role="status" hidden></p>
     </div>
   </section>
 
@@ -599,6 +607,21 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     try { await navigator.clipboard.writeText($('#paq-url').value); $('#paq-copiar').textContent = 'Copiado'; }
     catch { $('#paq-url').select(); }
     setTimeout(() => $('#paq-copiar').textContent = 'Copiar enlace', 2000);
+  });
+  $('#paq-zip').addEventListener('change', e => { const f = e.target.files[0]; $('#paq-zip-nombre').textContent = f ? f.name + ' (' + tamano(f.size) + ')' : ''; $('#paq-subir').disabled = !f; });
+  $('#paq-subir').addEventListener('click', async () => {
+    const f = $('#paq-zip').files[0], b = $('#paq-subir'), m = $('#paq-subir-msg'); if (!f) return;
+    b.disabled = true; b.textContent = 'Subiendo…'; m.hidden = true;
+    try {
+      const fd = new FormData(); fd.append('archivo', f);
+      const r = await fetch(API + '?r=paquetes-subir', { method: 'POST', body: fd, credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error((d.error && d.error.message) || 'No se pudo subir.');
+      m.className = 'aviso aviso-ok'; m.textContent = `Hecho: ${d.archivos} archivos actualizados.`; m.hidden = false;
+      $('#paq-zip').value = ''; $('#paq-zip-nombre').textContent = '';
+      await cargarPaquetes();
+    } catch (e) { m.className = 'aviso aviso-error'; m.textContent = e.message; m.hidden = false; b.disabled = false; }
+    b.textContent = 'Subir y cambiar';
   });
   async function cargarEnvios() { try { pintarEnvios((await api('?r=descargas')).envios); } catch {} }
   function pintarEnvios(lista) {

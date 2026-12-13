@@ -363,6 +363,45 @@ switch ($r) {
         file_put_contents("$dir/meta.json", json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         responde(['token' => $token, 'enlace' => 'https://' . DOMINIO . '/api/?r=envio&t=' . $token, 'partes' => $meta['partes'], 'caduca' => $meta['caduca']]);
 
+    case 'paquetes-subir':
+        // Actualizar todos los archivos de golpe con un zip (el que preparamos con manifiesto.json dentro)
+        exigeSesion($usuario);
+        if ($metodo !== 'POST') falla('Método no permitido.', 405);
+        if (!class_exists('ZipArchive')) falla('El servidor no puede abrir zips.', 500);
+        @set_time_limit(300);
+        $f = $_FILES['archivo'] ?? null;
+        if (!$f || ($f['error'] ?? 1) !== UPLOAD_ERR_OK) falla('No ha llegado el zip. Si pesa más de 60 MB, avísanos.', 400);
+        $z = new ZipArchive();
+        if ($z->open($f['tmp_name']) !== true) falla('Ese archivo no es un zip válido.', 415);
+        $pref = null;
+        for ($i = 0; $i < $z->numFiles; $i++) {
+            $n = $z->getNameIndex($i);
+            if (preg_match('#^(?:(.*/))?manifiesto\.json$#', $n, $m) && ($pref === null || strlen($m[1] ?? '') < strlen($pref))) $pref = $m[1] ?? '';
+        }
+        if ($pref === null) falla('Al zip le falta el manifiesto.json. Usa el zip de archivos sueltos que te pasamos.', 400);
+        $tmp = "$DESCARGAS/nuevo-" . bin2hex(random_bytes(4));
+        mkdir("$tmp/sueltos", 0700, true);
+        $n = 0;
+        for ($i = 0; $i < $z->numFiles; $i++) {
+            $nom = $z->getNameIndex($i);
+            if (!str_starts_with($nom, $pref) || str_ends_with($nom, '/')) continue;
+            $rel = substr($nom, strlen($pref));
+            if ($rel === '' || str_contains($rel, '..') || str_contains($rel, "\0") || $rel[0] === '/' || str_contains($rel, '\\')
+                || preg_match('#(^|/)\.|\.(php\d?|phtml|phar|cgi|pl|sh)$#i', $rel)) continue;
+            $dest = "$tmp/sueltos/$rel";
+            if (!is_dir(dirname($dest))) mkdir(dirname($dest), 0700, true);
+            $in = $z->getStream($nom);
+            if (!$in) continue;
+            $out = fopen($dest, 'wb'); stream_copy_to_stream($in, $out); fclose($out); fclose($in);
+            $n++;
+        }
+        $z->close();
+        if (!is_file("$tmp/sueltos/manifiesto.json")) { borraCarpeta($tmp); falla('No se pudo leer el manifiesto.', 400); }
+        if (is_dir("$DESCARGAS/sueltos")) rename("$DESCARGAS/sueltos", "$tmp/viejo");
+        rename("$tmp/sueltos", "$DESCARGAS/sueltos");
+        borraCarpeta($tmp);
+        responde(['ok' => true, 'archivos' => $n]);
+
     case 'envio':
         // Página pública del enlace secreto (sin sesión): la imprenta o el publicista bajan lo que se les mandó
         $t = (string) ($_GET['t'] ?? '');
