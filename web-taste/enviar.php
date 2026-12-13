@@ -65,10 +65,15 @@ $cabeceras = implode("\r\n", [
     'MIME-Version: 1.0',
     'Content-Type: text/html; charset=UTF-8',
     'Content-Transfer-Encoding: 8bit',
-    'From: Web Gestión Integral de Parcelas <' . REMITENTE . '>',
+    'From: =?UTF-8?B?' . base64_encode('Web Gestión Integral de Parcelas') . '?= <' . REMITENTE . '>',
     'Reply-To: ' . REMITENTE,
     'X-Mailer: web-gip',
 ]);
 
-$ok = mail(DESTINO, '=?UTF-8?B?' . base64_encode($asunto) . '?=', $cuerpo, $cabeceras, '-f' . REMITENTE);
-$ok ? salir(200, true) : salir(500, false, 'mail');
+$asuntoCod = '=?UTF-8?B?' . base64_encode($asunto) . '?=';
+// En algunos hostings el parámetro -f no se permite desde la web: se prueba con él y, si falla, sin él.
+$ok = @mail(DESTINO, $asuntoCod, $cuerpo, $cabeceras, '-f' . REMITENTE);
+if (!$ok) $ok = @mail(DESTINO, $asuntoCod, $cuerpo, $cabeceras);
+if ($ok) salir(200, true);
+$e = error_get_last();
+salir(500, false, 'mail' . ($e ? ': ' . mb_substr((string) $e['message'], 0, 200) : ''));
