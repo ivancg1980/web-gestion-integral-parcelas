@@ -118,7 +118,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 </div></header>
 
 <main class="wrap">
-  <p class="aviso aviso-error" id="sin-config" hidden>El panel todavía no está conectado a Supabase. Falta poner la dirección y la clave pública en assets/js/config.js.</p>
+  <p class="aviso aviso-error" id="sin-config" hidden>El panel no puede conectar con el servidor.</p>
 
   <!-- Entrar -->
   <section class="caja entrar" id="vista-entrar" hidden>
@@ -193,14 +193,11 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   <div class="acc"><button class="btn btn-peligro-lleno" type="button" id="conf-si">Sí, borrar</button><button class="btn btn-sec" type="button" id="conf-no">No, dejarlo</button></div>
 </dialog>
 
-<script src="../assets/js/config.js?v=2"></script>
-<script src="../assets/js/vendor/supabase.js"></script>
+<script src="../assets/js/gip-api.js?v=1"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
-  const cfg = window.GIP_SUPABASE || {};
-  if (!cfg.url || !cfg.key) { $('#sin-config').hidden = false; return; }
-  const sb = supabase.createClient(cfg.url, cfg.key);
+  const sb = window.gipApi;
   const BUCKET = 'medios', MAX_VIDEO = 50 * 1024 * 1024;
   let todos = [], eliminados = [], trabajos = [], editando = null, medios = [], subidos = [], usuario = null;
 
@@ -303,8 +300,8 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   const avisoOk = t => { const a = $('#ok-lista'); a.className = 'aviso aviso-ok'; a.textContent = t; a.hidden = false; setTimeout(() => a.hidden = true, 5000); };
 
   // Borrar
-  const enMiAlmacen = src => src && src.includes('/storage/v1/object/public/' + BUCKET + '/');
-  const rutaAlmacen = src => decodeURIComponent(src.split('/storage/v1/object/public/' + BUCKET + '/')[1] || '');
+  const enMiAlmacen = src => typeof src === 'string' && src.startsWith('/datos/subidas/');
+  const rutaAlmacen = src => src;
   async function borrarArchivos(lista) {
     const rutas = lista.flatMap(m => [m.src, m.poster]).filter(enMiAlmacen).map(rutaAlmacen);
     if (rutas.length) await sb.storage.from(BUCKET).remove(rutas);

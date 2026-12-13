@@ -1,4 +1,6 @@
 document.documentElement.classList.add('js');
+// La copia de GitHub es solo un borrador: que Google no la indexe (la buena es gestionintegraldeparcelas.es)
+if (/github\.io$/.test(location.hostname)) { const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, follow'; document.head.append(m); }
 // Efectos de la web: cabecera, menú, 360 con scroll, antes y después, formulario y respaldo de animaciones.
 (() => {
   // Copia por correo: la envía enviar.php desde el propio hosting (IONOS) a gestionintegraldeparcelas@gmail.com. keepalive y sendBeacon para que salga aunque se cambie de página.
@@ -187,11 +189,11 @@ document.documentElement.classList.add('js');
 })();
 // Fotos de «Mira la diferencia» desde el panel (tabla ajustes, clave comparador)
 (function () {
-  const c = document.querySelector('.comparador'), cfg = window.GIP_SUPABASE;
-  if (!c || !cfg || !cfg.url || !cfg.key) return;
-  fetch(cfg.url + '/rest/v1/ajustes?clave=eq.comparador&select=valor', { headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key } })
-    .then(r => r.ok ? r.json() : []).then(f => {
-      const v = f && f[0] && f[0].valor; if (!v || !v.antes || !v.despues) return;
+  const c = document.querySelector('.comparador');
+  if (!c) return;
+  fetch('api/?r=ajustes&clave=comparador')
+    .then(r => r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : {}).then(f => {
+      const v = f && f.valor; if (!v || !v.antes || !v.despues) return;
       const [a, d] = c.querySelectorAll('img');
       a.removeAttribute('srcset'); d.removeAttribute('srcset'); a.src = v.antes; d.src = v.despues;
       if (v.alt_antes) a.alt = v.alt_antes; if (v.alt_despues) d.alt = v.alt_despues;

@@ -1,4 +1,4 @@
-// Trabajos realizados: lee datos/trabajos.json y pinta tarjetas con visor de fotos y vídeos.
+// Trabajos realizados: lee api/ (o datos/trabajos.json si no hay API) y pinta tarjetas con visor de fotos y vídeos.
 {
   const CLAVE_DEMO = 'gip-demo-trabajos';
   const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -12,7 +12,7 @@
     return e;
   };
   const medio = (m, base, opciones = {}) => {
-    const abs = s => /^(data:|https?:)/.test(s) ? s : base + s;
+    const abs = s => /^(data:|https?:|\/)/.test(s) ? s : base + s;
     const src = abs(m.src);
     if (m.tipo === 'video') {
       const v = el('video', { src, playsinline: '', preload: 'metadata' });
@@ -24,14 +24,11 @@
   };
 
   async function cargar(base) {
-    // Si la web está conectada a Supabase, los trabajos salen de ahí (los que se suben desde el panel)
-    const sb = window.GIP_SUPABASE;
-    if (sb && sb.url && sb.key) {
-      try {
-        const r = await fetch(sb.url + '/rest/v1/trabajos?select=*&visible=is.true&eliminado=is.null&order=orden.desc,creado.desc', { headers: { apikey: sb.key, Authorization: 'Bearer ' + sb.key } });
-        if (r.ok) return (await r.json()).filter(t => t && t.titulo);
-      } catch (e) {}
-    }
+    // En el hosting los trabajos salen de la API (los que se suben desde el panel); si no hay API, del JSON
+    try {
+      const r = await fetch(base + 'api/?r=trabajos');
+      if (r.ok && /json/.test(r.headers.get('content-type') || '')) { const d = await r.json(); if (Array.isArray(d)) return d.filter(t => t && t.titulo); }
+    } catch (e) {}
     let datos = [];
     try { const r = await fetch(base + 'datos/trabajos.json', { cache: 'no-store' }); if (r.ok) datos = await r.json(); } catch (e) {}
     return datos.filter(t => t && t.titulo);

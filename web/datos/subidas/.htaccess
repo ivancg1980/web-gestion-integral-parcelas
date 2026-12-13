@@ -1,0 +1,5 @@
+# Solo se sirven fotos y vídeos; nunca se ejecuta nada aquí
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh|html?|svg)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI

@@ -1,0 +1,41 @@
+# Sube la carpeta web/ al hosting de IONOS (gestionintegraldeparcelas.es) cada vez que cambia en main.
+# No borra nada del servidor: ni el WordPress, ni las fotos subidas desde el panel, ni el .htaccess de allí.
+name: Subir web a IONOS
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/subir-ionos.yml']
+  workflow_dispatch:
+concurrency: subir-ionos
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    env:
+      CLAVE: ${{ secrets.IONOS_SSH_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar que hay clave
+        id: hay
+        run: |
+          if [ -z "$CLAVE" ]; then echo "Falta el secreto IONOS_SSH_KEY: no se sube nada."; echo "ok=no" >> "$GITHUB_OUTPUT"; else echo "ok=si" >> "$GITHUB_OUTPUT"; fi
+      - name: Preparar SSH
+        if: steps.hay.outputs.ok == 'si'
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$CLAVE" > ~/.ssh/ionos && chmod 600 ~/.ssh/ionos
+          ssh-keyscan -p 22 access-5019042483.webspace-host.com >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Subir
+        if: steps.hay.outputs.ok == 'si'
+        run: |
+          rsync -rltvz --chmod=D755,F644 \
+            --exclude '/.htaccess' --exclude '/htaccess.txt' \
+            --exclude '/propuesta-*' --exclude '/previa-*' --exclude '/DESIGN.md' \
+            --include '/datos/subidas/.htaccess' --exclude '/datos/subidas/*' \
+            -e "ssh -i ~/.ssh/ionos -o IdentitiesOnly=yes" \
+            web/ a1315048@access-5019042483.webspace-host.com:/homepages/45/d4299470933/htdocs/wordpress/
+      - name: Comprobar la web
+        if: steps.hay.outputs.ok == 'si'
+        run: |
+          sleep 5
+          curl -fsS -o /dev/null -w 'Portada: %{http_code}\n' https://gestionintegraldeparcelas.es/
+          curl -fsS -o /dev/null -w 'API: %{http_code}\n' 'https://gestionintegraldeparcelas.es/api/?r=trabajos'
