@@ -1,0 +1,36 @@
+/* Paso 3 · VectorLab sobre la revisada.
+   Tipografía: texto 16 / secundario 14 / meta 12; titulares con interlineado 1.1–1.25.
+   El peso 800 de los titulares se mantiene: es la letra de la marca (identidad visual). */
+:root{--t-peq:14px;--t-meta:12px}
+h1,h2{line-height:1.1}
+.portada h1{line-height:1} /* excepción: titular de portada, para que las acciones se vean sin bajar */
+h3,.tarjeta-titulo{line-height:1.2}
+.banda p{line-height:1.1}
+.faq summary{line-height:1.3}
+/* Viewports: objetivos táctiles de 44 px como mínimo */
+.cab .logo{min-height:44px;display:inline-flex;align-items:center}
+.cab nav a{min-height:44px;display:flex;align-items:center}
+.form .casilla input[type=checkbox]{width:24px;height:24px}
+.vacio{display:grid;gap:16px;justify-items:start}
+/* Paso 4 · guías de interfaz web */
+a,button,summary,input,select,textarea,label{touch-action:manipulation}
+html{-webkit-tap-highlight-color:color-mix(in srgb,var(--lima) 40%,transparent)}
+.visor{overscroll-behavior:contain}
+@media (pointer:fine){html{overscroll-behavior-y:none}}
+/* Paso 6 · revisión final */
+/* Tableta: los 3 trabajos de la portada en carrusel, sin tarjeta suelta en una segunda fila */
+@media (min-width:561px) and (max-width:900px){
+  .trab-grid.carrusel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:8px;margin-inline:calc(var(--gut) * -1);padding-inline:var(--gut)}
+  .trab-grid.carrusel > *{flex:0 0 46%;scroll-snap-align:start}
+}
+/* Móvil: botón de enviar del formulario a todo lo ancho */
+@media (max-width:560px){.form button[type=submit]{width:100%}}
+/* NORMA de marca: nada de blanco ni negro puros, tampoco en lo que pinta el navegador */
+html{color:var(--tinta);scrollbar-color:var(--verde-2) var(--fondo)}
+::selection{background:var(--lima);color:var(--verde)}
+svg{fill:currentColor}
+.form select option{background:var(--blanco);color:var(--tinta)}
+.form .casilla input[type=checkbox]{appearance:none;-webkit-appearance:none;background:var(--blanco);border:2px solid var(--lima);border-radius:6px;display:grid;place-items:center;cursor:pointer}
+.form .casilla input[type=checkbox]:checked{background:var(--lima)}
+.form .casilla input[type=checkbox]:checked::after{content:"";width:6px;height:12px;border:solid var(--verde);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+video{background:var(--tinta)}

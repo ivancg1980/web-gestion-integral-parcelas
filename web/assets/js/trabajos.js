@@ -103,7 +103,7 @@
     const base = cont.dataset.base || '';
     const max = +cont.dataset.max || Infinity;
     const lista = await cargar(base);
-    if (!lista.length) { cont.append(el('p', { class: 'vacio', text: 'Pronto subiremos aquí nuestros trabajos.' })); return; }
+    if (!lista.length) { const a = el('a', { class: 'btn btn-prim', href: 'https://wa.me/34695191696?text=' + encodeURIComponent('Hola, Mario. ¿Me enseñas algún trabajo parecido al que necesito? Muchas gracias.'), text: 'Pide fotos de trabajos por WhatsApp' }); cont.append(el('div', { class: 'vacio' }, el('p', { text: 'Pronto subiremos aquí nuestros trabajos.' }), a)); return; }
     cont.replaceChildren(...lista.slice(0, max).map(t => tarjeta(t, base)));
   });
 }

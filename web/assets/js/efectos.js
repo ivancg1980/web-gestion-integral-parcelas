@@ -1,3 +1,4 @@
+document.documentElement.classList.add('js');
 // Efectos de la web: cabecera, menú, 360 con scroll, antes y después, formulario y respaldo de animaciones.
 (() => {
   // Copia por correo (FormSubmit reenvía a gestionintegraldeparcelas@gmail.com). keepalive y sendBeacon para que salga aunque se cambie de página.
