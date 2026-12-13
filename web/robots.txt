@@ -3,6 +3,5 @@ Allow: /
 Disallow: /panel/
 Disallow: /propuesta-
 Disallow: /previa-
-Disallow: /descargas/
 
 Sitemap: https://gestionintegraldeparcelas.es/sitemap.xml

@@ -9,7 +9,7 @@ const MAX_SUBIDA = 60 * 1024 * 1024;
 $RAIZ_WEB = dirname(__DIR__);
 $DATOS = getenv('GIP_DATOS') ?: dirname($RAIZ_WEB) . '/gip-datos';
 $SUBIDAS = $RAIZ_WEB . '/datos/subidas';
-$DESCARGAS = $RAIZ_WEB . '/descargas';
+$DESCARGAS = $DATOS . '/paquetes';   // fuera de la carpeta pública y fuera del repo (el repo es público)
 // Paquetes de marca que se bajan desde el panel (solo con sesión)
 const PAQUETES = [
     'imprenta'   => ['archivo' => 'GIP-para-imprenta.zip',   'titulo' => 'Paquete para la imprenta'],
