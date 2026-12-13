@@ -10,11 +10,8 @@ $RAIZ_WEB = dirname(__DIR__);
 $DATOS = getenv('GIP_DATOS') ?: dirname($RAIZ_WEB) . '/gip-datos';
 $SUBIDAS = $RAIZ_WEB . '/datos/subidas';
 $DESCARGAS = $DATOS . '/paquetes';   // fuera de la carpeta pública y fuera del repo (el repo es público)
-// Paquetes de marca que se bajan desde el panel (solo con sesión)
-const PAQUETES = [
-    'imprenta'   => ['archivo' => 'GIP-para-imprenta.zip',   'titulo' => 'Paquete para la imprenta'],
-    'publicista' => ['archivo' => 'GIP-para-publicista.zip', 'titulo' => 'Paquete para el publicista'],
-];
+$ENVIOS = $DATOS . '/envios';
+const LIMITE_PARTE = 20 * 1024 * 1024;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -93,6 +90,86 @@ function ordenar(array $t): array {
 }
 
 
+
+// ---------- Paquetes de marca ----------
+function manifiesto(string $dir): array {
+    $m = json_decode((string) @file_get_contents("$dir/sueltos/manifiesto.json"), true) ?: ['bloques' => [], 'generado' => null];
+    foreach ($m['bloques'] as &$b) {
+        foreach ($b['archivos'] as &$a) {
+            $f = "$dir/sueltos/{$a['archivo']}";
+            $a['hay'] = is_file($f);
+            if ($a['hay']) { $a['bytes'] = filesize($f); $a['fecha'] = gmdate('c', filemtime($f)); }
+        }
+        unset($a);
+        $b['bytes'] = array_sum(array_map(fn($a) => $a['hay'] ? $a['bytes'] : 0, $b['archivos']));
+    }
+    unset($b);
+    return $m;
+}
+function rutaSegura(string $dir, string $rel): ?string {
+    if ($rel === '' || str_contains($rel, '..') || str_contains($rel, "\0") || $rel[0] === '/') return null;
+    $base = realpath("$dir/sueltos");
+    $f = $base ? realpath("$base/$rel") : false;
+    return ($f && str_starts_with($f, $base . '/') && is_file($f) && basename($f) !== 'manifiesto.json') ? $f : null;
+}
+function sirveArchivo(string $f, string $nombre): void {
+    if (!is_file($f)) falla('No existe.', 404);
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    @set_time_limit(0);
+    while (ob_get_level()) ob_end_clean();
+    $tipo = (new finfo(FILEINFO_MIME_TYPE))->file($f) ?: 'application/octet-stream';
+    header('Content-Type: ' . $tipo);
+    header('Content-Disposition: attachment; filename="' . str_replace('"', '', $nombre) . '"; filename*=UTF-8\'\'' . rawurlencode($nombre));
+    header('Content-Length: ' . filesize($f));
+    header('X-Robots-Tag: noindex, nofollow');
+    readfile($f);
+    exit;
+}
+function borraCarpeta(string $d): void {
+    foreach (glob("$d/*") ?: [] as $f) is_dir($f) ? borraCarpeta($f) : unlink($f);
+    @rmdir($d);
+}
+function limpiaEnvios(string $dir): void {
+    if (!is_dir($dir)) { @mkdir($dir, 0700, true); return; }
+    foreach (glob("$dir/*/meta.json") ?: [] as $mf) {
+        $e = json_decode((string) file_get_contents($mf), true);
+        if (!$e || strtotime($e['caduca'] ?? '') < time()) borraCarpeta(dirname($mf));
+    }
+}
+function mb(int $b): string { return $b < 1048576 ? max(1, round($b / 1024)) . ' KB' : number_format($b / 1048576, 1, ',', '.') . ' MB'; }
+function paginaEnvio(?array $meta, string $t): void {
+    header('Content-Type: text/html; charset=utf-8');
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Referrer-Policy: no-referrer');
+    if (!$meta) http_response_code(404);
+    $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+    $titulo = $meta ? $h($meta['nombre']) : 'Este enlace ya no funciona';
+    echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">';
+    echo "<title>$titulo · Gestión Integral de Parcelas</title><link rel=\"icon\" href=\"/assets/img/simbolo-ms.svg\">";
+    echo '<style>@font-face{font-family:B;src:url(/assets/fonts/bricolage-grotesque-latin-400-normal.woff2) format("woff2");font-weight:400}@font-face{font-family:B;src:url(/assets/fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2");font-weight:800}';
+    echo ':root{--verde:#0E3B1F;--verde-2:#1F5A33;--lima:#C5EA6B;--lima-2:#E3F4B8;--crema:#F4F8EC;--crema-2:#FCFEF7;--tinta:#0E1A10;--suave:#4A5A4C;--linea:#D5E0C6}';
+    echo '*{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;background:var(--crema);color:var(--tinta);font:400 17px/1.55 B,system-ui,sans-serif}';
+    echo 'header{background:var(--verde);padding:20px}header img{height:44px;width:auto;display:block;margin:0 auto}main{max-width:720px;margin:0 auto;padding:40px 20px 64px}';
+    echo 'h1{font-weight:800;color:var(--verde);font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 8px;overflow-wrap:break-word}p{color:var(--suave);margin:0 0 24px}';
+    echo 'ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}li{background:var(--crema-2);border:1px solid var(--linea);border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}';
+    echo 'li strong{display:block}li small{color:var(--suave);font-size:15px}a.b{display:inline-flex;align-items:center;min-height:48px;padding:10px 22px;border-radius:999px;background:var(--verde);color:var(--lima);font-weight:800;text-decoration:none}a.b:hover{background:var(--verde-2)}';
+    echo 'a.b:focus-visible{outline:3px solid var(--verde-2);outline-offset:3px}.pie{margin-top:32px;font-size:15px}.pie a{color:var(--verde)}</style></head><body>';
+    echo '<header><img src="/assets/img/logo-horizontal-blanco.svg" alt="Gestión Integral de Parcelas" width="236" height="44"></header><main>';
+    if (!$meta) {
+        echo "<h1>$titulo</h1><p>El enlace ha caducado o se ha anulado. Pídenos uno nuevo por WhatsApp o en el 695 191 696.</p>";
+    } else {
+        $total = array_sum(array_column($meta['partes'], 'bytes'));
+        $cad = date('j/n/Y', strtotime($meta['caduca']));
+        echo "<h1>$titulo</h1><p>Archivos de Gestión Integral de Parcelas para descargar. " . (count($meta['partes']) > 1 ? 'Van en ' . count($meta['partes']) . ' zips para que no pesen demasiado. ' : '') . 'En total ' . mb($total) . ". El enlace funciona hasta el $cad.</p><ul>";
+        foreach ($meta['partes'] as $i => $p) {
+            echo '<li><div><strong>' . $h($p['archivo']) . '</strong><small>' . $h(implode(', ', $p['bloques'])) . '. ' . $p['num'] . ' archivo' . ($p['num'] === 1 ? '' : 's') . ', ' . mb($p['bytes']) . '</small></div>';
+            echo '<a class="b" href="?r=envio&amp;t=' . $h($t) . '&amp;p=' . $i . '" download>Descargar</a></li>';
+        }
+        echo '</ul>';
+    }
+    echo '<p class="pie">Gestión Integral de Parcelas. <a href="https://' . DOMINIO . '/">' . DOMINIO . '</a></p></main></body></html>';
+    exit;
+}
 
 $ARCH_T = $DATOS . '/trabajos.json';
 $ARCH_A = $DATOS . '/ajustes.json';
@@ -214,31 +291,89 @@ switch ($r) {
         falla('Método no permitido.', 405);
 
 
+    // ---------- Paquetes de marca: solo con sesión; «enviar» crea un enlace secreto con caducidad ----------
     case 'descargas':
         if (!$usuario) falla('Tienes que entrar con tu correo y contraseña.', 401);
-        $lista = [];
-        foreach (PAQUETES as $id => $p) {
-            $f = "$DESCARGAS/{$p['archivo']}";
-            $lista[] = ['id' => $id, 'titulo' => $p['titulo'], 'archivo' => $p['archivo'],
-                'hay' => is_file($f), 'bytes' => is_file($f) ? filesize($f) : 0,
-                'fecha' => is_file($f) ? gmdate('c', filemtime($f)) : null];
+        $m = manifiesto($DESCARGAS);
+        limpiaEnvios($ENVIOS);
+        $envios = [];
+        foreach (glob("$ENVIOS/*/meta.json") ?: [] as $mf) {
+            $e = json_decode((string) file_get_contents($mf), true);
+            if (!$e) continue;
+            $envios[] = ['token' => basename(dirname($mf)), 'nombre' => $e['nombre'], 'creado' => $e['creado'], 'caduca' => $e['caduca'],
+                'bytes' => array_sum(array_column($e['partes'], 'bytes')), 'partes' => count($e['partes']), 'por' => $e['por'] ?? ''];
         }
-        responde(['paquetes' => $lista]);
+        usort($envios, fn($a, $b) => strcmp($b['creado'], $a['creado']));
+        responde(['bloques' => $m['bloques'], 'generado' => $m['generado'], 'envios' => $envios, 'limite' => LIMITE_PARTE]);
 
     case 'descarga':
-        $id = (string) ($_GET['f'] ?? '');
-        if (!$usuario) { header('Content-Type: text/html; charset=utf-8'); header('Location: /panel/?descarga=' . rawurlencode($id), true, 302); exit; }
-        $p = PAQUETES[$id] ?? null;
-        $f = $p ? "$DESCARGAS/{$p['archivo']}" : '';
-        if (!$p || !is_file($f)) falla('Ese paquete todavía no está subido.', 404);
-        session_write_close();
-        while (ob_get_level()) ob_end_clean();
-        header('Content-Type: application/zip');
-        header('Content-Disposition: attachment; filename="' . $p['archivo'] . '"');
-        header('Content-Length: ' . filesize($f));
-        header('X-Robots-Tag: noindex, nofollow');
-        readfile($f);
-        exit;
+        if (!$usuario) { header('Content-Type: text/html; charset=utf-8'); header('Location: /panel/', true, 302); exit; }
+        $ruta = rutaSegura($DESCARGAS, (string) ($_GET['f'] ?? ''));
+        if (!$ruta) falla('Ese archivo no está.', 404);
+        sirveArchivo($ruta, basename($ruta));
+
+    case 'paquete':
+        exigeSesion($usuario);
+        if ($metodo === 'DELETE') {
+            $t = (string) ($_GET['t'] ?? '');
+            if (preg_match('/^[a-f0-9]{40}$/', $t) && is_dir("$ENVIOS/$t")) borraCarpeta("$ENVIOS/$t");
+            responde(['ok' => true]);
+        }
+        if ($metodo !== 'POST') falla('Método no permitido.', 405);
+        if (!class_exists('ZipArchive')) falla('El servidor no puede hacer zips.', 500);
+        @set_time_limit(300);
+        $d = cuerpo();
+        $m = manifiesto($DESCARGAS);
+        $pedidas = array_flip(array_map('strval', (array) ($d['archivos'] ?? [])));
+        // Agrupar por bloques, en el orden del manifiesto, sin pasar de LIMITE_PARTE por zip
+        $partes = []; $actual = ['archivos' => [], 'bytes' => 0, 'bloques' => []];
+        foreach ($m['bloques'] as $b) {
+            $sel = array_values(array_filter($b['archivos'], fn($a) => isset($pedidas[$a['archivo']]) && $a['hay']));
+            if (!$sel) continue;
+            $tam = array_sum(array_column($sel, 'bytes'));
+            if ($actual['archivos'] && $actual['bytes'] + $tam > LIMITE_PARTE) { $partes[] = $actual; $actual = ['archivos' => [], 'bytes' => 0, 'bloques' => []]; }
+            foreach ($sel as $a) {
+                if ($actual['archivos'] && $actual['bytes'] + $a['bytes'] > LIMITE_PARTE) { $partes[] = $actual; $actual = ['archivos' => [], 'bytes' => 0, 'bloques' => []]; }
+                $actual['archivos'][] = $a['archivo']; $actual['bytes'] += $a['bytes'];
+                if (!in_array($b['titulo'], $actual['bloques'], true)) $actual['bloques'][] = $b['titulo'];
+            }
+        }
+        if ($actual['archivos']) $partes[] = $actual;
+        if (!$partes) falla('Elige al menos un archivo.', 400);
+        $nombre = texto($d['nombre'] ?? 'Archivos de Gestión Integral de Parcelas', 80) ?: 'Archivos de Gestión Integral de Parcelas';
+        $base = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $nombre) ?: 'archivos')), '-') ?: 'archivos';
+        $dias = in_array((int) ($d['dias'] ?? 30), [1, 7, 30, 90], true) ? (int) $d['dias'] : 30;
+        limpiaEnvios($ENVIOS);
+        $token = bin2hex(random_bytes(20));
+        $dir = "$ENVIOS/$token";
+        mkdir($dir, 0700, true);
+        $meta = ['nombre' => $nombre, 'creado' => gmdate('c'), 'caduca' => gmdate('c', time() + $dias * 86400), 'por' => $usuario, 'partes' => []];
+        $n = count($partes);
+        foreach ($partes as $i => $p) {
+            $archivo = 'GIP-' . substr($base, 0, 50) . ($n > 1 ? '-parte-' . ($i + 1) . '-de-' . $n : '') . '.zip';
+            $z = new ZipArchive();
+            if ($z->open("$dir/$archivo", ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) { borraCarpeta($dir); falla('No se pudo preparar el zip.', 500); }
+            foreach ($p['archivos'] as $a) {
+                $z->addFile("$DESCARGAS/sueltos/$a", $a);
+                if (preg_match('/\.(jpe?g|png|zip|mp4|pdf)$/i', $a)) $z->setCompressionName($a, ZipArchive::CM_STORE);
+            }
+            if (!$z->close()) { borraCarpeta($dir); falla('No se pudo preparar el zip.', 500); }
+            $meta['partes'][] = ['archivo' => $archivo, 'bytes' => filesize("$dir/$archivo"), 'bloques' => $p['bloques'], 'num' => count($p['archivos'])];
+        }
+        file_put_contents("$dir/meta.json", json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        responde(['token' => $token, 'enlace' => 'https://' . DOMINIO . '/api/?r=envio&t=' . $token, 'partes' => $meta['partes'], 'caduca' => $meta['caduca']]);
+
+    case 'envio':
+        // Página pública del enlace secreto (sin sesión): la imprenta o el publicista bajan lo que se les mandó
+        $t = (string) ($_GET['t'] ?? '');
+        $meta = preg_match('/^[a-f0-9]{40}$/', $t) && is_file("$ENVIOS/$t/meta.json") ? json_decode((string) file_get_contents("$ENVIOS/$t/meta.json"), true) : null;
+        if (!$meta || strtotime($meta['caduca']) < time()) paginaEnvio(null, $t);
+        if (isset($_GET['p'])) {
+            $p = $meta['partes'][(int) $_GET['p']] ?? null;
+            if (!$p) falla('No existe.', 404);
+            sirveArchivo("$ENVIOS/$t/{$p['archivo']}", $p['archivo']);
+        }
+        paginaEnvio($meta, $t);
 
     default:
         falla('No existe.', 404);

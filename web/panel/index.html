@@ -108,9 +108,34 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .papelera > p{color:var(--suave);margin:6px 0 16px;font-size:15px}
 .paq-caja{margin-top:48px}
 .paq-caja > p{color:var(--suave);margin:6px 0 16px;font-size:15px}
-.paquetes{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-.paquetes li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid var(--linea);border-radius:14px}
-.paquetes small{display:block;color:var(--suave);font-size:14px}
+.paq-rap{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.paq-rap .btn{min-height:44px;padding:8px 16px;font-size:15px}
+.bloques{display:grid;gap:8px;margin:0 0 20px}
+.bloque{border:1px solid var(--linea);border-radius:14px;background:var(--blanco)}
+.bloque summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;min-height:56px}
+.bloque summary::-webkit-details-marker{display:none}
+.bloque summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--verde);border-bottom:2px solid var(--verde);transform:rotate(45deg);margin-left:4px;transition:transform .2s}
+.bloque[open] summary::after{transform:rotate(225deg)}
+.bloque summary .t{flex:1;min-width:0;font-weight:700;color:var(--verde)}
+.bloque summary small,.archivo small{color:var(--suave);font-size:14px;white-space:nowrap}
+.chk{width:22px;height:22px;accent-color:var(--verde);flex:none;margin:0}
+.archivos{list-style:none;margin:0;padding:0 16px 12px;display:grid;gap:2px}
+.archivo{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--linea)}
+.archivo label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;font-size:15px;cursor:pointer}
+.archivo a{font-size:15px;font-weight:700;color:var(--verde);padding:10px 4px;white-space:nowrap}
+.paq-barra{display:grid;gap:12px;padding:16px;border-radius:14px;background:var(--lima-2)}
+.paq-barra .res{font-weight:700;color:var(--verde)}
+.paq-barra .campos{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.paq-barra select{font:inherit;min-height:48px;padding:8px 12px;border:2px solid var(--linea);border-radius:12px;background:var(--blanco);color:var(--tinta)}
+.paq-barra .acc{display:flex;flex-wrap:wrap;gap:12px}
+.paq-enlace{margin-top:16px;padding:16px;border:2px solid var(--verde);border-radius:14px;display:grid;gap:12px}
+.paq-enlace input{font-size:15px}
+.paq-enlace .acc{display:flex;flex-wrap:wrap;gap:8px}
+.envios{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.envios li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border:1px solid var(--linea);border-radius:14px}
+.envios li div{flex:1;min-width:200px}.envios small{display:block;color:var(--suave);font-size:14px}
+.envios .btn{min-height:44px;padding:8px 16px;font-size:15px}
+@media (max-width:600px){.paq-barra .campos{grid-template-columns:minmax(0,1fr)}}
 .vacio{padding:32px;text-align:center;color:var(--suave)}
 .cargando{color:var(--suave);padding:24px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
@@ -166,8 +191,35 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     </div>
     <div class="caja paq-caja" id="paq-caja">
       <h2>Paquetes de marca</h2>
-      <p>Logos, colores, letras y piezas listas para mandar a la imprenta o al publicista. Siempre es la última versión. Solo se pueden bajar desde aquí, con tu sesión.</p>
-      <ul class="paquetes" id="paquetes"><li class="cargando">Cargando paquetes…</li></ul>
+      <p>Logos, colores, letras, fotos y piezas para la imprenta o el publicista. Siempre es la última versión. Marca lo que quieras y bájalo o envíalo: si pasa de 20 MB se reparte en varios zips por bloques.</p>
+      <div class="paq-rap" role="group" aria-label="Elegir de golpe">
+        <button class="btn btn-sec" type="button" data-rap="imprenta">Para la imprenta</button>
+        <button class="btn btn-sec" type="button" data-rap="publicista">Para el publicista</button>
+        <button class="btn btn-sec" type="button" data-rap="todo">Todo</button>
+        <button class="btn btn-sec" type="button" data-rap="nada">Nada</button>
+      </div>
+      <div class="bloques" id="bloques"><p class="cargando">Cargando archivos…</p></div>
+      <div class="paq-barra">
+        <p class="res" id="paq-res" aria-live="polite">No has elegido nada.</p>
+        <div class="campos">
+          <label class="etq">Nombre del envío<input type="text" id="paq-nombre" maxlength="80" value="Archivos de Gestión Integral de Parcelas"></label>
+          <label class="etq">El enlace dura<select id="paq-dias"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option></select></label>
+        </div>
+        <p class="aviso aviso-error" id="paq-error" role="alert" hidden></p>
+        <div class="acc"><button class="btn btn-prim" type="button" id="paq-enviar" disabled>Enviar</button><button class="btn btn-sec" type="button" id="paq-bajar" disabled>Descargar</button></div>
+      </div>
+      <div class="paq-enlace" id="paq-enlace" hidden>
+        <p class="aviso aviso-ok" role="status" id="paq-ok"></p>
+        <label class="etq">Enlace para mandar (no hace falta usuario)<input type="text" id="paq-url" readonly></label>
+        <div class="acc">
+          <button class="btn btn-prim" type="button" id="paq-compartir" hidden>Compartir</button>
+          <a class="btn btn-lima" id="paq-wa" target="_blank" rel="noopener">Por WhatsApp</a>
+          <a class="btn btn-sec" id="paq-mail">Por correo</a>
+          <button class="btn btn-sec" type="button" id="paq-copiar">Copiar enlace</button>
+        </div>
+      </div>
+      <h3 style="margin-top:32px;font-size:20px">Enlaces enviados</h3>
+      <ul class="envios" id="envios"></ul>
     </div>
   </section>
 
@@ -440,29 +492,131 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   arrancar();
 
 
-  // ---- Paquetes de marca (descargas solo con sesión) ----
+  // ---- Paquetes de marca (solo con sesión; «Enviar» crea un enlace secreto con caducidad) ----
+  let paq = { bloques: [], limite: 20 * 1048576 };
+  const tamano = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' MB';
+  const fechaLarga = f => new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  const API = '../api/';
+  async function api(ruta, opc = {}) {
+    const r = await fetch(API + ruta, { credentials: 'same-origin', headers: opc.body ? { 'Content-Type': 'application/json' } : {}, ...opc });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((d.error && d.error.message) || 'No se pudo hacer.');
+    return d;
+  }
   async function cargarPaquetes() {
-    const ul = $('#paquetes');
     try {
-      const r = await fetch('../api/?r=descargas', { credentials: 'same-origin' });
-      if (!r.ok) throw new Error();
-      const { paquetes } = await r.json();
-      ul.replaceChildren(...paquetes.map(p => {
-        const li = document.createElement('li');
-        const t = document.createElement('div');
-        t.innerHTML = '<strong></strong><small></small>';
-        t.querySelector('strong').textContent = p.titulo;
-        t.querySelector('small').textContent = p.hay
-          ? (p.bytes / 1048576).toFixed(0) + ' MB, actualizado el ' + new Date(p.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
-          : 'Todavía no está subido.';
-        li.append(t);
-        if (p.hay) { const a = document.createElement('a'); a.className = 'btn btn-prim'; a.href = '../api/?r=descarga&f=' + p.id; a.textContent = 'Descargar'; a.setAttribute('download', p.archivo); li.append(a); }
-        return li;
-      }));
-      // Si llegó desde un enlace de descarga sin sesión, al entrar se baja solo
-      const pedido = new URLSearchParams(location.search).get('descarga');
-      if (pedido && paquetes.some(p => p.id === pedido && p.hay)) { history.replaceState(null, '', location.pathname); location.href = '../api/?r=descarga&f=' + encodeURIComponent(pedido); }
-    } catch (e) { ul.innerHTML = '<li class="aviso aviso-error">No se pudo leer la lista de paquetes.</li>'; }
+      paq = await api('?r=descargas');
+      pintarBloques(); pintarEnvios(paq.envios);
+    } catch (e) { $('#bloques').innerHTML = '<p class="aviso aviso-error">No se pudo leer la lista de archivos.</p>'; }
+  }
+  function pintarBloques() {
+    const cont = $('#bloques');
+    const hay = paq.bloques.filter(b => b.archivos.some(a => a.hay));
+    if (!hay.length) { cont.innerHTML = '<p class="vacio">Todavía no hay archivos subidos.</p>'; return; }
+    cont.replaceChildren(...hay.map((b, i) => {
+      const d = document.createElement('details'); d.className = 'bloque';
+      const s = document.createElement('summary');
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'chk'; cb.dataset.bloque = i; cb.setAttribute('aria-label', 'Elegir todo ' + b.titulo);
+      cb.addEventListener('click', e => e.stopPropagation());
+      cb.addEventListener('change', () => { d.querySelectorAll('input[data-archivo]').forEach(x => x.checked = cb.checked); resumen(); });
+      const t = document.createElement('span'); t.className = 't'; t.textContent = b.titulo;
+      const sm = document.createElement('small'); const na = b.archivos.filter(a => a.hay).length; sm.textContent = na + (na === 1 ? ' archivo, ' : ' archivos, ') + tamano(b.bytes);
+      s.append(cb, t, sm); d.append(s);
+      const ul = document.createElement('ul'); ul.className = 'archivos';
+      for (const a of b.archivos.filter(a => a.hay)) {
+        const li = document.createElement('li'); li.className = 'archivo';
+        const lb = document.createElement('label');
+        const c = document.createElement('input'); c.type = 'checkbox'; c.className = 'chk'; c.dataset.archivo = a.archivo; c.dataset.bytes = a.bytes; c.dataset.paquetes = (a.paquetes || []).join(' ');
+        c.addEventListener('change', resumen);
+        const n = document.createElement('span'); n.textContent = a.archivo.split('/').slice(1).join(' / ');
+        lb.append(c, n);
+        const sz = document.createElement('small'); sz.textContent = tamano(a.bytes);
+        const dl = document.createElement('a'); dl.href = API + '?r=descarga&f=' + encodeURIComponent(a.archivo); dl.textContent = 'Bajar'; dl.setAttribute('aria-label', 'Bajar ' + n.textContent);
+        li.append(lb, sz, dl); ul.append(li);
+      }
+      d.append(ul); return d;
+    }));
+    resumen();
+  }
+  const elegidos = () => [...document.querySelectorAll('#bloques input[data-archivo]:checked')];
+  function partesPrevistas() {
+    let n = 0, actual = 0;
+    for (const b of document.querySelectorAll('#bloques details')) {
+      const sel = [...b.querySelectorAll('input[data-archivo]:checked')].map(x => +x.dataset.bytes);
+      if (!sel.length) continue;
+      const tam = sel.reduce((a, c) => a + c, 0);
+      if (actual && actual + tam > paq.limite) { n++; actual = 0; }
+      for (const x of sel) { if (actual && actual + x > paq.limite) { n++; actual = 0; } actual += x; }
+    }
+    return actual ? n + 1 : n;
+  }
+  function resumen() {
+    document.querySelectorAll('#bloques details').forEach(d => {
+      const cs = [...d.querySelectorAll('input[data-archivo]')], on = cs.filter(c => c.checked).length, cb = d.querySelector('input[data-bloque]');
+      cb.checked = on === cs.length; cb.indeterminate = on > 0 && on < cs.length;
+    });
+    const sel = elegidos(), bytes = sel.reduce((a, c) => a + +c.dataset.bytes, 0), partes = partesPrevistas();
+    $('#paq-res').textContent = sel.length ? `${sel.length} archivo${sel.length > 1 ? 's' : ''}, ${tamano(bytes)}${partes > 1 ? ', irá en ' + partes + ' zips' : ', en un zip'}.` : 'No has elegido nada.';
+    $('#paq-enviar').disabled = $('#paq-bajar').disabled = !sel.length;
+  }
+  document.querySelectorAll('[data-rap]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.rap;
+    document.querySelectorAll('#bloques input[data-archivo]').forEach(c => c.checked = k === 'todo' || (k !== 'nada' && c.dataset.paquetes.split(' ').includes(k)));
+    $('#paq-nombre').value = { imprenta: 'Archivos para la imprenta', publicista: 'Archivos para el publicista' }[k] || 'Archivos de Gestión Integral de Parcelas';
+    resumen();
+  }));
+  async function crearEnvio(dias) {
+    const err = $('#paq-error'); err.hidden = true;
+    return api('?r=paquete', { method: 'POST', body: JSON.stringify({ archivos: elegidos().map(c => c.dataset.archivo), nombre: $('#paq-nombre').value.trim(), dias }) });
+  }
+  async function conEspera(boton, texto, fn) {
+    const t = boton.textContent; boton.disabled = true; boton.textContent = texto;
+    try { await fn(); } catch (e) { $('#paq-error').textContent = e.message; $('#paq-error').hidden = false; }
+    boton.textContent = t; resumen();
+  }
+  $('#paq-enviar').addEventListener('click', () => conEspera($('#paq-enviar'), 'Preparando…', async () => {
+    const r = await crearEnvio(+$('#paq-dias').value);
+    mostrarEnlace(r.enlace, $('#paq-nombre').value.trim(), r.partes.length, r.caduca);
+    cargarEnvios();
+  }));
+  $('#paq-bajar').addEventListener('click', () => conEspera($('#paq-bajar'), 'Preparando…', async () => {
+    const r = await crearEnvio(1);
+    if (r.partes.length === 1) location.href = r.enlace + '&p=0'; else window.open(r.enlace, '_blank', 'noopener');
+    cargarEnvios();
+  }));
+  function mostrarEnlace(url, nombre, partes, caduca) {
+    const texto = `Hola, te paso ${nombre.toLowerCase().startsWith('archivos') ? 'los ' + nombre.charAt(0).toLowerCase() + nombre.slice(1) : nombre} de Gestión Integral de Parcelas${partes > 1 ? ' (van en ' + partes + ' zips)' : ''}. El enlace funciona hasta el ${fechaLarga(caduca)}:`;
+    $('#paq-url').value = url;
+    $('#paq-ok').textContent = 'Enlace listo. Mándalo como prefieras.';
+    $('#paq-wa').href = 'https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url);
+    $('#paq-mail').href = 'mailto:?subject=' + encodeURIComponent(nombre) + '&body=' + encodeURIComponent(texto + '\n\n' + url + '\n\nUn saludo,\nGestión Integral de Parcelas\n695 191 696');
+    const comp = $('#paq-compartir');
+    comp.hidden = !navigator.share;
+    comp.onclick = () => navigator.share({ title: nombre, text: texto, url }).catch(() => {});
+    $('#paq-enlace').hidden = false; $('#paq-enlace').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  $('#paq-copiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#paq-url').value); $('#paq-copiar').textContent = 'Copiado'; }
+    catch { $('#paq-url').select(); }
+    setTimeout(() => $('#paq-copiar').textContent = 'Copiar enlace', 2000);
+  });
+  async function cargarEnvios() { try { pintarEnvios((await api('?r=descargas')).envios); } catch {} }
+  function pintarEnvios(lista) {
+    const ul = $('#envios');
+    if (!lista.length) { ul.innerHTML = '<li class="vacio" style="border:0">Todavía no has enviado nada.</li>'; return; }
+    ul.replaceChildren(...lista.map(e => {
+      const li = document.createElement('li');
+      const d = document.createElement('div');
+      d.innerHTML = '<strong></strong><small></small>';
+      d.querySelector('strong').textContent = e.nombre;
+      d.querySelector('small').textContent = `${tamano(e.bytes)}${e.partes > 1 ? ' en ' + e.partes + ' zips' : ''}. Hecho el ${fechaLarga(e.creado)}, funciona hasta el ${fechaLarga(e.caduca)}.`;
+      const url = location.origin + '/api/?r=envio&t=' + e.token;
+      const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn btn-sec'; cp.textContent = 'Volver a mandar';
+      cp.addEventListener('click', () => { $('#paq-nombre').value = e.nombre; mostrarEnlace(url, e.nombre, e.partes, e.caduca); });
+      const an = document.createElement('button'); an.type = 'button'; an.className = 'btn btn-peligro'; an.textContent = 'Anular';
+      an.addEventListener('click', async () => { an.disabled = true; try { await api('?r=paquete&t=' + e.token, { method: 'DELETE' }); li.remove(); if (!ul.children.length) pintarEnvios([]); } catch (x) { an.disabled = false; $('#paq-error').textContent = x.message; $('#paq-error').hidden = false; } });
+      li.append(d, cp, an); return li;
+    }));
   }
 
   // ---- Mira la diferencia (tabla ajustes, clave comparador) ----
