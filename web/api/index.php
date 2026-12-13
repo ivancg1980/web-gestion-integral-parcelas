@@ -9,6 +9,12 @@ const MAX_SUBIDA = 60 * 1024 * 1024;
 $RAIZ_WEB = dirname(__DIR__);
 $DATOS = getenv('GIP_DATOS') ?: dirname($RAIZ_WEB) . '/gip-datos';
 $SUBIDAS = $RAIZ_WEB . '/datos/subidas';
+$DESCARGAS = $RAIZ_WEB . '/descargas';
+// Paquetes de marca que se bajan desde el panel (solo con sesión)
+const PAQUETES = [
+    'imprenta'   => ['archivo' => 'GIP-para-imprenta.zip',   'titulo' => 'Paquete para la imprenta'],
+    'publicista' => ['archivo' => 'GIP-para-publicista.zip', 'titulo' => 'Paquete para el publicista'],
+];
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -207,6 +213,32 @@ switch ($r) {
         }
         falla('Método no permitido.', 405);
 
+
+    case 'descargas':
+        if (!$usuario) falla('Tienes que entrar con tu correo y contraseña.', 401);
+        $lista = [];
+        foreach (PAQUETES as $id => $p) {
+            $f = "$DESCARGAS/{$p['archivo']}";
+            $lista[] = ['id' => $id, 'titulo' => $p['titulo'], 'archivo' => $p['archivo'],
+                'hay' => is_file($f), 'bytes' => is_file($f) ? filesize($f) : 0,
+                'fecha' => is_file($f) ? gmdate('c', filemtime($f)) : null];
+        }
+        responde(['paquetes' => $lista]);
+
+    case 'descarga':
+        $id = (string) ($_GET['f'] ?? '');
+        if (!$usuario) { header('Content-Type: text/html; charset=utf-8'); header('Location: /panel/?descarga=' . rawurlencode($id), true, 302); exit; }
+        $p = PAQUETES[$id] ?? null;
+        $f = $p ? "$DESCARGAS/{$p['archivo']}" : '';
+        if (!$p || !is_file($f)) falla('Ese paquete todavía no está subido.', 404);
+        session_write_close();
+        while (ob_get_level()) ob_end_clean();
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="' . $p['archivo'] . '"');
+        header('Content-Length: ' . filesize($f));
+        header('X-Robots-Tag: noindex, nofollow');
+        readfile($f);
+        exit;
 
     default:
         falla('No existe.', 404);

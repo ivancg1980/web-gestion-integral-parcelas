@@ -1,9 +1,4 @@
-# Paquetes de marca para imprenta y publicista: no se indexan y siempre se baja la última versión
+# Paquetes de marca (imprenta y publicista). Nadie los baja directamente:
+# solo se descargan desde el panel, con sesión, por /api/?r=descarga&f=...
+Require all denied
 Options -Indexes
-<IfModule mod_headers.c>
-  Header set X-Robots-Tag "noindex, nofollow"
-  Header set Cache-Control "no-cache, must-revalidate"
-</IfModule>
-<FilesMatch "\.(php|phtml|pl|py|cgi|sh)$">
-  Require all denied
-</FilesMatch>
