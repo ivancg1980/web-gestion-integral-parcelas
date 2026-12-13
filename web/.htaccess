@@ -1,0 +1,34 @@
+# Gestión Integral de Parcelas · gestionintegraldeparcelas.es
+Options -Indexes
+DirectoryIndex index.html
+
+RewriteEngine On
+# Siempre https y sin www
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^(.*)$ https://gestionintegraldeparcelas.es/$1 [R=301,L]
+
+# Direcciones de la web antigua (WordPress) que Google ya conoce
+RewriteRule ^faq/?$ /#preguntas [R=301,L,NE]
+RewriteRule ^(reserva|contacto)/?$ /#contacto [R=301,L,NE]
+RewriteRule ^(blog|category|tag|wp-content|wp-admin|wp-login\.php|feed)(/.*)?$ / [R=301,L]
+RewriteRule ^index\.html$ / [R=301,L]
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType video/mp4 "access plus 1 year"
+</IfModule>
+
+AddType font/woff2 .woff2
+AddType text/vcard .vcf
