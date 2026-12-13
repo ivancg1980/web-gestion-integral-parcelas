@@ -111,7 +111,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
 .ig-fila{display:flex;gap:8px}.ig-fila input{flex:1;min-width:0}
 .ig-previa{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;margin:16px 0;padding:16px;border:1px solid var(--linea,#D5E0C6);border-radius:16px}
-.ig-previa img{width:100%;border-radius:12px;aspect-ratio:1/1;object-fit:cover}
+.ig-previa img{width:100%;border-radius:12px;aspect-ratio:1/1;object-fit:cover;background:var(--lima-2)}.ig-fig{margin:0;display:grid;gap:10px}
 .ig-previa textarea{width:100%}
 .ig-donde{border:0;padding:0;margin:12px 0;display:flex;gap:20px;flex-wrap:wrap}.ig-donde label{display:flex;gap:8px;align-items:center;min-height:44px}
 .ig-donde input{width:22px;height:22px;accent-color:var(--verde)}
@@ -176,7 +176,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <p class="aviso aviso-error" id="ig-error" role="alert" hidden></p>
       <p class="aviso aviso-ok" id="ig-ok" role="status" hidden></p>
       <div id="ig-previa-caja" class="ig-previa" hidden>
-        <img id="ig-previa" alt="Vista previa de la publicación">
+        <figure class="ig-fig"><img id="ig-previa" alt="Vista previa de la publicación"><label class="btn btn-sec" for="ig-foto">Cambiar la foto</label><input type="file" id="ig-foto" accept="image/*" class="oculto"></figure>
         <div>
           <label for="ig-titulo" class="etq">Título (para Trabajos)</label>
           <input id="ig-titulo" type="text" maxlength="120">
@@ -491,7 +491,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     }));
   }
   const tituloDe = t => { const l = (t || '').split('\n').map(x => x.trim()).find(Boolean) || ''; const c = l.replace(/#\S+/g, '').replace(/\s+/g, ' ').trim(); return c.length > 80 ? c.slice(0, 77).replace(/\s+\S*$/, '') + '…' : c; };
-  async function descartarPrevia() { if (igPrevia) await borrarSiSuelta(igPrevia.foto); igPrevia = null; $('#ig-previa-caja').hidden = true; }
+  async function descartarPrevia() { if (igPrevia) await borrarSiSuelta(igPrevia.foto); igPrevia = null; igFotoNueva = null; $('#ig-foto').value = ''; $('#ig-previa-caja').hidden = true; }
   $('#ig-cargar').addEventListener('click', async () => {
     const enlace = $('#ig-enlace').value.trim();
     if (!/^https:\/\/(www\.)?instagram\.com\/.*(p|reel|reels|tv)\//.test(enlace)) { igMal('Pega el enlace de una publicación. Empieza por https://www.instagram.com/p/ o /reel/'); $('#ig-enlace').focus(); return; }
@@ -504,9 +504,17 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       igPrevia = d;
       $('#ig-previa').src = d.foto; $('#ig-texto').value = d.texto || ''; $('#ig-titulo').value = tituloDe(d.texto) || 'Trabajo publicado en Instagram';
       $('#ig-previa-caja').hidden = false;
-    } catch (e) { igMal(e.message); }
+    } catch (e) {
+      // Instagram no deja leerla desde el servidor: se sigue igual, pero eligiendo la foto a mano
+      igPrevia = { enlace: enlace.split('?')[0], foto: null, texto: '', video: /\/reels?\//.test(enlace), aMano: true };
+      $('#ig-previa').removeAttribute('src'); $('#ig-texto').value = ''; $('#ig-titulo').value = '';
+      $('#ig-previa-caja').hidden = false;
+      igMal('Instagram no deja leer la publicación automáticamente. Elige tú la foto con «Cambiar la foto» y copia el texto si quieres; el resto funciona igual.');
+    }
     b.disabled = false; b.textContent = 'Cargar';
   });
+  let igFotoNueva = null;
+  $('#ig-foto').addEventListener('change', e => { igFotoNueva = e.target.files[0] || null; if (igFotoNueva) $('#ig-previa').src = URL.createObjectURL(igFotoNueva); });
   $('#ig-descartar').addEventListener('click', async () => { await descartarPrevia(); $('#ig-enlace').value = ''; });
   $('#ig-publicar').addEventListener('click', async () => {
     if (!igPrevia) return;
@@ -514,9 +522,20 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     if (!enNot && !enTrab) { igMal('Marca al menos un sitio: Últimas noticias o Trabajos.'); return; }
     const texto = $('#ig-texto').value.trim(), titulo = $('#ig-titulo').value.trim();
     if (enTrab && !titulo) { igMal('Ponle un título para Trabajos.'); $('#ig-titulo').focus(); return; }
+    if (!igPrevia.foto && !igFotoNueva) { igMal('Elige la foto con «Cambiar la foto».'); return; }
     const b = $('#ig-publicar'); b.disabled = true; b.textContent = 'Publicando…';
     const hecho = [];
     try {
+      if (igFotoNueva) {
+        const file = await reducirFoto(igFotoNueva);
+        const ruta = `instagram/${Date.now()}-${limpio(file.name)}`;
+        const { error } = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: file.type });
+        if (error) throw new Error(mensajeError(error));
+        const vieja = igPrevia.foto;
+        igPrevia.foto = sb.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+        igFotoNueva = null; $('#ig-foto').value = '';
+        await borrarSiSuelta(vieja);
+      }
       if (enTrab) {
         const max = trabajos.reduce((a, t) => Math.max(a, t.orden || 0), 0);
         const { error } = await sb.from('trabajos').insert({ titulo, texto, fecha: new Date().toISOString().slice(0, 10), lugar: '', medios: [{ tipo: 'foto', src: igPrevia.foto }], orden: max + 1, editado_por: usuario.email });
