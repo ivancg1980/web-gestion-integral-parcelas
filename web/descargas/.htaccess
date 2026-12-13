@@ -1,0 +1,9 @@
+# Paquetes de marca para imprenta y publicista: no se indexan y siempre se baja la última versión
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Cache-Control "no-cache, must-revalidate"
+</IfModule>
+<FilesMatch "\.(php|phtml|pl|py|cgi|sh)$">
+  Require all denied
+</FilesMatch>
