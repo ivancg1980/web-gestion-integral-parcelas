@@ -133,7 +133,11 @@ function instagramPublico(string $DATOS, string $RAIZ_WEB, bool $forzar): array 
     $c = leer($A);
     $cache = $c['publicaciones'] ?? [];
     $fresco = !empty($c['actualizado']) && strtotime($c['actualizado']) > time() - 3600;
-    if ((empty($c['token']) && empty($c['behold'])) || ($fresco && !$forzar)) {
+    if (empty($c['token']) && empty($c['behold'])) {
+        if (!$forzar) header('Cache-Control: public, max-age=60');
+        return ['usuario' => null, 'publicaciones' => array_slice(leer($DATOS . '/instagram-manual.json'), 0, 3)];
+    }
+    if ($fresco && !$forzar) {
         if (!$forzar) header('Cache-Control: public, max-age=300');
         return ['usuario' => $c['usuario'] ?? null, 'publicaciones' => $cache];
     }
@@ -307,6 +311,23 @@ switch ($r) {
 
     case 'instagram':
         responde(instagramPublico($DATOS, $RAIZ_WEB, false));
+
+    case 'instagram-manual':
+        $M = $DATOS . '/instagram-manual.json';
+        if ($metodo === 'GET') { exigeSesion($usuario); responde(leer($M)); }
+        exigeSesion($usuario);
+        if ($metodo !== 'PUT') falla('Método no permitido.', 405);
+        $lista = [];
+        foreach ((array) (cuerpo()['publicaciones'] ?? []) as $p) {
+            if (!is_array($p) || count($lista) === 3) continue;
+            $enlace = texto($p['enlace'] ?? '', 300);
+            $foto = texto($p['foto'] ?? '', 300);
+            if (!preg_match('#^https://(www\.)?instagram\.com/[A-Za-z0-9_./?=&-]+$#', $enlace)) falla('El enlace tiene que ser de una publicación de Instagram (empieza por https://www.instagram.com/).');
+            if (!preg_match('#^/datos/subidas/[A-Za-z0-9._/\-]+$#', $foto)) falla('Falta la foto de la publicación.');
+            $lista[] = ['id' => substr(md5($enlace), 0, 10), 'foto' => $foto, 'enlace' => $enlace, 'texto' => texto($p['texto'] ?? '', 220), 'video' => !empty($p['video']), 'fecha' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($p['fecha'] ?? '')) ? $p['fecha'] : gmdate('Y-m-d')];
+        }
+        conCandado($M, fn() => escribir($M, $lista));
+        responde($lista);
 
     case 'instagram-clave':
         exigeSesion($usuario);

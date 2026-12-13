@@ -160,13 +160,19 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <div class="comp-acciones"><button class="btn btn-prim" type="button" id="comp-guardar">Guardar antes y después</button><button class="btn btn-sec" type="button" id="comp-quitar">Volver a las fotos de siempre</button></div>
     </div>
     <div class="caja comp-caja" id="ig-caja">
-      <h2>Instagram</h2>
-      <p id="ig-estado">Conecta la cuenta de Instagram para que la web enseñe sola las 3 últimas publicaciones.</p>
-      <label for="ig-clave" class="etq">Enlace del feed de Behold (o clave de Meta). Se pega una sola vez.</label>
-      <input id="ig-clave" type="text" autocomplete="off" spellcheck="false" placeholder="https://feeds.behold.so/…">
+      <h2>Lo último en Instagram</h2>
+      <p>Las 3 publicaciones que salen en la portada. Cuando publiquéis algo en Instagram, añadidlo aquí: la nueva sale la primera y la más antigua se quita sola.</p>
+      <ul class="lista" id="ig-lista"></ul>
+      <label for="ig-enlace" class="etq">Enlace de la publicación</label>
+      <input id="ig-enlace" type="url" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/p/…">
+      <p class="meta">En Instagram: los tres puntos de la publicación, «Copiar enlace».</p>
+      <label for="ig-texto" class="etq">Texto corto (opcional)</label>
+      <input id="ig-texto" type="text" maxlength="220" placeholder="Por ejemplo: Setos recortados en una comunidad.">
+      <div class="comp-fotos"><figure><img id="ig-previa" alt="" hidden><figcaption>Foto de la publicación</figcaption><label class="btn btn-sec" for="ig-foto">Elegir la foto</label><input type="file" id="ig-foto" accept="image/*" class="oculto"></figure></div>
+      <label class="casilla-ig"><input type="checkbox" id="ig-video"> Es un vídeo (pon de foto una captura)</label>
       <p class="aviso aviso-error" id="ig-error" role="alert" hidden></p>
       <p class="aviso aviso-ok" id="ig-ok" role="status" hidden></p>
-      <div class="comp-acciones"><button class="btn btn-prim" type="button" id="ig-guardar">Conectar Instagram</button><button class="btn btn-sec" type="button" id="ig-quitar" hidden>Desconectar</button></div>
+      <div class="comp-acciones"><button class="btn btn-prim" type="button" id="ig-anadir">Añadir a la web</button></div>
     </div>
   </section>
 
@@ -439,31 +445,53 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   arrancar();
 
 
-  // ---- Instagram ----
-  const igApi = (metodo, cuerpo) => fetch('../api/?r=instagram-clave', { method: metodo, credentials: 'same-origin', headers: cuerpo ? { 'Content-Type': 'application/json' } : {}, body: cuerpo ? JSON.stringify(cuerpo) : undefined }).then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }));
-  const fechaCorta = iso => iso ? new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+  // ---- Instagram (a mano: enlace + foto, las 3 últimas) ----
+  let igLista = [], igFoto = null;
+  const igPut = lista => fetch('../api/?r=instagram-manual', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ publicaciones: lista }) }).then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }));
   async function cargarInstagram() {
-    const { ok, d } = await igApi('GET');
-    if (!ok) return;
-    $('#ig-quitar').hidden = !d.conectado;
-    $('#ig-guardar').textContent = d.conectado ? 'Cambiar el enlace' : 'Conectar Instagram';
-    $('#ig-estado').textContent = d.conectado
-      ? `Conectado con @${d.usuario}. La web enseña las 3 últimas publicaciones y se actualiza sola cada hora.` + (d.actualizado ? ` Última vez: ${fechaCorta(d.actualizado)}.` : '') + (d.error ? ` Aviso de Instagram: ${d.error}` : '')
-      : 'Conecta la cuenta de Instagram para que la web enseñe sola las 3 últimas publicaciones.';
+    const r = await fetch('../api/?r=instagram-manual', { credentials: 'same-origin' });
+    igLista = r.ok ? await r.json() : [];
+    pintarInstagram();
   }
-  $('#ig-guardar').addEventListener('click', async () => {
-    const b = $('#ig-guardar'), err = $('#ig-error'), ok = $('#ig-ok'), campo = $('#ig-clave');
-    err.hidden = ok.hidden = true;
-    if (!campo.value.trim()) { err.textContent = 'Pega primero el enlace de Behold.'; err.hidden = false; campo.focus(); return; }
-    b.disabled = true; b.textContent = 'Conectando…';
-    const r = await igApi('PUT', { token: campo.value });
-    b.disabled = false;
-    if (!r.ok) { err.textContent = (r.d.error && r.d.error.message) || 'No se ha podido conectar.'; err.hidden = false; await cargarInstagram(); return; }
-    campo.value = '';
-    ok.textContent = `Conectado con @${r.d.usuario}. Ya salen ${r.d.publicaciones} publicaciones en la web.`; ok.hidden = false;
-    cargarInstagram();
+  function pintarInstagram() {
+    if (!igLista.length) { $('#ig-lista').replaceChildren(el('li', { class: 'vacio', text: 'Todavía no hay ninguna. Mientras esté vacío, la sección no sale en la web.' })); return; }
+    $('#ig-lista').replaceChildren(...igLista.map((p, i) => {
+      const quitar = el('button', { class: 'btn btn-peligro', type: 'button', text: 'Quitar' });
+      quitar.addEventListener('click', async () => {
+        const nueva = igLista.filter((_, k) => k !== i);
+        const r = await igPut(nueva);
+        if (!r.ok) { igMal((r.d.error && r.d.error.message) || 'No se ha podido quitar.'); return; }
+        await borrarArchivos([{ src: p.foto }]); igLista = r.d; pintarInstagram(); igBien('Quitada de la web.');
+      });
+      return el('li', { class: 'fila' }, el('div', { class: 'mini' }, el('img', { src: p.foto, alt: '' })),
+        el('div', {}, el('h2', { text: p.texto || 'Publicación de Instagram' }), el('p', { class: 'meta', text: fecha(p.fecha) + (p.video ? ' · Vídeo' : '') })),
+        el('div', { class: 'acc' }, el('a', { class: 'btn btn-sec', href: p.enlace, target: '_blank', rel: 'noopener', text: 'Ver' }), quitar));
+    }));
+  }
+  const igMal = t => { $('#ig-ok').hidden = true; const e = $('#ig-error'); e.textContent = t; e.hidden = false; };
+  const igBien = t => { $('#ig-error').hidden = true; const e = $('#ig-ok'); e.textContent = t; e.hidden = false; setTimeout(() => e.hidden = true, 5000); };
+  $('#ig-foto').addEventListener('change', e => { igFoto = e.target.files[0] || null; const im = $('#ig-previa'); if (igFoto) { im.src = URL.createObjectURL(igFoto); im.hidden = false; } else im.hidden = true; });
+  $('#ig-anadir').addEventListener('click', async () => {
+    const enlace = $('#ig-enlace').value.trim().split('?')[0];
+    if (!/^https:\/\/(www\.)?instagram\.com\//.test(enlace)) { igMal('Pega el enlace de la publicación. Empieza por https://www.instagram.com/'); $('#ig-enlace').focus(); return; }
+    if (!igFoto) { igMal('Elige la foto de la publicación.'); return; }
+    const b = $('#ig-anadir'); b.disabled = true; b.textContent = 'Subiendo…';
+    try {
+      const file = await reducirFoto(igFoto);
+      const ruta = `instagram/${Date.now()}-${limpio(file.name)}`;
+      const { error } = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: file.type });
+      if (error) throw error;
+      const foto = sb.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+      const nueva = [{ enlace, foto, texto: $('#ig-texto').value.trim(), video: $('#ig-video').checked, fecha: new Date().toISOString().slice(0, 10) }, ...igLista.filter(p => p.enlace !== enlace)];
+      const fuera = nueva.slice(3);
+      const r = await igPut(nueva.slice(0, 3));
+      if (!r.ok) { await borrarArchivos([{ src: foto }]); throw new Error((r.d.error && r.d.error.message) || 'No se ha podido guardar.'); }
+      await borrarArchivos(fuera.map(p => ({ src: p.foto })));
+      igLista = r.d; igFoto = null; $('#ig-enlace').value = ''; $('#ig-texto').value = ''; $('#ig-video').checked = false; $('#ig-foto').value = ''; $('#ig-previa').hidden = true;
+      pintarInstagram(); igBien('Añadida. Ya sale en la portada de la web.');
+    } catch (e) { igMal(e.message && !e.code ? e.message : mensajeError(e)); }
+    b.disabled = false; b.textContent = 'Añadir a la web';
   });
-  $('#ig-quitar').addEventListener('click', async () => { await igApi('DELETE'); $('#ig-ok').textContent = 'Instagram desconectado. La sección deja de salir en la web.'; $('#ig-ok').hidden = false; cargarInstagram(); });
 
   // ---- Mira la diferencia (tabla ajustes, clave comparador) ----
   let comp = {};
