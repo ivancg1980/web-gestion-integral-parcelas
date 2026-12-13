@@ -162,8 +162,8 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     <div class="caja comp-caja" id="ig-caja">
       <h2>Instagram</h2>
       <p id="ig-estado">Conecta la cuenta de Instagram para que la web enseñe sola las 3 últimas publicaciones.</p>
-      <label for="ig-clave" class="etq">Clave de acceso de Instagram (la sacas en Meta, una sola vez)</label>
-      <input id="ig-clave" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí la clave">
+      <label for="ig-clave" class="etq">Enlace del feed de Behold (o clave de Meta). Se pega una sola vez.</label>
+      <input id="ig-clave" type="text" autocomplete="off" spellcheck="false" placeholder="https://feeds.behold.so/…">
       <p class="aviso aviso-error" id="ig-error" role="alert" hidden></p>
       <p class="aviso aviso-ok" id="ig-ok" role="status" hidden></p>
       <div class="comp-acciones"><button class="btn btn-prim" type="button" id="ig-guardar">Conectar Instagram</button><button class="btn btn-sec" type="button" id="ig-quitar" hidden>Desconectar</button></div>
@@ -446,7 +446,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     const { ok, d } = await igApi('GET');
     if (!ok) return;
     $('#ig-quitar').hidden = !d.conectado;
-    $('#ig-guardar').textContent = d.conectado ? 'Cambiar la clave' : 'Conectar Instagram';
+    $('#ig-guardar').textContent = d.conectado ? 'Cambiar el enlace' : 'Conectar Instagram';
     $('#ig-estado').textContent = d.conectado
       ? `Conectado con @${d.usuario}. La web enseña las 3 últimas publicaciones y se actualiza sola cada hora.` + (d.actualizado ? ` Última vez: ${fechaCorta(d.actualizado)}.` : '') + (d.error ? ` Aviso de Instagram: ${d.error}` : '')
       : 'Conecta la cuenta de Instagram para que la web enseñe sola las 3 últimas publicaciones.';
@@ -454,7 +454,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   $('#ig-guardar').addEventListener('click', async () => {
     const b = $('#ig-guardar'), err = $('#ig-error'), ok = $('#ig-ok'), campo = $('#ig-clave');
     err.hidden = ok.hidden = true;
-    if (!campo.value.trim()) { err.textContent = 'Pega primero la clave de Instagram.'; err.hidden = false; campo.focus(); return; }
+    if (!campo.value.trim()) { err.textContent = 'Pega primero el enlace de Behold.'; err.hidden = false; campo.focus(); return; }
     b.disabled = true; b.textContent = 'Conectando…';
     const r = await igApi('PUT', { token: campo.value });
     b.disabled = false;

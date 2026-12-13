@@ -117,7 +117,7 @@ function igGuardarFoto(string $binario, string $destino): bool {
     $nw = (int) round($w * $e); $nh = (int) round($h * $e);
     $out = imagecreatetruecolor($nw, $nh);
     imagecopyresampled($out, $im, 0, 0, 0, 0, $nw, $nh, $w, $h);
-    $lo = [0x14, 0x20, 0x16]; $hi = [0xF6, 0xF8, 0xF1];
+    $lo = [0x1A, 0x26, 0x1C]; $hi = [0xF0, 0xF2, 0xEB];
     $lut = [];
     for ($k = 0; $k < 3; $k++) for ($v = 0; $v < 256; $v++) $lut[$k][$v] = (int) round($lo[$k] + ($hi[$k] - $lo[$k]) * $v / 255);
     for ($y = 0; $y < $nh; $y++) for ($x = 0; $x < $nw; $x++) {
@@ -133,12 +133,23 @@ function instagramPublico(string $DATOS, string $RAIZ_WEB, bool $forzar): array 
     $c = leer($A);
     $cache = $c['publicaciones'] ?? [];
     $fresco = !empty($c['actualizado']) && strtotime($c['actualizado']) > time() - 3600;
-    if (empty($c['token']) || ($fresco && !$forzar)) {
+    if ((empty($c['token']) && empty($c['behold'])) || ($fresco && !$forzar)) {
         if (!$forzar) header('Cache-Control: public, max-age=300');
         return ['usuario' => $c['usuario'] ?? null, 'publicaciones' => $cache];
     }
     return conCandado($A, function () use ($A, $RAIZ_WEB, $cache) {
         $c = leer($A);
+        if (!empty($c['behold'])) {
+            $f = igPedir($c['behold']);
+            $r = ['data' => []];
+            foreach (($f['posts'] ?? []) as $m) {
+                $img = $m['sizes']['medium']['mediaUrl'] ?? ($m['mediaType'] === 'VIDEO' ? ($m['thumbnailUrl'] ?? null) : ($m['mediaUrl'] ?? null));
+                $r['data'][] = ['id' => (string) ($m['id'] ?? ''), 'media_type' => 'IMAGE', 'media_url' => $img, 'es_video' => ($m['mediaType'] ?? '') === 'VIDEO',
+                    'permalink' => $m['permalink'] ?? '', 'caption' => $m['caption'] ?? '', 'timestamp' => $m['timestamp'] ?? ''];
+            }
+            if (!$r['data']) $r = ['error' => ['message' => 'Behold no ha devuelto publicaciones.']];
+            if (!empty($f['username'])) $c['usuario'] = $f['username'];
+        } else {
         $token = $c['token'];
         // La clave dura 60 días: se renueva sola cada semana
         if (empty($c['renovado']) || strtotime($c['renovado']) < time() - 7 * 86400) {
@@ -146,6 +157,7 @@ function instagramPublico(string $DATOS, string $RAIZ_WEB, bool $forzar): array 
             if (!empty($n['access_token'])) { $c['token'] = $token = $n['access_token']; $c['renovado'] = gmdate('c'); }
         }
         $r = igPedir('https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=6&access_token=' . urlencode($token));
+        }
         $c['actualizado'] = gmdate('c');
         if (empty($r['data'])) {
             $c['error'] = $r['error']['message'] ?? 'Instagram no ha devuelto publicaciones.';
@@ -162,7 +174,7 @@ function instagramPublico(string $DATOS, string $RAIZ_WEB, bool $forzar): array 
             if (!$id || !$img || !preg_match('#^https://www\.instagram\.com/#', (string) ($m['permalink'] ?? ''))) continue;
             $archivo = "$dir/$id.jpg";
             if (!is_file($archivo)) { $b = igBajar($img); if (!$b || !igGuardarFoto($b, $archivo)) continue; }
-            $pubs[] = ['id' => $id, 'foto' => "/datos/instagram/$id.jpg", 'enlace' => $m['permalink'], 'texto' => mb_substr(trim((string) ($m['caption'] ?? '')), 0, 220), 'video' => ($m['media_type'] ?? '') === 'VIDEO', 'fecha' => substr((string) ($m['timestamp'] ?? ''), 0, 10)];
+            $pubs[] = ['id' => $id, 'foto' => "/datos/instagram/$id.jpg", 'enlace' => $m['permalink'], 'texto' => mb_substr(trim((string) ($m['caption'] ?? '')), 0, 220), 'video' => !empty($m['es_video']) || ($m['media_type'] ?? '') === 'VIDEO', 'fecha' => substr((string) ($m['timestamp'] ?? ''), 0, 10)];
         }
         // Se borran las fotos que ya no salen
         $quedan = array_column($pubs, 'id');
@@ -301,12 +313,20 @@ switch ($r) {
         $A = $DATOS . '/instagram.json';
         if ($metodo === 'GET') {
             $c = leer($A);
-            responde(['conectado' => !empty($c['token']), 'usuario' => $c['usuario'] ?? null, 'renovado' => $c['renovado'] ?? null, 'actualizado' => $c['actualizado'] ?? null, 'error' => $c['error'] ?? null]);
+            responde(['conectado' => !empty($c['token']) || !empty($c['behold']), 'usuario' => $c['usuario'] ?? null, 'renovado' => $c['renovado'] ?? null, 'actualizado' => $c['actualizado'] ?? null, 'error' => $c['error'] ?? null]);
         }
         if ($metodo === 'DELETE') { conCandado($A, fn() => escribir($A, [])); responde(['ok' => true]); }
         if ($metodo !== 'PUT') falla('Método no permitido.', 405);
         $token = preg_replace('/\s+/', '', (string) (cuerpo()['token'] ?? ''));
-        if (strlen($token) < 40) falla('Esa clave parece incompleta. Cópiala entera desde Meta.');
+        // Enlace de Behold (behold.so): solo hace falta la cuenta de Instagram
+        if (preg_match('#^https://feeds\.behold\.so/[A-Za-z0-9_-]+/?$#', $token)) {
+            $f = igPedir($token);
+            if (!$f || !isset($f['posts'])) falla('Behold no responde con ese enlace. Cópialo otra vez desde tu feed en behold.so (botón «Embed» > JSON feed URL).');
+            conCandado($A, fn() => escribir($A, ['behold' => $token, 'usuario' => $f['username'] ?? null]));
+            $p = instagramPublico($DATOS, $RAIZ_WEB, true);
+            responde(['conectado' => true, 'usuario' => $f['username'] ?? 'tu cuenta', 'publicaciones' => count($p['publicaciones'])]);
+        }
+        if (strlen($token) < 40) falla('Eso no parece ni un enlace de Behold ni una clave de Meta. Cópialo entero.');
         $yo = igPedir('https://graph.instagram.com/me?fields=user_id,username&access_token=' . urlencode($token));
         if (!$yo || empty($yo['username'])) falla('Instagram no acepta esa clave. Vuelve a generarla en Meta y pégala entera.');
         conCandado($A, fn() => escribir($A, ['token' => $token, 'usuario' => $yo['username'], 'renovado' => gmdate('c')]));
