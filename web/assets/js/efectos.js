@@ -1,8 +1,8 @@
 document.documentElement.classList.add('js');
 // Efectos de la web: cabecera, menú, 360 con scroll, antes y después, formulario y respaldo de animaciones.
 (() => {
-  // Copia por correo (FormSubmit reenvía a gestionintegraldeparcelas@gmail.com). keepalive y sendBeacon para que salga aunque se cambie de página.
-  const FS = 'https://formsubmit.co/ajax/gestionintegraldeparcelas@gmail.com';
+  // Copia por correo: la envía enviar.php desde el propio hosting (IONOS) a gestionintegraldeparcelas@gmail.com. keepalive y sendBeacon para que salga aunque se cambie de página.
+  const FS = '/enviar.php';
   const copiaCorreo = datos => {
     const cuerpo = JSON.stringify(datos);
     try {
@@ -137,12 +137,12 @@ document.documentElement.classList.add('js');
       const g = f.querySelector('.gracias');
       g.textContent = `Gracias, ${d.nombre.trim().split(' ')[0]}. Se abre WhatsApp con tus datos para que nos los envíes.`;
       g.hidden = false;
-      // Copia por correo a la empresa (FormSubmit reenvía a gestionintegraldeparcelas@gmail.com)
+      // Copia por correo a la empresa (enviar.php la manda a gestionintegraldeparcelas@gmail.com)
       const zona = { timeZone: 'Europe/Madrid' }, hoy = new Date();
       const ahora = hoy.toLocaleDateString('es-ES', { ...zona, day: '2-digit', month: '2-digit', year: 'numeric' }) + ' a las ' + hoy.toLocaleTimeString('es-ES', { ...zona, hour: '2-digit', minute: '2-digit' });
       copiaCorreo({
           _subject: `Presupuesto de ${d.telefono.trim()} el día ${ahora}`,
-          _template: 'table', _captcha: 'false',
+          _web: (f.querySelector('[name="_web"]') || {}).value || '',
           'Teléfono': d.telefono.trim(), 'Nombre': d.nombre.trim(), 'Qué necesita': d.servicio, 'Pueblo': d.pueblo.trim(),
           'Mensaje': d.mensaje || '(sin mensaje)', 'Texto completo del WhatsApp': texto
       });
@@ -171,7 +171,7 @@ document.documentElement.classList.add('js');
     const donde = a.closest('.caja') ? 'tarjeta del servicio' : a.closest('.venta') ? 'bloque de vender terreno' : a.closest('.cab') ? 'cabecera' : a.closest('.wa-flota') || a.classList.contains('wa-flota') ? 'botón flotante' : a.closest('.barra-movil') ? 'barra del móvil' : a.closest('.portada') ? 'portada' : a.closest('.cierre') ? 'final de la página' : 'web';
     const cuando = fechaHora();
     copiaCorreo({
-        _subject: `WhatsApp desde la web: ${tema} el día ${cuando}`, _template: 'table', _captcha: 'false',
+        _subject: `WhatsApp desde la web: ${tema} el día ${cuando}`,
         'Tema': tema, 'Botón pulsado': donde, 'Página': location.pathname, 'Fecha y hora': cuando,
         'Texto que se abre en WhatsApp': texto,
         'Aviso': 'Alguien ha pulsado este botón. El teléfono lo verás en WhatsApp si llega a enviar el mensaje.'
