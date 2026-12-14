@@ -48,16 +48,18 @@
   const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const movil = () => W < 700;
 
-  // ---------------------------------------------------------------- INVIERNO: ramas desnudas que se podan
+  // ---------------------------------------------------------------- INVIERNO: ramas nevadas que se podan, nieve cayendo y en el suelo
   const CORTEZA = ['#4B3A2E', '#5A4636', '#3E3027', '#66503D'];
+  const NIEVE = '#F2F5F1', NIEVE_SOMBRA = '#D9E2DD';
   function crearInvierno() {
-    const n = movil() ? 7 : 12;
+    const n = movil() ? 12 : 22;
     const ramas = [];
     function crecer(x, y, ang, largo, grosor, nivel, color) {
       const x2 = x + Math.cos(ang) * largo, y2 = y + Math.sin(ang) * largo;
-      const nodo = { x, y, x2, y2, grosor, color, hijos: [], corte: nivel === 1 ? entre(0.08, 0.5) : Infinity, yema: nivel >= 4 && azar() < 0.5 };
-      if (nivel < (movil() ? 4 : 5) && largo > 14) {
-        const k = nivel === 0 ? 3 : 2 + (azar() < 0.35 ? 1 : 0);
+      const nodo = { x, y, x2, y2, grosor, color, hijos: [], corte: nivel === 1 ? entre(0.08, 0.5) : Infinity, yema: nivel >= 4 && azar() < 0.4,
+        nieve: nivel <= 4 && Math.abs(Math.cos(ang)) > 0.3 && azar() < 0.85, copo: nivel >= 3 && azar() < 0.35 };
+      if (nivel < (movil() ? 4 : 5) && largo > 12) {
+        const k = nivel === 0 ? 3 : 2 + (azar() < 0.45 ? 1 : 0);
         for (let i = 0; i < k; i++) {
           const giro = (i - (k - 1) / 2) * entre(0.35, 0.65) + entre(-0.15, 0.15);
           nodo.hijos.push(crecer(x2, y2, ang + giro, largo * entre(0.62, 0.78), grosor * 0.66, nivel + 1, color));
@@ -67,27 +69,49 @@
     }
     for (let i = 0; i < n; i++) {
       const lado = i % 2 ? 1 : -1;
-      const arriba = azar() < 0.45;
+      const arriba = azar() < 0.5;
       const x = lado < 0 ? -6 : W + 6;
-      const y = arriba ? entre(-20, H * 0.25) : entre(H * 0.2, H * 0.95);
+      const y = arriba ? entre(-30, H * 0.3) : entre(H * 0.15, H * 0.9);
       const ang = (lado < 0 ? 0 : Math.PI) + lado * -1 * (arriba ? entre(-0.6, 0.1) : entre(-0.35, 0.45));
-      const largo = Math.min(W, H) * entre(0.13, 0.2) * (movil() ? 0.9 : 1);
-      const r = crecer(x, y, ang, largo, entre(10, 18) * (movil() ? 0.7 : 1), 0, elige(CORTEZA));
-      r.corte = entre(0.52, 0.66);          // el tronco, lo último
+      const largo = Math.min(W, H) * entre(0.14, 0.23) * (movil() ? 0.9 : 1);
+      const r = crecer(x, y, ang, largo, entre(10, 20) * (movil() ? 0.7 : 1), 0, elige(CORTEZA));
+      r.corte = entre(0.5, 0.64);
       ramas.push(r);
     }
+    // también desde arriba, colgando
+    for (let i = 0; i < (movil() ? 3 : 5); i++) {
+      const r = crecer(entre(W * 0.05, W * 0.95), -10, Math.PI / 2 + entre(-0.5, 0.5), Math.min(W, H) * entre(0.1, 0.16), entre(8, 14), 1, elige(CORTEZA));
+      r.corte = entre(0.2, 0.5); ramas.push(r);
+    }
     piezas = ramas;
+    extra.copos = [];
+    for (let i = 0; i < (movil() ? 90 : 180); i++) extra.copos.push({ x: entre(0, W), y: entre(0, H), r: entre(1.2, 3.4), v: entre(0.02, 0.06), fase: entre(0, 6.28), deriva: entre(10, 40) });
+    // montones de nieve en el suelo
+    extra.suelo = [];
+    for (let x = -40; x <= W + 40; x += movil() ? 30 : 40) extra.suelo.push([x, H - (movil() ? 70 : 110) - Math.sin(x / 170) * 22 - Math.sin(x / 61 + 1) * 8 - (azar() * 6)]);
+    extra.cortes = [];
   }
   function trazoRama(n) {
     ctx.strokeStyle = n.color; ctx.lineWidth = Math.max(1, n.grosor); ctx.beginPath(); ctx.moveTo(n.x, n.y);
-    // un poco de curva para que no parezca de regla
     const mx = (n.x + n.x2) / 2 + (n.y2 - n.y) * 0.08, my = (n.y + n.y2) / 2 - (n.x2 - n.x) * 0.08;
     ctx.quadraticCurveTo(mx, my, n.x2, n.y2); ctx.stroke();
-    if (n.yema) { ctx.fillStyle = '#8B6B4F'; ctx.beginPath(); ctx.arc(n.x2, n.y2, Math.max(1.6, n.grosor * 0.9), 0, 6.283); ctx.fill(); }
+    if (n.nieve) {                                            // nieve posada encima de la rama
+      const g = Math.max(1, n.grosor);
+      ctx.strokeStyle = NIEVE_SOMBRA; ctx.lineWidth = g * 0.75;
+      ctx.beginPath(); ctx.moveTo(n.x, n.y - g * 0.45); ctx.quadraticCurveTo(mx, my - g * 0.5, n.x2, n.y2 - g * 0.4); ctx.stroke();
+      ctx.strokeStyle = NIEVE; ctx.lineWidth = g * 0.6;
+      ctx.beginPath(); ctx.moveTo(n.x, n.y - g * 0.6); ctx.quadraticCurveTo(mx, my - g * 0.65, n.x2, n.y2 - g * 0.55); ctx.stroke();
+    }
+    if (n.copo) { ctx.fillStyle = NIEVE; ctx.beginPath(); ctx.arc(n.x2, n.y2 - n.grosor * 0.5, Math.max(2.4, n.grosor * 1.3), 0, 6.283); ctx.fill(); }
+    else if (n.yema) { ctx.fillStyle = '#8B6B4F'; ctx.beginPath(); ctx.arc(n.x2, n.y2, Math.max(1.6, n.grosor * 0.9), 0, 6.283); ctx.fill(); }
   }
   function rama(n, p, entera) {
-    if (!entera && p >= n.corte) {           // cortada: cae girando desde el punto de corte
+    if (!entera && p >= n.corte) {
       const v = (p - n.corte) / 0.22; if (v >= 1) return;
+      // al cortar, la nieve de la rama sale despedida en una nube
+      ctx.save(); ctx.fillStyle = NIEVE;
+      for (let i = 0; i < 10; i++) { const a = i * 0.63 + n.x; ctx.globalAlpha = (1 - v) * 0.9; ctx.beginPath(); ctx.arc(n.x + Math.cos(a) * v * 60, n.y + Math.sin(a) * v * 40 + v * v * 80, 2.5 + (i % 3), 0, 6.283); ctx.fill(); }
+      ctx.restore();
       ctx.save(); ctx.globalAlpha = 1 - v * v;
       const giro = (n.x2 > n.x ? 1 : -1) * v * 1.6;
       ctx.translate(n.x, n.y + v * v * H * 0.7); ctx.rotate(giro); ctx.translate(-n.x, -n.y);
@@ -100,7 +124,26 @@
     ctx.lineCap = 'round';
     const viento = Math.sin(t / 1800) * 0.004;
     for (const r of piezas) { ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(viento * (r.x < W / 2 ? 1 : -1)); ctx.translate(-r.x, -r.y); rama(r, p, false); ctx.restore(); }
-    // corte limpio: un destello de serrín donde se corta
+    // nieve en el suelo: se retira al final, cuando ya está todo podado
+    const suelo = 1 - suave(0.56, 0.74, p);
+    if (suelo > 0) {
+      const baja = (1 - suelo) * 90;
+      ctx.globalAlpha = 1; ctx.fillStyle = NIEVE_SOMBRA; ctx.beginPath(); ctx.moveTo(-40, H + 10);
+      for (const [x, y] of extra.suelo) ctx.lineTo(x, y + baja - 6);
+      ctx.lineTo(W + 40, H + 10); ctx.fill();
+      ctx.fillStyle = NIEVE; ctx.beginPath(); ctx.moveTo(-40, H + 10);
+      for (const [x, y] of extra.suelo) ctx.lineTo(x, y + baja);
+      ctx.lineTo(W + 40, H + 10); ctx.fill();
+    }
+    // copos cayendo despacio
+    const copos = 1 - suave(0.6, 0.76, p);
+    if (copos > 0) {
+      ctx.fillStyle = NIEVE;
+      for (const c of extra.copos) {
+        const y = (c.y + t * c.v) % (H + 20) - 10, x = c.x + Math.sin(t / 1600 + c.fase) * c.deriva;
+        ctx.globalAlpha = copos * 0.9; ctx.beginPath(); ctx.arc(x, y, c.r, 0, 6.283); ctx.fill();
+      }
+    }
     ctx.globalAlpha = 1;
   }
 
