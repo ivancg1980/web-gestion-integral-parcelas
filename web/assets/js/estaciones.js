@@ -10,7 +10,8 @@
   const ESTACIONES = ['invierno', 'otono', 'primavera', 'verano'];
   const PISTA = { invierno: 'Baja y podamos', otono: 'Baja y quitamos las hojas', primavera: 'Baja y segamos', verano: 'Baja y dejamos la piscina lista' };
   const API = raiz.dataset.api || 'api/';
-  const q = new URLSearchParams(location.search);
+  // Solo la vista previa del panel (data-previa) hace caso a la URL; en la web manda el panel
+  const q = new URLSearchParams(raiz.hasAttribute('data-previa') ? location.search : '');
   const hoy = /^\d{4}-\d{2}-\d{2}$/.test(q.get('hoy') || '') ? new Date(q.get('hoy') + 'T12:00:00Z') : new Date();
   let cfg = T ? T.porDefecto() : null;
   let anim = 'invierno';
