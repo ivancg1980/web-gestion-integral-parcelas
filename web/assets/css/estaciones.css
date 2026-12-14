@@ -1,29 +1,29 @@
 /* Paleta según la estación (vista previa). Nada de negro ni blanco puros.
-   invierno = poda (pino y naranja de motosierra), otoño = hojas (castaño y mostaza),
-   primavera = césped (arena, oliva y sandía), verano = piscina (petróleo y turquesa) */
+   invierno = fríos (pizarra y azul glaciar), primavera = vivos (verde hierba y sandía),
+   verano = cálidos (terracota y amarillo sol), otoño = marrones (chocolate y caramelo) */
 :root[data-estacion="invierno"]{
-  --fondo:#E8ECE6; --blanco:#F5F7F2; --crema-logo:#F1F3EC;
-  --verde:#2E4A3E; --verde-2:#3D5C4E; --verde-3:#4B6B5C; --linea-osc:#567566;
-  --lima:#EE8A3C; --lima-2:#F8DCC4; --lima-osc:#DD7629;
-  --tinta:#1E2621; --suave:#4F5A54; --sobre-verde:#E3EAE4; --linea:#CED7CF;
+  --fondo:#E6EDF2; --blanco:#F4F8FA; --crema-logo:#EEF3F6;
+  --verde:#24405A; --verde-2:#2F5170; --verde-3:#3B6285; --linea-osc:#4A6F90;
+  --lima:#6FB7E0; --lima-2:#D3E8F5; --lima-osc:#58A6D3;
+  --tinta:#16222D; --suave:#4B5966; --sobre-verde:#E1EAF1; --linea:#C9D6E0;
 }
 :root[data-estacion="otono"]{
-  --fondo:#F0E5D2; --blanco:#FAF4E8; --crema-logo:#F6EEDF;
-  --verde:#6B3E26; --verde-2:#7D4C31; --verde-3:#8E5B3D; --linea-osc:#9A6A4C;
-  --lima:#E3A72F; --lima-2:#F5E0B0; --lima-osc:#D2951C;
-  --tinta:#2A1F17; --suave:#5E5044; --sobre-verde:#F3E6D3; --linea:#DDCBB0;
+  --fondo:#EFE3D3; --blanco:#F8F1E7; --crema-logo:#F4EADD;
+  --verde:#5A3B26; --verde-2:#6B4931; --verde-3:#7C583D; --linea-osc:#8A6448;
+  --lima:#C07A3E; --lima-2:#EED5BC; --lima-osc:#AD6A31;
+  --tinta:#2A1D14; --suave:#5F5045; --sobre-verde:#F1E4D6; --linea:#DCC9B2;
 }
 :root[data-estacion="primavera"]{
-  --fondo:#E8DCC8; --blanco:#F6EFE2; --crema-logo:#F3EADB;
-  --verde:#5E6B4E; --verde-2:#6C7A5A; --verde-3:#7A8868; --linea-osc:#7E8A6E;
-  --lima:#F2577C; --lima-2:#F8D3DB; --lima-osc:#E3456C;
-  --tinta:#262A1F; --suave:#58584A; --sobre-verde:#F1E8D8; --linea:#D6C7AD;
+  --fondo:#F5F3E2; --blanco:#FCFBF2; --crema-logo:#F9F7EA;
+  --verde:#2E7D3A; --verde-2:#388F45; --verde-3:#43A050; --linea-osc:#5BAE66;
+  --lima:#F2577C; --lima-2:#FBD3DC; --lima-osc:#E3456C;
+  --tinta:#1C2A1E; --suave:#4B5A4D; --sobre-verde:#E9F4E6; --linea:#DCDDC4;
 }
 :root[data-estacion="verano"]{
-  --fondo:#E6F0EC; --blanco:#F4FAF7; --crema-logo:#EEF6F2;
-  --verde:#0F4C5C; --verde-2:#1A5E6F; --verde-3:#257082; --linea-osc:#3A7F8F;
-  --lima:#4CC9C0; --lima-2:#C9EEEA; --lima-osc:#36B5AC;
-  --tinta:#13262B; --suave:#4A5C60; --sobre-verde:#DDEEEC; --linea:#C6DAD5;
+  --fondo:#F5E6CC; --blanco:#FCF5E8; --crema-logo:#F9EEDB;
+  --verde:#B5482A; --verde-2:#C45634; --verde-3:#D0663F; --linea-osc:#D9784F;
+  --lima:#F6B93B; --lima-2:#FBE5B5; --lima-osc:#EAA623;
+  --tinta:#2E1A12; --suave:#6A5242; --sobre-verde:#FBEADF; --linea:#E6D0AE;
 }
 :root[data-estacion]{
   --velo:color-mix(in srgb,var(--tinta) 90%,transparent); --velo-medio:color-mix(in srgb,var(--tinta) 70%,transparent);
