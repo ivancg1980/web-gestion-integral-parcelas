@@ -136,6 +136,32 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .envios li div{flex:1;min-width:200px}.envios small{display:block;color:var(--suave);font-size:14px}
 .envios .btn{min-height:44px;padding:8px 16px;font-size:15px}
 @media (max-width:600px){.paq-barra .campos{grid-template-columns:minmax(0,1fr)}}
+.temp-caja{margin-top:48px;display:grid;gap:16px}
+.temp-caja > p{color:var(--suave);margin:0;font-size:15px}
+.cal{display:grid;gap:6px;margin:4px 0 8px}
+.cal-meses,.cal-fila{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+.cal-meses span{font-size:13px;color:var(--suave);text-align:center}
+.cal-fila span{height:28px;border-radius:6px;font-size:12px;font-weight:700;color:var(--blanco);display:grid;place-items:center;overflow:hidden;white-space:nowrap}
+.cal-camp{position:relative;height:28px;background:var(--fondo);border-radius:6px}
+.cal-camp i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--lima);color:var(--tinta);font:700 12px/28px var(--f);font-style:normal;padding:0 8px;white-space:nowrap;overflow:hidden}
+.temp{border:1px solid var(--linea);border-radius:14px;background:var(--blanco)}
+.temp > summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;min-height:56px;font-weight:700;color:var(--verde)}
+.temp > summary::-webkit-details-marker{display:none}
+.temp > summary .punto{width:18px;height:18px;border-radius:50%;flex:none}
+.temp > summary small{font-weight:400;color:var(--suave);font-size:14px;margin-left:auto}
+.temp-in{padding:4px 16px 20px;display:grid;gap:14px}
+.temp-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.temp-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.temp select{font:400 16px var(--f);min-height:50px;padding:8px 12px;border:2px solid var(--linea);border-radius:14px;background:var(--blanco);color:var(--tinta);width:100%}
+.temp textarea{min-height:90px}
+.temp-foto{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:start}
+.temp-foto img{width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--fondo)}
+.temp-reco{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:12px;background:var(--lima-2);color:var(--verde);font-size:15px}
+.temp-reco .btn{min-height:40px;padding:6px 14px;font-size:14px}
+.temp-check{display:flex;align-items:center;gap:10px;font-weight:700}
+.temp-check input{width:22px;height:22px;min-height:0;accent-color:var(--verde)}
+.temp-acc{display:flex;flex-wrap:wrap;gap:12px}
+@media (max-width:640px){.temp-2,.temp-3{grid-template-columns:minmax(0,1fr)}.temp-foto{grid-template-columns:minmax(0,1fr)}}
 .vacio{padding:32px;text-align:center;color:var(--suave)}
 .cargando{color:var(--suave);padding:24px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
@@ -188,6 +214,18 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <p class="aviso aviso-error" id="comp-error" role="alert" hidden></p>
       <p class="aviso aviso-ok" id="comp-ok" role="status" hidden></p>
       <div class="comp-acciones"><button class="btn btn-prim" type="button" id="comp-guardar">Guardar antes y después</button><button class="btn btn-sec" type="button" id="comp-quitar">Volver a las fotos de siempre</button></div>
+    </div>
+    <div class="caja temp-caja" id="temp-caja">
+      <h2>Temporadas y campañas</h2>
+      <p>Cada estación cambia los colores y la animación de la entrada y enseña, casi al principio de la web, un bloque «Prepárate para…» con foto y botones. Las campañas tienen sus propias fechas y, mientras duran, mandan sobre la estación.</p>
+      <div class="cal" id="cal" aria-label="Calendario del año"></div>
+      <div id="temp-lista"></div>
+      <h3 style="font-size:20px;margin-top:8px">Campañas</h3>
+      <div id="camp-lista"></div>
+      <div class="temp-acc"><button class="btn btn-sec" type="button" id="camp-nueva">+ Nueva campaña</button></div>
+      <p class="aviso aviso-error" id="temp-error" role="alert" hidden></p>
+      <p class="aviso aviso-ok" id="temp-ok" role="status" hidden></p>
+      <div class="temp-acc"><button class="btn btn-prim" type="button" id="temp-guardar">Guardar temporadas</button><a class="btn btn-sec" id="temp-ver" href="/estaciones/" target="_blank" rel="noopener">Ver la web con lo de hoy</a></div>
     </div>
     <div class="caja paq-caja" id="paq-caja">
       <h2>Paquetes de marca</h2>
@@ -264,6 +302,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 </dialog>
 
 <script src="../assets/js/gip-api.js?v=1"></script>
+<script src="../assets/js/temporadas-base.js?v=1"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -287,7 +326,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   async function arrancar() {
     const { data } = await sb.auth.getSession();
     usuario = data.session && data.session.user;
-    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); cargarPaquetes(); ver('lista'); }
+    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); cargarPaquetes(); cargarTemporadas(); ver('lista'); }
     else { $('#quien').hidden = true; ver('entrar'); }
   }
   $('#form-entrar').addEventListener('submit', async e => {
@@ -499,6 +538,135 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 
   arrancar();
 
+
+  // ---- Temporadas y campañas (paleta, animación y bloque «Prepárate para…») ----
+  const T = window.GIP_TEMPORADAS;
+  const NOM_EST = { invierno: 'Invierno', primavera: 'Primavera', verano: 'Verano', otono: 'Otoño' };
+  const COLOR_EST = { invierno: '#24405A', primavera: '#2E7D3A', verano: '#B5482A', otono: '#5A3B26' };
+  const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  let temp = T.porDefecto();
+  async function cargarTemporadas() {
+    try {
+      const r = await fetch(API + '?r=temporadas', { credentials: 'same-origin', cache: 'no-store' });
+      const d = await r.json();
+      if (d && d.valor && d.valor.estaciones) temp = { estaciones: { ...temp.estaciones, ...d.valor.estaciones }, campanas: d.valor.campanas || [] };
+    } catch (e) {}
+    pintarTemporadas();
+  }
+  const opciones = (lista, actual) => lista.map(([v, t]) => `<option value="${v}"${v === actual ? ' selected' : ''}>${t}</option>`).join('');
+  const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function formulario(item, clave, esCampana) {
+    const d = document.createElement('details'); d.className = 'temp';
+    const reco = esCampana ? [] : T.ESTACIONES[clave].recomendado;
+    const servs = Object.entries(T.SERVICIOS).map(([k, s]) => [k, s.nombre + (reco.includes(k) ? ' (recomendado)' : '')]);
+    const est4 = Object.entries(NOM_EST);
+    const md2date = md => '2028-' + md, date2md = v => v.slice(5);
+    d.innerHTML = `<summary><span class="punto" style="background:${COLOR_EST[item.paleta]}"></span><span class="t"></span><small></small></summary>
+      <div class="temp-in">
+        ${esCampana ? `<label>Nombre de la campaña<input type="text" data-k="nombre" maxlength="60" value="${esc(item.nombre)}"></label>
+        <div class="temp-2"><label>Empieza<input type="date" data-k="desde" value="${esc(item.desde)}"></label><label>Termina<input type="date" data-k="hasta" value="${esc(item.hasta)}"></label></div>`
+        : `<div class="temp-2"><label>Empieza<input type="date" data-k="inicio" value="${md2date(item.inicio)}"><span class="ayuda">Solo cuentan el día y el mes: se repite cada año.</span></label><label>Termina<input type="date" data-k="fin" value="${md2date(item.fin)}"></label></div>`}
+        <div class="temp-2"><label>Colores<select data-k="paleta">${opciones(est4, item.paleta)}</select></label><label>Animación de entrada<select data-k="animacion">${opciones(est4, item.animacion)}</select></label></div>
+        <label>Qué quieres potenciar<select data-k="potenciar">${opciones(servs, item.potenciar)}</select></label>
+        ${reco.length ? `<div class="temp-reco">Recomendado en ${NOM_EST[clave].toLowerCase()}: ${reco.map(k => T.SERVICIOS[k].nombre).join(', ')}.<button class="btn btn-sec" type="button" data-accion="reco">Usar lo recomendado</button></div>` : ''}
+        <label class="temp-check"><input type="checkbox" data-k="mostrar"${item.mostrar ? ' checked' : ''}> Enseñar el bloque «Prepárate para…» en la web</label>
+        <label>Título (aquí puedes poner una oferta)<input type="text" data-k="titulo" maxlength="90" value="${esc(item.titulo)}"></label>
+        <label>Texto<textarea data-k="texto" maxlength="320">${esc(item.texto)}</textarea></label>
+        <div class="temp-foto"><img alt=""><div style="display:grid;gap:8px"><label>Foto<select data-accion="foto">${opciones([['', 'Elige una foto de la web…'], ...T.FOTOS], '')}</select></label>
+          <label class="btn btn-sec" style="justify-self:start">Subir otra foto<input type="file" accept="image/*" class="oculto" data-accion="subir"></label></div></div>
+        <label>Mensaje de WhatsApp y correo<textarea data-k="mensaje" maxlength="400">${esc(item.mensaje)}</textarea><span class="ayuda">Es el texto que le sale ya escrito a quien pulsa el botón.</span></label>
+        <div class="temp-acc"><button class="btn btn-sec" type="button" data-accion="rellenar">Poner los textos de este servicio</button><a class="btn btn-sec" data-accion="ver" target="_blank" rel="noopener">Ver cómo queda</a>
+        ${esCampana ? '<button class="btn btn-peligro" type="button" data-accion="borrar">Quitar campaña</button>' : ''}</div>
+      </div>`;
+    const resumen = () => {
+      d.querySelector('summary .t').textContent = esCampana ? (item.nombre || 'Campaña') : NOM_EST[clave];
+      const f = x => x ? new Date((x.length === 5 ? '2028-' + x : x) + 'T12:00:00').toLocaleDateString('es-ES', esCampana ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }) : '¿?';
+      d.querySelector('summary small').textContent = `${f(esCampana ? item.desde : item.inicio)} a ${f(esCampana ? item.hasta : item.fin)} · ${T.SERVICIOS[item.potenciar].nombre}`;
+      d.querySelector('summary .punto').style.background = COLOR_EST[item.paleta];
+      d.querySelector('img').src = item.foto || '';
+      d.querySelector('[data-accion="ver"]').href = '/estaciones/?' + (esCampana ? 'campana=' + item.id : 'e=' + clave);
+      pintarCalendario();
+    };
+    const rellenar = id => {
+      Object.assign(item, T.contenido(id));
+      for (const k of ['titulo', 'texto', 'mensaje']) d.querySelector(`[data-k="${k}"]`).value = item[k];
+      d.querySelector('[data-k="potenciar"]').value = id; resumen();
+    };
+    d.addEventListener('input', e => {
+      const k = e.target.dataset.k; if (!k) return;
+      let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+      if (k === 'inicio' || k === 'fin') v = date2md(v);
+      const antes = item.potenciar;
+      item[k] = v;
+      // si cambias lo que se potencia y no habías tocado los textos, se ponen los del nuevo servicio
+      if (k === 'potenciar') { const c = T.contenido(antes); if (['titulo', 'texto', 'mensaje', 'foto'].every(x => item[x] === c[x])) rellenar(v); }
+      $('#temp-ok').hidden = true; resumen();
+    });
+    d.addEventListener('change', async e => {
+      const a = e.target.dataset.accion;
+      if (a === 'foto' && e.target.value) { item.foto = e.target.value; e.target.value = ''; resumen(); }
+      if (a === 'subir' && e.target.files[0]) {
+        try {
+          const file = await reducirFoto(e.target.files[0]);
+          const ruta = `temporadas/${Date.now()}-${limpio(file.name)}`;
+          const { error } = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: file.type, upsert: false });
+          if (error) throw error;
+          item.foto = sb.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl; resumen();
+        } catch (x) { $('#temp-error').textContent = mensajeError(x); $('#temp-error').hidden = false; }
+        e.target.value = '';
+      }
+    });
+    d.addEventListener('click', e => {
+      const a = e.target.dataset.accion;
+      if (a === 'reco') rellenar(reco[0]);
+      if (a === 'rellenar') rellenar(item.potenciar);
+      if (a === 'borrar') { temp.campanas = temp.campanas.filter(c => c !== item); pintarTemporadas(); }
+    });
+    resumen();
+    return d;
+  }
+  function pintarCalendario() {
+    const cal = $('#cal'); if (!cal) return;
+    const meses = MESES.map(m => `<span>${m}</span>`).join('');
+    const fila = MESES.map((m, i) => {
+      const act = T.activa({ estaciones: temp.estaciones, campanas: [] }, new Date(Date.UTC(2028, i, 15, 12)));
+      return act ? `<span style="background:${COLOR_EST[act.paleta]}" title="${NOM_EST[act.id]}">${NOM_EST[act.id].slice(0, 3)}</span>` : '<span></span>';
+    }).join('');
+    const hoy = new Date(), ini = new Date(hoy.getFullYear(), hoy.getMonth(), 1), fin = new Date(ini.getFullYear() + 1, ini.getMonth(), 1);
+    const mesesDesdeHoy = MESES.map((_, i) => MESES[(ini.getMonth() + i) % 12]);
+    const campanas = temp.campanas.filter(c => c.desde && c.hasta).map(c => {
+      const a = Math.max(0, (new Date(c.desde) - ini) / (fin - ini)), b = Math.min(1, (new Date(c.hasta) - ini) / (fin - ini) + 1 / 365);
+      return b > 0 && a < 1 ? `<div class="cal-camp"><i style="left:${a * 100}%;width:${Math.max(2, (b - a) * 100)}%" title="${esc(c.nombre)}">${esc(c.nombre)}</i></div>` : '';
+    }).join('');
+    cal.innerHTML = `<div class="cal-meses">${meses}</div><div class="cal-fila">${fila}</div>`
+      + (campanas ? `<div class="cal-meses" style="margin-top:6px">${mesesDesdeHoy.map(m => `<span>${m}</span>`).join('')}</div>${campanas}` : '');
+  }
+  function pintarTemporadas() {
+    $('#temp-lista').replaceChildren(...['invierno', 'primavera', 'verano', 'otono'].map(k => formulario(temp.estaciones[k], k, false)));
+    $('#camp-lista').replaceChildren(...temp.campanas.map(c => formulario(c, c.id, true)));
+    if (!temp.campanas.length) $('#camp-lista').innerHTML = '<p class="ayuda">Todavía no hay campañas. Por ejemplo: «Desbroces contra incendios», del 15 de abril al 15 de junio.</p>';
+    pintarCalendario();
+  }
+  $('#camp-nueva').addEventListener('click', () => {
+    const hoy = new Date().toISOString().slice(0, 10), mes = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+    const c = { id: Math.random().toString(36).slice(2, 10), nombre: 'Nueva campaña', desde: hoy, hasta: mes, paleta: 'primavera', animacion: 'primavera', mostrar: true, ...T.contenido('incendios') };
+    temp.campanas.push(c); pintarTemporadas();
+    const ultimo = $('#camp-lista').lastElementChild; if (ultimo) { ultimo.open = true; ultimo.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  });
+  $('#temp-guardar').addEventListener('click', async () => {
+    const b = $('#temp-guardar'), err = $('#temp-error'), ok = $('#temp-ok');
+    err.hidden = ok.hidden = true; b.disabled = true; b.textContent = 'Guardando…';
+    try {
+      const malas = temp.campanas.filter(c => !c.desde || !c.hasta || c.desde > c.hasta);
+      if (malas.length) throw new Error(`Revisa las fechas de «${malas[0].nombre}»: tiene que empezar antes de terminar.`);
+      const r = await fetch(API + '?r=temporadas', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ valor: temp }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error((d.error && d.error.message) || 'No se pudo guardar.');
+      temp = d.valor; pintarTemporadas();
+      ok.textContent = 'Guardado. La web ya usa este calendario.'; ok.hidden = false;
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+    b.disabled = false; b.textContent = 'Guardar temporadas';
+  });
 
   // ---- Paquetes de marca (solo con sesión; «Enviar» crea un enlace secreto con caducidad) ----
   let paq = { bloques: [], limite: 20 * 1048576 };

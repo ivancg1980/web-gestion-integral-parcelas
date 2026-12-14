@@ -242,6 +242,44 @@ switch ($r) {
         if (isset($res[0], $res[1]) && is_string($res[0])) falla($res[0], $res[1]);
         responde($res);
 
+    case 'temporadas':
+        // Calendario de estaciones y campañas («Prepárate para…»), con su paleta, animación y mensajes
+        if ($metodo === 'GET') {
+            $a = leer($ARCH_A);
+            header('Cache-Control: no-cache');
+            responde(['valor' => $a['temporadas'] ?? null]);
+        }
+        exigeSesion($usuario);
+        if ($metodo !== 'PUT') falla('Método no permitido.', 405);
+        $d = cuerpo()['valor'] ?? [];
+        $EST = ['invierno', 'primavera', 'verano', 'otono'];
+        $SERV = ['poda', 'lena', 'desbroce', 'cesped', 'incendios', 'piscinas', 'antimosquitos', 'setos', 'hojas', 'obras', 'venta'];
+        $foto = fn($v) => is_string($v) && preg_match('#^/(assets/img/[a-z0-9/_-]+\.(jpe?g|png|webp)|datos/subidas/\d{4}-\d{2}/[a-z0-9.\-]+)$#', $v) ? $v : '';
+        $comun = function ($e) use ($EST, $SERV, $foto) {
+            return [
+                'paleta' => in_array($e['paleta'] ?? '', $EST, true) ? $e['paleta'] : 'invierno',
+                'animacion' => in_array($e['animacion'] ?? '', $EST, true) ? $e['animacion'] : 'invierno',
+                'mostrar' => !empty($e['mostrar']),
+                'potenciar' => in_array($e['potenciar'] ?? '', $SERV, true) ? $e['potenciar'] : 'poda',
+                'titulo' => texto($e['titulo'] ?? '', 90), 'texto' => texto($e['texto'] ?? '', 320),
+                'foto' => $foto($e['foto'] ?? ''), 'mensaje' => texto($e['mensaje'] ?? '', 400),
+            ];
+        };
+        $v = ['estaciones' => [], 'campanas' => []];
+        foreach ($EST as $k) {
+            $e = (array) ($d['estaciones'][$k] ?? []);
+            $md = fn($x, $def) => is_string($x) && preg_match('/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $x) ? $x : $def;
+            $v['estaciones'][$k] = ['inicio' => $md($e['inicio'] ?? '', '01-01'), 'fin' => $md($e['fin'] ?? '', '12-31')] + $comun($e);
+        }
+        foreach (array_slice((array) ($d['campanas'] ?? []), 0, 30) as $c) {
+            $c = (array) $c;
+            $fecha = fn($x) => is_string($x) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $x) ? $x : '';
+            $v['campanas'][] = ['id' => preg_match('/^[a-z0-9]{4,16}$/', (string) ($c['id'] ?? '')) ? $c['id'] : bin2hex(random_bytes(4)),
+                'nombre' => texto($c['nombre'] ?? 'Campaña', 60), 'desde' => $fecha($c['desde'] ?? ''), 'hasta' => $fecha($c['hasta'] ?? '')] + $comun($c);
+        }
+        conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['temporadas'] = $v; escribir($ARCH_A, $a); });
+        responde(['valor' => $v]);
+
     case 'ajustes':
         $clave = texto($_GET['clave'] ?? '', 40);
         if (!preg_match('/^[a-z0-9_-]+$/', $clave)) falla('Falta la clave.');

@@ -6,35 +6,82 @@
   const intro = document.querySelector('.intro');
   const lienzo = intro && intro.querySelector('canvas');
   let ctx = null, suavizado = 0;
+  const T = window.GIP_TEMPORADAS;
   const ESTACIONES = ['invierno', 'otono', 'primavera', 'verano'];
   const PISTA = { invierno: 'Baja y podamos', otono: 'Baja y quitamos las hojas', primavera: 'Baja y segamos', verano: 'Baja y dejamos la piscina lista' };
+  const API = raiz.dataset.api || 'api/';
+  const q = new URLSearchParams(location.search);
+  const hoy = /^\d{4}-\d{2}-\d{2}$/.test(q.get('hoy') || '') ? new Date(q.get('hoy') + 'T12:00:00Z') : new Date();
+  let cfg = T ? T.porDefecto() : null;
+  let anim = 'invierno';
 
-  // Estación: la de la fecha (invierno dic-feb, primavera mar-may, verano jun-ago, otoño sep-nov), salvo que se pida otra
-  const delMes = m => ['invierno', 'invierno', 'primavera', 'primavera', 'primavera', 'verano', 'verano', 'verano', 'otono', 'otono', 'otono', 'invierno'][m];
-  const pedida = new URLSearchParams(location.search).get('e');
-  let estacion = ESTACIONES.includes(pedida) ? pedida : delMes(new Date().getMonth());
-  raiz.dataset.estacion = estacion;
+  // Qué se enseña: lo que diga la URL (vista previa) o lo que toque hoy según el calendario del panel
+  function elegir() {
+    if (!cfg) return null;
+    const e = q.get('e'), c = q.get('campana');
+    if (c) { const x = (cfg.campanas || []).find(x => x.id === c); if (x) return { tipo: 'campana', ...x }; }
+    if (ESTACIONES.includes(e) && cfg.estaciones[e]) return { tipo: 'estacion', id: e, ...cfg.estaciones[e] };
+    return T.activa(cfg, hoy);
+  }
+  function aplicar() {
+    const act = elegir();
+    const paleta = act ? act.paleta : 'invierno', nueva = act ? act.animacion : 'invierno';
+    raiz.dataset.estacion = paleta;
+    const cambia = nueva !== anim; anim = nueva;
+    if (caja) caja.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', act && act.tipo === 'estacion' && x.dataset.e === act.id));
+    ponerPista(); pintarBloque(act);
+    if (ctx && cambia) crear();
+  }
 
-  // Selector (solo si la página lo pide: data-selector en <html>)
+  // Bloque «Prepárate para…» con foto y botones de WhatsApp, correo y llamar
+  const ICONO_WA = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>', ICONO_TEL = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg>';
+  const ICONO_MAIL = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm0 1 8 7 8-7"/></svg>';
+  function pintarBloque(act) {
+    const sec = document.getElementById('temporada');
+    if (!sec) return;
+    if (!act || !act.mostrar || !act.titulo) { sec.hidden = true; return; }
+    const serv = T.SERVICIOS[act.potenciar] || { nombre: '' };
+    const msg = act.mensaje || '';
+    const wa = 'https://wa.me/34695191696?text=' + encodeURIComponent(msg);
+    const mail = 'mailto:gestionintegraldeparcelas@gmail.com?subject=' + encodeURIComponent('Presupuesto: ' + serv.nombre) + '&body=' + encodeURIComponent(msg);
+    sec.innerHTML = '<div class="wrap"><div class="temporada-caja"><div class="temporada-foto"><img alt="" loading="lazy" decoding="async"></div>'
+      + '<div class="temporada-txt"><h2 id="temporada-t"></h2><p class="lead"></p><div class="temporada-acc">'
+      + `<a class="btn btn-lima" href="${wa}">${ICONO_WA}Pedir por WhatsApp</a>`
+      + `<a class="btn btn-claro" href="${mail}">${ICONO_MAIL}Pedir por correo</a>`
+      + `<a class="btn btn-claro" href="tel:+34695191696">${ICONO_TEL}Llamar</a></div></div></div></div>`;
+    sec.querySelector('h2').textContent = act.titulo;
+    sec.querySelector('p').textContent = act.texto || '';
+    const img = sec.querySelector('img'); img.src = act.foto || serv.foto || ''; img.alt = serv.nombre;
+    sec.hidden = false;
+  }
+
+  // Selector (solo en la vista previa: data-selector en <html>)
+  let caja = null;
   if (raiz.hasAttribute('data-selector')) {
-    const caja = document.createElement('div');
+    caja = document.createElement('div');
     caja.className = 'selector-estacion'; caja.setAttribute('role', 'group'); caja.setAttribute('aria-label', 'Estación del año');
     caja.innerHTML = '<span>Estación</span>' + [['invierno', 'Invierno'], ['otono', 'Otoño'], ['primavera', 'Primavera'], ['verano', 'Verano']]
-      .map(([k, t]) => `<button type="button" data-e="${k}" aria-pressed="${k === estacion}">${t}</button>`).join('');
+      .map(([k, t]) => `<button type="button" data-e="${k}" aria-pressed="false">${t}</button>`).join('');
     caja.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      estacion = b.dataset.e; raiz.dataset.estacion = estacion;
-      caja.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      history.replaceState(null, '', '?e=' + estacion);
-      ponerPista(); if (ctx) { crear(); scrollTo({ top: 0, behavior: 'instant' }); suavizado = 0; }
+      q.set('e', b.dataset.e); q.delete('campana');
+      history.replaceState(null, '', '?' + q.toString());
+      aplicar(); if (ctx) { crear(); scrollTo({ top: 0, behavior: 'instant' }); suavizado = 0; }
     });
     document.body.append(caja);
   }
   function ponerPista() {
     const p = intro && intro.querySelector('.intro-pista');
-    if (p && p.firstChild && p.firstChild.nodeType === 3) p.firstChild.nodeValue = PISTA[estacion];
+    if (p && p.firstChild && p.firstChild.nodeType === 3) p.firstChild.nodeValue = PISTA[anim];
   }
-  ponerPista();
+  aplicar();
+  // La configuración que se guarda en el panel
+  if (T) fetch(API + '?r=temporadas', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+    const v = d && d.valor; if (!v || !v.estaciones) return;
+    const base = T.porDefecto();
+    cfg = { estaciones: { ...base.estaciones, ...v.estaciones }, campanas: v.campanas || [] };
+    aplicar();
+  }).catch(() => {});
 
   if (!intro || !lienzo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   ctx = lienzo.getContext('2d');
@@ -292,10 +339,10 @@
   }
 
   const MODOS = { invierno: [crearInvierno, dibujarInvierno], otono: [crearOtono, dibujarOtono], primavera: [crearPrimavera, dibujarPrimavera], verano: [crearVerano, dibujarVerano] };
-  function crear() { semilla = 7; extra = {}; MODOS[estacion][0](); }
+  function crear() { semilla = 7; extra = {}; MODOS[anim][0](); }
   function dibujar(p, t) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    MODOS[estacion][1](p, t); ctx.globalAlpha = 1;
+    MODOS[anim][1](p, t); ctx.globalAlpha = 1;
   }
 
   // ---------------------------------------------------------------- scroll (igual que la entrada de siempre)

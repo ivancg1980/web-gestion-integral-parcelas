@@ -7,10 +7,13 @@ s = (raiz / 'index.html').read_text(encoding='utf-8')
 s = re.sub(r'(?<=["\s,])assets/', '../assets/', s)
 s = re.sub(r'href="(contacto\.vcf|trabajos\.html|privacidad\.html|aviso-legal\.html|cookies\.html)', r'href="../\1', s)
 s = s.replace('data-trabajos', 'data-base="../" data-trabajos', 1)
-s = re.sub(r'<html([^>]*)>', r'<html\1 data-selector>', s, count=1)
+s = re.sub(r'<html([^>]*)>', r'<html\1 data-selector data-api="../api/">', s, count=1)
+# bloque «Prepárate para…» justo después de la portada
+i = s.index('<section class="portada"'); j = s.index('</section>', i) + len('</section>')
+s = s[:j] + '\n<section class="temporada" id="temporada" aria-labelledby="temporada-t" hidden></section>' + s[j:]
 s = re.sub(r'(<link rel="stylesheet" href="\.\./assets/css/vectorlab\.css[^>]*>)',
-           r'\1\n<link rel="stylesheet" href="../assets/css/estaciones.css?v=3">\n<meta name="robots" content="noindex,nofollow">', s, count=1)
-s = re.sub(r'<script src="\.\./assets/js/maleza\.js[^"]*" defer></script>', '<script src="../assets/js/estaciones.js?v=3" defer></script>', s, count=1)
+           r'\1\n<link rel="stylesheet" href="../assets/css/estaciones.css?v=5">\n<meta name="robots" content="noindex,nofollow">', s, count=1)
+s = re.sub(r'<script src="\.\./assets/js/maleza\.js[^"]*" defer></script>', '<script src="../assets/js/temporadas-base.js?v=1" defer></script>\n<script src="../assets/js/estaciones.js?v=4" defer></script>', s, count=1)
 assert 'estaciones.js' in s and 'estaciones.css' in s
 (raiz / 'estaciones' / 'index.html').write_text(s, encoding='utf-8')
 print('ok')
