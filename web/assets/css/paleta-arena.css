@@ -1,0 +1,18 @@
+/* Vista previa de paleta: arena suave #E8DCC8, verde oliva #5E6B4E, rosa sandía #F2577C (sin negro ni blanco puros) */
+:root{
+  --fondo:#E8DCC8; --blanco:#F6EFE2; --crema-logo:#F3EADB;
+  --verde:#5E6B4E; --verde-2:#6C7A5A; --verde-3:#7A8868; --linea-osc:#7E8A6E;
+  --lima:#F2577C; --lima-2:#F8D3DB; --lima-osc:#E3456C;
+  --tinta:#262A1F; --suave:#58584A; --sobre-verde:#F1E8D8; --linea:#D6C7AD;
+  --velo:rgb(38 42 31 / .9); --velo-medio:rgb(38 42 31 / .7); --velo-0:rgb(38 42 31 / 0); --velo-visor:rgb(38 42 31 / .85); --velo-banda:rgb(38 42 31 / .45); --sombra-video:rgb(38 42 31 / .35);
+}
+/* La sandía es acento: sobre oliva el texto va en arena clara, y sobre sandía el texto va oscuro para que se lea */
+.btn-prim,.rotulo.d{color:var(--blanco)}
+.oscuro h2.t-lima,.ademas h3,.cita h2,.pie strong,.pie a:hover{color:var(--blanco)}
+.pastillas li{border-color:var(--lima);color:var(--blanco)}
+.error{color:#FFC9D5}
+.btn-lima,[class*="btn"][style*="--lima"]{color:var(--tinta)}
+::selection,.salto,.btn-lima,.contacto-sec .btn-lima,.pegatina,.capitulo .num,.comparador .tirador,.marca-video,.faq summary::after,.gracias,.wa-flota,.mini-wa,.mini:hover,.fase .num,.tabs button[aria-selected="true"]{color:var(--tinta)}
+.venta,.venta h2,.venta p,.venta li{color:var(--tinta)}
+.venta .btn-prim{background:var(--tinta);color:var(--blanco)}
+.venta .lead{color:var(--tinta)}
