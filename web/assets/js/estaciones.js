@@ -20,7 +20,7 @@
   function elegir() {
     if (!cfg) return null;
     const e = q.get('e'), c = q.get('campana');
-    if (c) { const x = (cfg.campanas || []).find(x => x.id === c); if (x) return { tipo: 'campana', ...x }; }
+    if (c) { const x = (cfg.campanas || []).find(x => x.id === c); if (x) { const d = new Date(x.desde + 'T12:00:00Z'); return T.heredar(cfg, x, hoy >= d && hoy <= new Date(x.hasta + 'T12:00:00Z') ? hoy : d); } }
     if (ESTACIONES.includes(e) && cfg.estaciones[e]) return { tipo: 'estacion', id: e, ...cfg.estaciones[e] };
     return T.activa(cfg, hoy);
   }

@@ -156,6 +156,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .temp textarea{min-height:90px}
 .temp-foto{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:start}
 .temp-foto img{width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--fondo)}
+.aviso-broma{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#FCE7B2;color:#5A3B10;font-weight:700}
 .temp-reco{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:12px;background:var(--lima-2);color:var(--verde);font-size:15px}
 .temp-reco .btn{min-height:40px;padding:6px 14px;font-size:14px}
 .temp-check{display:flex;align-items:center;gap:10px;font-weight:700}
@@ -302,7 +303,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 </dialog>
 
 <script src="../assets/js/gip-api.js?v=1"></script>
-<script src="../assets/js/temporadas-base.js?v=1"></script>
+<script src="../assets/js/temporadas-base.js?v=2"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -561,12 +562,14 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     const servs = Object.entries(T.SERVICIOS).map(([k, s]) => [k, s.nombre + (reco.includes(k) ? ' (recomendado)' : '')]);
     const est4 = Object.entries(NOM_EST);
     const md2date = md => '2028-' + md, date2md = v => v.slice(5);
-    d.innerHTML = `<summary><span class="punto" style="background:${COLOR_EST[item.paleta]}"></span><span class="t"></span><small></small></summary>
+    const hereda = esCampana ? [['', 'Los de la estación (recomendado)']] : [], heredaA = esCampana ? [['', 'La de la estación (recomendado)']] : [];
+    d.innerHTML = `<summary><span class="punto"></span><span class="t"></span><small></small></summary>
       <div class="temp-in">
         ${esCampana ? `<label>Nombre de la campaña<input type="text" data-k="nombre" maxlength="60" value="${esc(item.nombre)}"></label>
         <div class="temp-2"><label>Empieza<input type="date" data-k="desde" value="${esc(item.desde)}"></label><label>Termina<input type="date" data-k="hasta" value="${esc(item.hasta)}"></label></div>`
         : `<div class="temp-2"><label>Empieza<input type="date" data-k="inicio" value="${md2date(item.inicio)}"><span class="ayuda">Solo cuentan el día y el mes: se repite cada año.</span></label><label>Termina<input type="date" data-k="fin" value="${md2date(item.fin)}"></label></div>`}
-        <div class="temp-2"><label>Colores<select data-k="paleta">${opciones(est4, item.paleta)}</select></label><label>Animación de entrada<select data-k="animacion">${opciones(est4, item.animacion)}</select></label></div>
+        <div class="temp-2"><label>Colores<select data-k="paleta">${opciones([...hereda, ...est4], item.paleta)}</select></label><label>Animación de entrada<select data-k="animacion">${opciones([...heredaA, ...est4], item.animacion)}</select></label></div>
+        <p class="aviso aviso-broma" data-aviso hidden><span></span><button class="btn btn-sec" type="button" data-accion="normal">${esCampana ? 'Que herede los de la estación' : 'Poner los de ' + (NOM_EST[clave] || '').toLowerCase()}</button></p>
         <label>Qué quieres potenciar<select data-k="potenciar">${opciones(servs, item.potenciar)}</select></label>
         ${reco.length ? `<div class="temp-reco">Recomendado en ${NOM_EST[clave].toLowerCase()}: ${reco.map(k => T.SERVICIOS[k].nombre).join(', ')}.<button class="btn btn-sec" type="button" data-accion="reco">Usar lo recomendado</button></div>` : ''}
         <label class="temp-check"><input type="checkbox" data-k="mostrar"${item.mostrar ? ' checked' : ''}> Enseñar el bloque «Prepárate para…» en la web</label>
@@ -582,11 +585,34 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       d.querySelector('summary .t').textContent = esCampana ? (item.nombre || 'Campaña') : NOM_EST[clave];
       const f = x => x ? new Date((x.length === 5 ? '2028-' + x : x) + 'T12:00:00').toLocaleDateString('es-ES', esCampana ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }) : '¿?';
       d.querySelector('summary small').textContent = `${f(esCampana ? item.desde : item.inicio)} a ${f(esCampana ? item.hasta : item.fin)} · ${T.SERVICIOS[item.potenciar].nombre}`;
-      d.querySelector('summary .punto').style.background = COLOR_EST[item.paleta];
+      const ini = esCampana ? item.desde : '2028-' + item.inicio;
+      const pal = item.paleta || ((ini && T.estacionDe(temp, new Date(ini + 'T12:00:00Z'))) || {}).paleta || 'invierno';
+      d.querySelector('summary .punto').style.background = COLOR_EST[pal];
+      avisar();
       d.querySelector('img').src = item.foto || '';
       d.querySelector('[data-accion="ver"]').href = '/estaciones/?' + (esCampana ? 'campana=' + item.id : 'e=' + clave);
       pintarCalendario();
     };
+    // Aviso con guasa si los colores o la animación no pegan con las fechas («¡nieve en agosto!»)
+    const MES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    const ANIM_T = { invierno: 'nieve', otono: 'hojas cayendo', primavera: 'césped de primavera', verano: 'la piscina' };
+    const COL_T = { invierno: 'los colores de invierno', otono: 'los colores de otoño', primavera: 'los colores de primavera', verano: 'los colores de verano' };
+    function raro(x) {
+      if (!x) return null;
+      let a, b;
+      if (esCampana) { if (!item.desde || !item.hasta || item.desde > item.hasta) return null; a = new Date(item.desde + 'T12:00:00Z'); b = new Date(item.hasta + 'T12:00:00Z'); }
+      else { a = new Date('2028-' + item.inicio + 'T12:00:00Z'); b = new Date((item.fin < item.inicio ? '2029-' : '2028-') + item.fin + 'T12:00:00Z'); }
+      const malos = []; let total = 0;
+      for (let t = +a; t <= +b && total < 800; t += 864e5) { total++; const f = new Date(t); if (T.natural(f) !== x) malos.push(f); }
+      return total && malos.length * 2 > total ? MES_L[malos[Math.floor(malos.length / 2)].getUTCMonth()] : null;
+    }
+    function avisar() {
+      const caja = d.querySelector('[data-aviso]');
+      const ma = raro(item.animacion), mc = raro(item.paleta);
+      const cosas = [ma && ANIM_T[item.animacion], mc && COL_T[item.paleta]].filter(Boolean);
+      caja.hidden = !cosas.length;
+      if (cosas.length) caja.querySelector('span').textContent = `¡Eh, que vas a poner ${cosas.join(' y ')} en ${ma || mc}! ¿Estás segura, Mery?`;
+    }
     const rellenar = id => {
       Object.assign(item, T.contenido(id));
       for (const k of ['titulo', 'texto', 'mensaje']) d.querySelector(`[data-k="${k}"]`).value = item[k];
@@ -619,6 +645,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     d.addEventListener('click', e => {
       const a = e.target.dataset.accion;
       if (a === 'reco') rellenar(reco[0]);
+      if (a === 'normal') { item.paleta = item.animacion = esCampana ? '' : clave; d.querySelector('[data-k="paleta"]').value = d.querySelector('[data-k="animacion"]').value = item.paleta; resumen(); }
       if (a === 'rellenar') rellenar(item.potenciar);
       if (a === 'borrar') { temp.campanas = temp.campanas.filter(c => c !== item); pintarTemporadas(); }
     });
@@ -649,7 +676,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   }
   $('#camp-nueva').addEventListener('click', () => {
     const hoy = new Date().toISOString().slice(0, 10), mes = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
-    const c = { id: Math.random().toString(36).slice(2, 10), nombre: 'Nueva campaña', desde: hoy, hasta: mes, paleta: 'primavera', animacion: 'primavera', mostrar: true, ...T.contenido('incendios') };
+    const c = { id: Math.random().toString(36).slice(2, 10), nombre: 'Nueva campaña', desde: hoy, hasta: mes, paleta: '', animacion: '', mostrar: true, ...T.contenido('incendios') };
     temp.campanas.push(c); pintarTemporadas();
     const ultimo = $('#camp-lista').lastElementChild; if (ultimo) { ultimo.open = true; ultimo.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   });

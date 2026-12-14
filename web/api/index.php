@@ -255,10 +255,12 @@ switch ($r) {
         $EST = ['invierno', 'primavera', 'verano', 'otono'];
         $SERV = ['poda', 'lena', 'desbroce', 'cesped', 'incendios', 'piscinas', 'antimosquitos', 'setos', 'hojas', 'obras', 'venta'];
         $foto = fn($v) => is_string($v) && preg_match('#^/(assets/img/[a-z0-9/_-]+\.(jpe?g|png|webp)|datos/subidas/\d{4}-\d{2}/[a-z0-9.\-]+)$#', $v) ? $v : '';
-        $comun = function ($e) use ($EST, $SERV, $foto) {
+        // $hereda: en las campañas '' = la de la estación en la que caen
+        $comun = function ($e, $hereda = false) use ($EST, $SERV, $foto) {
+            $def = $hereda ? '' : 'invierno';
             return [
-                'paleta' => in_array($e['paleta'] ?? '', $EST, true) ? $e['paleta'] : 'invierno',
-                'animacion' => in_array($e['animacion'] ?? '', $EST, true) ? $e['animacion'] : 'invierno',
+                'paleta' => in_array($e['paleta'] ?? '', $EST, true) ? $e['paleta'] : $def,
+                'animacion' => in_array($e['animacion'] ?? '', $EST, true) ? $e['animacion'] : $def,
                 'mostrar' => !empty($e['mostrar']),
                 'potenciar' => in_array($e['potenciar'] ?? '', $SERV, true) ? $e['potenciar'] : 'poda',
                 'titulo' => texto($e['titulo'] ?? '', 90), 'texto' => texto($e['texto'] ?? '', 320),
@@ -275,7 +277,7 @@ switch ($r) {
             $c = (array) $c;
             $fecha = fn($x) => is_string($x) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $x) ? $x : '';
             $v['campanas'][] = ['id' => preg_match('/^[a-z0-9]{4,16}$/', (string) ($c['id'] ?? '')) ? $c['id'] : bin2hex(random_bytes(4)),
-                'nombre' => texto($c['nombre'] ?? 'Campaña', 60), 'desde' => $fecha($c['desde'] ?? ''), 'hasta' => $fecha($c['hasta'] ?? '')] + $comun($c);
+                'nombre' => texto($c['nombre'] ?? 'Campaña', 60), 'desde' => $fecha($c['desde'] ?? ''), 'hasta' => $fecha($c['hasta'] ?? '')] + $comun($c, true);
         }
         conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['temporadas'] = $v; escribir($ARCH_A, $a); });
         responde(['valor' => $v]);

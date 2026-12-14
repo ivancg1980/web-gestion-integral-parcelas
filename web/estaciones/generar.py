@@ -13,7 +13,7 @@ i = s.index('<section class="portada"'); j = s.index('</section>', i) + len('</s
 s = s[:j] + '\n<section class="temporada" id="temporada" aria-labelledby="temporada-t" hidden></section>' + s[j:]
 s = re.sub(r'(<link rel="stylesheet" href="\.\./assets/css/vectorlab\.css[^>]*>)',
            r'\1\n<link rel="stylesheet" href="../assets/css/estaciones.css?v=5">\n<meta name="robots" content="noindex,nofollow">', s, count=1)
-s = re.sub(r'<script src="\.\./assets/js/maleza\.js[^"]*" defer></script>', '<script src="../assets/js/temporadas-base.js?v=1" defer></script>\n<script src="../assets/js/estaciones.js?v=5" defer></script>', s, count=1)
+s = re.sub(r'<script src="\.\./assets/js/maleza\.js[^"]*" defer></script>', '<script src="../assets/js/temporadas-base.js?v=2" defer></script>\n<script src="../assets/js/estaciones.js?v=6" defer></script>', s, count=1)
 assert 'estaciones.js' in s and 'estaciones.css' in s
 (raiz / 'estaciones' / 'index.html').write_text(s, encoding='utf-8')
 print('ok')

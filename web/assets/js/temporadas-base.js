@@ -36,16 +36,26 @@ window.GIP_TEMPORADAS = (() => {
     for (const [k, e] of Object.entries(ESTACIONES)) estaciones[k] = { inicio: e.inicio, fin: e.fin, paleta: k, animacion: k, mostrar: true, ...contenido(e.recomendado[0]) };
     return { estaciones, campanas: [] };
   }
-  // Qué toca un día concreto: primero una campaña con esas fechas, si no, la estación
-  function activa(cfg, hoy) {
-    const f = hoy.toISOString().slice(0, 10), md = f.slice(5);
-    const c = (cfg.campanas || []).find(c => c.desde && c.hasta && c.desde <= f && f <= c.hasta);
-    if (c) return { tipo: 'campana', id: c.id, ...c };
-    for (const [k, e] of Object.entries(cfg.estaciones || {})) {
-      const dentro = e.inicio <= e.fin ? (md >= e.inicio && md <= e.fin) : (md >= e.inicio || md <= e.fin);
-      if (dentro) return { tipo: 'estacion', id: k, ...e };
-    }
+  const dentro = (e, md) => e.inicio <= e.fin ? (md >= e.inicio && md <= e.fin) : (md >= e.inicio || md <= e.fin);
+  // Estación de un día según el calendario del panel
+  function estacionDe(cfg, hoy) {
+    const md = hoy.toISOString().slice(5, 10);
+    for (const [k, e] of Object.entries(cfg.estaciones || {})) if (dentro(e, md)) return { tipo: 'estacion', id: k, ...e };
     return null;
   }
-  return { SERVICIOS, ESTACIONES, FOTOS, contenido, porDefecto, activa };
+  // Una campaña sin colores o animación propios hereda los de la estación de ese día
+  function heredar(cfg, c, hoy) {
+    const e = estacionDe(cfg, hoy) || {};
+    return { tipo: 'campana', ...c, id: c.id, paleta: c.paleta || e.paleta || 'invierno', animacion: c.animacion || e.animacion || 'invierno' };
+  }
+  // Qué toca un día concreto: primero una campaña con esas fechas, si no, la estación
+  function activa(cfg, hoy) {
+    const f = hoy.toISOString().slice(0, 10);
+    const c = (cfg.campanas || []).find(c => c.desde && c.hasta && c.desde <= f && f <= c.hasta);
+    if (c) return heredar(cfg, c, hoy);
+    return estacionDe(cfg, hoy);
+  }
+  // Estación «natural» de un día (calendario de siempre, no el del panel): para avisar de cosas raras
+  function natural(fecha) { const md = fecha.toISOString().slice(5, 10); return Object.keys(ESTACIONES).find(k => dentro(ESTACIONES[k], md)); }
+  return { SERVICIOS, ESTACIONES, FOTOS, contenido, porDefecto, activa, estacionDe, heredar, natural };
 })();
