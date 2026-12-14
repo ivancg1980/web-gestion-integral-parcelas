@@ -1,0 +1,51 @@
+/* Paleta según la estación (vista previa). Nada de negro ni blanco puros.
+   invierno = poda (pino y naranja de motosierra), otoño = hojas (castaño y mostaza),
+   primavera = césped (arena, oliva y sandía), verano = piscina (petróleo y turquesa) */
+:root[data-estacion="invierno"]{
+  --fondo:#E8ECE6; --blanco:#F5F7F2; --crema-logo:#F1F3EC;
+  --verde:#2E4A3E; --verde-2:#3D5C4E; --verde-3:#4B6B5C; --linea-osc:#567566;
+  --lima:#EE8A3C; --lima-2:#F8DCC4; --lima-osc:#DD7629;
+  --tinta:#1E2621; --suave:#4F5A54; --sobre-verde:#E3EAE4; --linea:#CED7CF;
+}
+:root[data-estacion="otono"]{
+  --fondo:#F0E5D2; --blanco:#FAF4E8; --crema-logo:#F6EEDF;
+  --verde:#6B3E26; --verde-2:#7D4C31; --verde-3:#8E5B3D; --linea-osc:#9A6A4C;
+  --lima:#E3A72F; --lima-2:#F5E0B0; --lima-osc:#D2951C;
+  --tinta:#2A1F17; --suave:#5E5044; --sobre-verde:#F3E6D3; --linea:#DDCBB0;
+}
+:root[data-estacion="primavera"]{
+  --fondo:#E8DCC8; --blanco:#F6EFE2; --crema-logo:#F3EADB;
+  --verde:#5E6B4E; --verde-2:#6C7A5A; --verde-3:#7A8868; --linea-osc:#7E8A6E;
+  --lima:#F2577C; --lima-2:#F8D3DB; --lima-osc:#E3456C;
+  --tinta:#262A1F; --suave:#58584A; --sobre-verde:#F1E8D8; --linea:#D6C7AD;
+}
+:root[data-estacion="verano"]{
+  --fondo:#E6F0EC; --blanco:#F4FAF7; --crema-logo:#EEF6F2;
+  --verde:#0F4C5C; --verde-2:#1A5E6F; --verde-3:#257082; --linea-osc:#3A7F8F;
+  --lima:#4CC9C0; --lima-2:#C9EEEA; --lima-osc:#36B5AC;
+  --tinta:#13262B; --suave:#4A5C60; --sobre-verde:#DDEEEC; --linea:#C6DAD5;
+}
+:root[data-estacion]{
+  --velo:color-mix(in srgb,var(--tinta) 90%,transparent); --velo-medio:color-mix(in srgb,var(--tinta) 70%,transparent);
+  --velo-0:color-mix(in srgb,var(--tinta) 0%,transparent); --velo-visor:color-mix(in srgb,var(--tinta) 85%,transparent);
+  --velo-banda:color-mix(in srgb,var(--tinta) 45%,transparent); --sombra-video:color-mix(in srgb,var(--tinta) 35%,transparent);
+}
+/* El acento es solo acento: sobre el color oscuro el texto va claro, y sobre el acento va oscuro */
+:root[data-estacion] .btn-prim,:root[data-estacion] .rotulo.d{color:var(--blanco)}
+:root[data-estacion] .oscuro h2.t-lima,:root[data-estacion] .ademas h3,:root[data-estacion] .cita h2,:root[data-estacion] .pie strong,:root[data-estacion] .pie a:hover{color:var(--blanco)}
+:root[data-estacion] .pastillas li{border-color:var(--lima);color:var(--blanco)}
+:root[data-estacion] .error{color:var(--lima-2)}
+:root[data-estacion] ::selection,:root[data-estacion] .salto,:root[data-estacion] .btn-lima,:root[data-estacion] .contacto-sec .btn-lima,:root[data-estacion] .pegatina,:root[data-estacion] .capitulo .num,:root[data-estacion] .comparador .tirador,:root[data-estacion] .marca-video,:root[data-estacion] .faq summary::after,:root[data-estacion] .gracias,:root[data-estacion] .wa-flota,:root[data-estacion] .mini-wa,:root[data-estacion] .mini:hover,:root[data-estacion] .fase .num,:root[data-estacion] .tabs button[aria-selected="true"]{color:var(--tinta)}
+:root[data-estacion] .venta,:root[data-estacion] .venta h2,:root[data-estacion] .venta p,:root[data-estacion] .venta li,:root[data-estacion] .venta .lead{color:var(--tinta)}
+:root[data-estacion] .venta .btn-prim{background:var(--tinta);color:var(--blanco)}
+/* Los colores cambian con suavidad al pasar de una estación a otra */
+@media (prefers-reduced-motion:no-preference){body,.oscuro,.venta,.btn,.pegatina{transition:background-color .5s,color .5s,border-color .5s}}
+
+/* Selector de estación (solo en la vista previa) */
+.selector-estacion{position:fixed;left:16px;bottom:16px;z-index:200;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--blanco);box-shadow:0 0 0 1px var(--linea),0 8px 24px color-mix(in srgb,var(--tinta) 18%,transparent);font:700 14px/1 var(--f)}
+.selector-estacion span{padding:0 8px 0 10px;color:var(--suave)}
+.selector-estacion button{font:inherit;border:0;border-radius:999px;min-height:40px;padding:0 14px;background:transparent;color:var(--verde);cursor:pointer}
+.selector-estacion button:hover{background:var(--lima-2)}
+.selector-estacion button[aria-pressed="true"]{background:var(--verde);color:var(--blanco)}
+.selector-estacion button:focus-visible{outline:3px solid var(--verde-2);outline-offset:2px}
+@media (max-width:899px){.selector-estacion{left:8px;right:8px;bottom:84px;justify-content:center}.selector-estacion span{display:none}.selector-estacion button{padding:0 10px;flex:1}}

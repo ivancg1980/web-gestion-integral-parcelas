@@ -1,0 +1,16 @@
+"""Vista previa de la web por estaciones (paleta + entrada animada distinta en invierno, otoño, primavera y verano).
+Copia index.html con rutas ../, cambia maleza.js por estaciones.js y añade estaciones.css y el selector.
+Uso: python3 web/estaciones/generar.py (desde la raíz del repo)."""
+import re, pathlib
+raiz = pathlib.Path(__file__).resolve().parent.parent
+s = (raiz / 'index.html').read_text(encoding='utf-8')
+s = re.sub(r'(?<=["\s,])assets/', '../assets/', s)
+s = re.sub(r'href="(contacto\.vcf|trabajos\.html|privacidad\.html|aviso-legal\.html|cookies\.html)', r'href="../\1', s)
+s = s.replace('data-trabajos', 'data-base="../" data-trabajos', 1)
+s = re.sub(r'<html([^>]*)>', r'<html\1 data-selector>', s, count=1)
+s = re.sub(r'(<link rel="stylesheet" href="\.\./assets/css/vectorlab\.css[^>]*>)',
+           r'\1\n<link rel="stylesheet" href="../assets/css/estaciones.css?v=1">\n<meta name="robots" content="noindex,nofollow">', s, count=1)
+s = re.sub(r'<script src="\.\./assets/js/maleza\.js[^"]*" defer></script>', '<script src="../assets/js/estaciones.js?v=1" defer></script>', s, count=1)
+assert 'estaciones.js' in s and 'estaciones.css' in s
+(raiz / 'estaciones' / 'index.html').write_text(s, encoding='utf-8')
+print('ok')

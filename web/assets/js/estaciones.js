@@ -1,0 +1,289 @@
+// Entrada que cambia con la estación. Al bajar se hace el trabajo de la época y queda el logo limpio:
+//   invierno: podamos las ramas · otoño: soplamos las hojas · primavera: segamos el césped · verano: limpiamos la piscina
+// Todo depende de cuánto has bajado: si vuelves a subir, vuelve a estar como al principio.
+(() => {
+  const raiz = document.documentElement;
+  const intro = document.querySelector('.intro');
+  const lienzo = intro && intro.querySelector('canvas');
+  let ctx = null, suavizado = 0;
+  const ESTACIONES = ['invierno', 'otono', 'primavera', 'verano'];
+  const PISTA = { invierno: 'Baja y podamos', otono: 'Baja y quitamos las hojas', primavera: 'Baja y segamos', verano: 'Baja y dejamos la piscina lista' };
+
+  // Estación: la de la fecha (invierno dic-feb, primavera mar-may, verano jun-ago, otoño sep-nov), salvo que se pida otra
+  const delMes = m => ['invierno', 'invierno', 'primavera', 'primavera', 'primavera', 'verano', 'verano', 'verano', 'otono', 'otono', 'otono', 'invierno'][m];
+  const pedida = new URLSearchParams(location.search).get('e');
+  let estacion = ESTACIONES.includes(pedida) ? pedida : delMes(new Date().getMonth());
+  raiz.dataset.estacion = estacion;
+
+  // Selector (solo si la página lo pide: data-selector en <html>)
+  if (raiz.hasAttribute('data-selector')) {
+    const caja = document.createElement('div');
+    caja.className = 'selector-estacion'; caja.setAttribute('role', 'group'); caja.setAttribute('aria-label', 'Estación del año');
+    caja.innerHTML = '<span>Estación</span>' + [['invierno', 'Invierno'], ['otono', 'Otoño'], ['primavera', 'Primavera'], ['verano', 'Verano']]
+      .map(([k, t]) => `<button type="button" data-e="${k}" aria-pressed="${k === estacion}">${t}</button>`).join('');
+    caja.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      estacion = b.dataset.e; raiz.dataset.estacion = estacion;
+      caja.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      history.replaceState(null, '', '?e=' + estacion);
+      ponerPista(); if (ctx) { crear(); scrollTo({ top: 0, behavior: 'instant' }); suavizado = 0; }
+    });
+    document.body.append(caja);
+  }
+  function ponerPista() {
+    const p = intro && intro.querySelector('.intro-pista');
+    if (p && p.firstChild && p.firstChild.nodeType === 3) p.firstChild.nodeValue = PISTA[estacion];
+  }
+  ponerPista();
+
+  if (!intro || !lienzo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  ctx = lienzo.getContext('2d');
+  const cab = document.querySelector('.cab');
+  let W = 0, H = 0, dpr = 1, piezas = [], extra = {};
+
+  let semilla = 7;
+  const azar = () => ((semilla = (semilla * 16807) % 2147483647) - 1) / 2147483646;
+  const entre = (a, b) => a + azar() * (b - a);
+  const elige = l => l[(azar() * l.length) | 0];
+  const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const movil = () => W < 700;
+
+  // ---------------------------------------------------------------- INVIERNO: ramas desnudas que se podan
+  const CORTEZA = ['#4B3A2E', '#5A4636', '#3E3027', '#66503D'];
+  function crearInvierno() {
+    const n = movil() ? 7 : 12;
+    const ramas = [];
+    function crecer(x, y, ang, largo, grosor, nivel, color) {
+      const x2 = x + Math.cos(ang) * largo, y2 = y + Math.sin(ang) * largo;
+      const nodo = { x, y, x2, y2, grosor, color, hijos: [], corte: nivel === 1 ? entre(0.08, 0.5) : Infinity, yema: nivel >= 4 && azar() < 0.5 };
+      if (nivel < (movil() ? 4 : 5) && largo > 14) {
+        const k = nivel === 0 ? 3 : 2 + (azar() < 0.35 ? 1 : 0);
+        for (let i = 0; i < k; i++) {
+          const giro = (i - (k - 1) / 2) * entre(0.35, 0.65) + entre(-0.15, 0.15);
+          nodo.hijos.push(crecer(x2, y2, ang + giro, largo * entre(0.62, 0.78), grosor * 0.66, nivel + 1, color));
+        }
+      }
+      return nodo;
+    }
+    for (let i = 0; i < n; i++) {
+      const lado = i % 2 ? 1 : -1;
+      const arriba = azar() < 0.45;
+      const x = lado < 0 ? -6 : W + 6;
+      const y = arriba ? entre(-20, H * 0.25) : entre(H * 0.2, H * 0.95);
+      const ang = (lado < 0 ? 0 : Math.PI) + lado * -1 * (arriba ? entre(-0.6, 0.1) : entre(-0.35, 0.45));
+      const largo = Math.min(W, H) * entre(0.13, 0.2) * (movil() ? 0.9 : 1);
+      const r = crecer(x, y, ang, largo, entre(10, 18) * (movil() ? 0.7 : 1), 0, elige(CORTEZA));
+      r.corte = entre(0.52, 0.66);          // el tronco, lo último
+      ramas.push(r);
+    }
+    piezas = ramas;
+  }
+  function trazoRama(n) {
+    ctx.strokeStyle = n.color; ctx.lineWidth = Math.max(1, n.grosor); ctx.beginPath(); ctx.moveTo(n.x, n.y);
+    // un poco de curva para que no parezca de regla
+    const mx = (n.x + n.x2) / 2 + (n.y2 - n.y) * 0.08, my = (n.y + n.y2) / 2 - (n.x2 - n.x) * 0.08;
+    ctx.quadraticCurveTo(mx, my, n.x2, n.y2); ctx.stroke();
+    if (n.yema) { ctx.fillStyle = '#8B6B4F'; ctx.beginPath(); ctx.arc(n.x2, n.y2, Math.max(1.6, n.grosor * 0.9), 0, 6.283); ctx.fill(); }
+  }
+  function rama(n, p, entera) {
+    if (!entera && p >= n.corte) {           // cortada: cae girando desde el punto de corte
+      const v = (p - n.corte) / 0.22; if (v >= 1) return;
+      ctx.save(); ctx.globalAlpha = 1 - v * v;
+      const giro = (n.x2 > n.x ? 1 : -1) * v * 1.6;
+      ctx.translate(n.x, n.y + v * v * H * 0.7); ctx.rotate(giro); ctx.translate(-n.x, -n.y);
+      rama(n, p, true); ctx.restore(); return;
+    }
+    trazoRama(n);
+    for (const h of n.hijos) rama(h, p, entera);
+  }
+  function dibujarInvierno(p, t) {
+    ctx.lineCap = 'round';
+    const viento = Math.sin(t / 1800) * 0.004;
+    for (const r of piezas) { ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(viento * (r.x < W / 2 ? 1 : -1)); ctx.translate(-r.x, -r.y); rama(r, p, false); ctx.restore(); }
+    // corte limpio: un destello de serrín donde se corta
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------------------------------------------------------------- OTOÑO: hojas por todas partes que se van soplando
+  const OTONO = ['#B5522B', '#C8673A', '#D9852F', '#E3A72F', '#A3432A', '#8E5A2B', '#C99A4A', '#7A4A24'];
+  const formaPlatano = new Path2D('M0 -1 L.18 -.62 L.52 -.78 L.42 -.4 L.86 -.32 L.5 -.06 L.66 .22 L.26 .14 L.08 .48 L0 .32 L-.08 .48 L-.26 .14 L-.66 .22 L-.5 -.06 L-.86 -.32 L-.42 -.4 L-.52 -.78 L-.18 -.62 Z');
+  const formaAlmendra = new Path2D('M0 -1 C.5 -.6 .5 .3 0 .75 C-.5 .3 -.5 -.6 0 -1 Z');
+  function crearOtono() {
+    const n = movil() ? 170 : 320;
+    piezas = [];
+    for (let i = 0; i < n; i++) {
+      // más hojas en los bordes y abajo, menos en el centro (donde está el logo)
+      let x, y;
+      do { x = entre(-20, W + 20); y = entre(-20, H + 20); } while (azar() < 0.55 * (1 - Math.min(1, Math.abs(x - W / 2) / (W * 0.32))) * (1 - y / H * 0.6));
+      piezas.push({ x, y, tam: entre(14, movil() ? 26 : 34), giro: entre(0, 6.28), color: elige(OTONO), forma: azar() < 0.6 ? formaPlatano : formaAlmendra,
+        corte: 0.04 + (x / W) * 0.4 + entre(0, 0.14), fase: entre(0, 6.28), vuela: entre(0.7, 1.3) });
+    }
+    piezas.sort((a, b) => a.tam - b.tam);
+  }
+  function hojaOtono(h, x, y, giro, alfa) {
+    ctx.save(); ctx.globalAlpha = alfa; ctx.translate(x, y); ctx.rotate(giro); ctx.scale(h.tam, h.tam);
+    ctx.fillStyle = h.color; ctx.fill(h.forma);
+    ctx.strokeStyle = 'rgba(60,30,15,.35)'; ctx.lineWidth = 0.05; ctx.beginPath(); ctx.moveTo(0, .7); ctx.lineTo(0, -.85); ctx.stroke();
+    ctx.restore();
+  }
+  function dibujarOtono(p, t) {
+    for (const h of piezas) {
+      const v = suave(h.corte, h.corte + 0.3, p);       // 0 quieta, 1 ya se fue
+      if (v >= 1) continue;
+      const tiembla = Math.sin(t / 900 + h.fase) * 0.06 * (1 - v);
+      const x = h.x + v * v * W * 1.1 * h.vuela, y = h.y - Math.sin(v * Math.PI) * 140 * h.vuela + v * 40;
+      hojaOtono(h, x, y, h.giro + tiembla + v * 9 * h.vuela, 1 - v * v);
+    }
+  }
+
+  // ---------------------------------------------------------------- PRIMAVERA: hierba alta con flores que se siega
+  const HIERBA = ['#4E6B2E', '#5E7E35', '#6E8F3C', '#7D9E45', '#5A7432', '#8AA84E'];
+  const FLORES = ['#F2577C', '#F7C948', '#F4EEE2', '#E98AA4'];
+  function crearPrimavera() {
+    const n = movil() ? 260 : 520;
+    piezas = [];
+    for (let i = 0; i < n; i++) {
+      const x = entre(-10, W + 10);
+      const centro = 1 - Math.min(1, Math.abs(x - W / 2) / (W * 0.5));
+      const alto = H * entre(0.22, 0.62) * (1 - centro * 0.45);
+      piezas.push({ x, largo: alto, ang: -Math.PI / 2 + entre(-0.22, 0.22), curva: entre(-0.3, 0.3), grosor: entre(3, movil() ? 6 : 8),
+        color: elige(HIERBA), fase: entre(0, 6.28), corte: 0.06 + (x / W) * 0.5 + entre(0, 0.04),
+        flor: azar() < 0.12 ? elige(FLORES) : null });
+    }
+    piezas.sort((a, b) => HIERBA.indexOf(a.color) - HIERBA.indexOf(b.color));
+    extra.recortes = [];
+    for (let i = 0; i < (movil() ? 60 : 120); i++) extra.recortes.push({ x: entre(0, W), alto: entre(0.2, 0.6), fase: entre(0, 6.28), color: elige(HIERBA) });
+  }
+  function brizna(m, largo, viento, alfa, x0, y0) {
+    if (largo < 2) return;
+    const pasos = 8; let x = x0, y = y0; const izq = [], der = [];
+    for (let i = 0; i <= pasos; i++) {
+      const tt = i / pasos, a = m.ang + (m.curva + viento) * tt;
+      if (i) { x += Math.cos(a) * largo / pasos; y += Math.sin(a) * largo / pasos; }
+      const g = m.grosor * (1 - tt * 0.9) * 0.5, nx = -Math.sin(a), ny = Math.cos(a);
+      izq.push([x + nx * g, y + ny * g]); der.push([x - nx * g, y - ny * g]);
+    }
+    ctx.globalAlpha = alfa; ctx.fillStyle = m.color; ctx.beginPath(); ctx.moveTo(...izq[0]);
+    for (const q of izq) ctx.lineTo(...q);
+    for (let i = der.length - 1; i >= 0; i--) ctx.lineTo(...der[i]);
+    ctx.fill();
+    return [x, y];
+  }
+  function dibujarPrimavera(p, t) {
+    // franjas del césped recién segado: aparecen detrás de la siega y se van al final
+    const siega = Math.min(1, Math.max(0, (p - 0.06) / 0.52));      // por dónde va la siega (0 a 1 del ancho)
+    const franjas = 1 - suave(0.5, 0.7, p);
+    if (franjas > 0 && siega > 0) {
+      const alto = H * 0.09, banda = movil() ? 60 : 110;
+      for (let x = 0, i = 0; x < siega * W; x += banda, i++) {
+        ctx.globalAlpha = franjas * 0.55; ctx.fillStyle = i % 2 ? '#7D9E45' : '#6E8F3C';
+        ctx.fillRect(x, H - alto, Math.min(banda, siega * W - x), alto);
+      }
+    }
+    for (const m of piezas) {
+      const c = suave(m.corte, m.corte + 0.06, p);
+      const viento = Math.sin(t / 1300 + m.fase + m.x / 200) * 0.08 * (1 - c);
+      const queda = m.largo * (1 - c);
+      const punta = brizna(m, queda, viento, 1, m.x, H + 4);
+      if (m.flor && c < 0.5 && punta) { ctx.globalAlpha = 1 - c * 2; flor(punta[0], punta[1], m.flor, m.grosor * 1.4); }
+      if (c > 0 && c < 1) {                                       // lo cortado sale despedido hacia atrás
+        const v = c, dx = -v * 160 - 40 * v * v, dy = -Math.sin(v * Math.PI) * 120 + v * v * 200;
+        brizna({ ...m, grosor: m.grosor * 0.8 }, m.largo * 0.5, v * 3, 1 - v, m.x + dx, H - 40 - m.largo * 0.3 + dy);
+      }
+    }
+    // recortes que saltan justo en la línea de siega
+    if (siega > 0 && siega < 1) for (const r of extra.recortes) {
+      const lx = siega * W, d = (r.x % 200) / 200;
+      const x = lx - d * 220, y = H - 20 - Math.sin(d * Math.PI) * H * 0.18 * r.alto - Math.sin(t / 200 + r.fase) * 4;
+      ctx.globalAlpha = (1 - d) * 0.9; ctx.fillStyle = r.color; ctx.fillRect(x, y, 6, 2.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function flor(x, y, color, r) {
+    ctx.fillStyle = color;
+    for (let i = 0; i < 5; i++) { const a = i * 1.2566; ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r, r * 0.6, a, 0, 6.283); ctx.fill(); }
+    ctx.fillStyle = '#E3A72F'; ctx.beginPath(); ctx.arc(x, y, r * 0.6, 0, 6.283); ctx.fill();
+  }
+
+  // ---------------------------------------------------------------- VERANO: agua de piscina con hojas flotando que se recogen
+  const FLOTANTES = ['#6E8F3C', '#8E5A2B', '#B5522B', '#5A7432', '#C99A4A'];
+  function crearVerano() {
+    const n = movil() ? 46 : 90;
+    piezas = [];
+    for (let i = 0; i < n; i++) {
+      let x, y;
+      do { x = entre(0, W); y = entre(0, H); } while (Math.abs(x - W / 2) < W * 0.18 && Math.abs(y - H / 2) < H * 0.2 && azar() < 0.8);
+      piezas.push({ x, y, tam: entre(9, movil() ? 18 : 24), giro: entre(0, 6.28), color: elige(FLOTANTES), forma: azar() < 0.7 ? formaAlmendra : formaPlatano,
+        fase: entre(0, 6.28), corte: 0.06 + (x / W) * 0.4 + entre(0, 0.06) });
+    }
+    extra.ondas = [];
+    for (let i = 0; i < (movil() ? 6 : 10); i++) extra.ondas.push({ y: entre(0, H), amp: entre(6, 18), lon: entre(140, 320), vel: entre(0.3, 0.8), fase: entre(0, 6.28) });
+  }
+  function dibujarVerano(p, t) {
+    const agua = 1 - suave(0.5, 0.74, p);
+    if (agua > 0) {
+      // agua turquesa con reflejos que se mueven
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(76,201,192,.34)'); g.addColorStop(1, 'rgba(26,120,140,.46)');
+      ctx.globalAlpha = agua; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(236,250,246,.6)'; ctx.lineWidth = 1.5;
+      for (const o of extra.ondas) {
+        ctx.beginPath();
+        for (let x = -20; x <= W + 20; x += 16) {
+          const y = o.y + Math.sin(x / o.lon * 6.28 + t / 1000 * o.vel + o.fase) * o.amp + Math.sin(x / 90 + t / 700) * 2;
+          x < 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.globalAlpha = agua * 0.28; ctx.stroke();
+      }
+    }
+    // la corriente del skimmer se lleva las hojas hacia la pared de la izquierda
+    for (const h of piezas) {
+      const v = suave(h.corte, h.corte + 0.22, p);
+      if (v >= 1) continue;
+      const flota = Math.sin(t / 1100 + h.fase) * 4, deriva = Math.sin(t / 2600 + h.fase) * 8;
+      const x = h.x + deriva + (-60 - h.x) * v * v, y = h.y + flota + (H * 0.55 - h.y) * v * v * 0.5;
+      ctx.save(); ctx.globalAlpha = 1 - v * v; ctx.translate(x, y); ctx.rotate(h.giro + Math.sin(t / 1500 + h.fase) * 0.2 + v * 3); ctx.scale(h.tam, h.tam);
+      ctx.fillStyle = h.color; ctx.fill(h.forma); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  const MODOS = { invierno: [crearInvierno, dibujarInvierno], otono: [crearOtono, dibujarOtono], primavera: [crearPrimavera, dibujarPrimavera], verano: [crearVerano, dibujarVerano] };
+  function crear() { semilla = 7; extra = {}; MODOS[estacion][0](); }
+  function dibujar(p, t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    MODOS[estacion][1](p, t); ctx.globalAlpha = 1;
+  }
+
+  // ---------------------------------------------------------------- scroll (igual que la entrada de siempre)
+  let progreso = -1;
+  const LIMPIO = 0.76;
+  function leer() {
+    const r = intro.getBoundingClientRect(), recorrido = intro.offsetHeight - innerHeight;
+    return Math.min(1, Math.max(0, -r.top / (recorrido * 0.8)));
+  }
+  function bucle(t) {
+    const objetivo = leer();
+    suavizado += (objetivo - suavizado) * (objetivo > suavizado + 0.3 ? 0.07 : 0.045);
+    if (Math.abs(objetivo - suavizado) < 0.001) suavizado = objetivo;
+    const p = suavizado;
+    const limite = intro.offsetTop + intro.offsetHeight - innerHeight;
+    if (p < LIMPIO && scrollY > limite + 2) scrollTo({ top: limite, behavior: 'instant' });
+    intro.style.setProperty('--p', p.toFixed(3));
+    if (cab) cab.classList.toggle('oculta-intro', p < 0.85 && intro.getBoundingClientRect().bottom > 0);
+    if (p < 1) dibujar(p, t); else if (progreso < 1) ctx.clearRect(0, 0, W, H);
+    progreso = p;
+    requestAnimationFrame(bucle);
+  }
+  function medir() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    const w = lienzo.clientWidth, h = lienzo.clientHeight;
+    if (w === W && h === H && piezas.length) return;
+    W = w; H = h; lienzo.width = W * dpr; lienzo.height = H * dpr;
+    crear();
+  }
+  addEventListener('resize', medir);
+  medir();
+  intro.classList.add('activa');
+  requestAnimationFrame(bucle);
+})();
