@@ -171,6 +171,28 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .anim-prueba img.l{position:absolute;left:50%;top:50%;width:38%;transform:translate(-50%,-50%);background:#ECEFD8;padding:3%;border-radius:10px}
 .anim-prueba canvas{position:absolute;inset:0;width:100%;height:100%}
 .anim-botones{display:flex;flex-wrap:wrap;gap:8px}
+.ir-a{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.ir-a a{padding:8px 14px;border-radius:999px;background:var(--crema-2,#FCFEF7);box-shadow:0 0 0 1px var(--linea,#D5E0C6);color:var(--verde);font-weight:700;font-size:15px;text-decoration:none}
+.ir-a a:hover{background:var(--lima-2)}
+#entrada-caja > *,.an-panel > *,.an-fila{min-width:0}
+.an-panel{display:grid;gap:18px;min-width:0}
+.an-panel.apagada{opacity:.5}
+.an-fila h3{margin:0;font-size:18px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.an-fila h3 small{font-weight:400;color:var(--suave);font-size:14px}
+.an-tira{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 10px;scroll-snap-type:x proximity}
+.an-tar{flex:0 0 200px;scroll-snap-align:start;display:grid;gap:6px;padding:6px;border-radius:14px;border:3px solid transparent;background:var(--crema-2,#FCFEF7);box-shadow:0 0 0 1px var(--linea,#D5E0C6);cursor:pointer;text-align:left;font:inherit;color:var(--tinta)}
+.an-tar[aria-pressed="true"]{border-color:var(--verde);box-shadow:none}
+.an-tar .mini{position:relative;aspect-ratio:16/10;border-radius:9px;overflow:hidden;background:#E6E2D2 url(../assets/img/real/atardecer-pc-1280.jpg?v=5n) 78% 50%/cover}
+.an-tar .mini::before{content:"";position:absolute;inset:0;background:var(--crema-2,#FCFEF7);opacity:.35}
+.an-tar .mini img{position:absolute;left:50%;top:50%;width:40%;transform:translate(-50%,-50%);background:#ECEFD8;padding:3%;border-radius:6px}
+.an-tar canvas{position:absolute;inset:0;width:100%;height:100%}
+.an-tar .nom{font-weight:700;font-size:15px;line-height:1.2}
+.an-tar .tipo{font-size:13px;color:var(--suave)}
+.an-tar .puesta{font-size:13px;font-weight:700;color:var(--verde)}
+.an-mas{place-items:center;text-align:center;font-weight:700;color:var(--verde);border:2px dashed var(--linea,#D5E0C6);box-shadow:none}
+.an-tar .acc{display:flex;gap:6px}
+.an-tar .acc button,.an-tar .acc a{flex:1;min-height:36px;border-radius:999px;border:1.5px solid var(--verde);background:transparent;color:var(--verde);font:inherit;font-size:13px;font-weight:700;display:grid;place-items:center;text-decoration:none;cursor:pointer}
+.an-tar .acc button[aria-pressed="true"]{background:var(--verde);color:var(--crema-2,#FCFEF7)}
 .temp-reco{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:12px;background:var(--lima-2);color:var(--verde);font-size:15px}
 .temp-reco .btn{min-height:40px;padding:6px 14px;font-size:14px}
 .temp-check{display:flex;align-items:center;gap:10px;font-weight:700}
@@ -205,6 +227,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 
   <!-- Lista -->
   <section id="vista-lista" hidden>
+    <nav class="ir-a" aria-label="Apartados del panel"><a href="#lista">Trabajos</a><a href="#entrada-caja">Entrada de la web</a><a href="#temp-caja">Temporadas y campañas</a><a href="#comp-caja">Mira la diferencia</a><a href="#paq-caja">Paquetes de marca</a></nav>
     <div class="barra">
       <div><h1>Trabajos</h1><p>En la web solo salen los que están en «Se muestra». El de arriba sale el primero.</p></div>
       <button class="btn btn-lima" type="button" id="nuevo">+ Nuevo trabajo</button>
@@ -230,13 +253,19 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <p class="aviso aviso-ok" id="comp-ok" role="status" hidden></p>
       <div class="comp-acciones"><button class="btn btn-prim" type="button" id="comp-guardar">Guardar antes y después</button><button class="btn btn-sec" type="button" id="comp-quitar">Volver a las fotos de siempre</button></div>
     </div>
-    <div class="caja temp-caja" id="temp-caja">
-      <h2>Temporadas y campañas</h2>
-      <p>Cada estación cambia los colores y la animación de la entrada y enseña, casi al principio de la web, un bloque «Prepárate para…» con foto y botones. Las campañas tienen sus propias fechas y, mientras duran, mandan sobre la estación.</p>
+    <div class="caja temp-caja" id="entrada-caja">
+      <h2>Entrada de la web</h2>
+      <p>Lo primero que se ve al entrar: la animación de cada época y la foto de detrás del logo. Pulsa una tarjeta para elegirla; se guarda al momento.</p>
       <div class="entrada-sw"><button class="btn btn-sec" type="button" id="entrada-btn" aria-pressed="true">Animación de entrada: encendida</button><span class="ayuda" id="entrada-txt">Se enseña la de cada estación o campaña.</span></div>
       <div class="fe-caja"><h3>Foto de entrada</h3><span class="ayuda">La foto grande que sale detrás del logo al entrar. Pulsa una para ponerla; se guarda al momento.</span>
         <div class="fe-lista" id="fe-lista"></div>
         <label class="btn btn-sec" style="justify-self:start">Subir una foto nueva<input type="file" accept="image/*" class="oculto" id="fe-subir"></label></div>
+      <h3 style="margin:8px 0 0;font-size:22px">Animación de cada época</h3><p class="ayuda" style="margin:0">Pulsa «Probar» para verla moverse aquí (solo una a la vez) o «En grande» para verla como en la web. Al final de cada fila puedes abrir las de otras épocas.</p>
+      <div class="an-panel" id="an-panel"></div>
+    </div>
+    <div class="caja temp-caja" id="temp-caja">
+      <h2>Temporadas y campañas</h2>
+      <p>Cada estación cambia los colores y la animación de la entrada y enseña, casi al principio de la web, un bloque «Prepárate para…» con foto y botones. Las campañas tienen sus propias fechas y, mientras duran, mandan sobre la estación.</p>
       <div class="cal" id="cal" aria-label="Calendario del año"></div>
       <div id="temp-lista"></div>
       <h3 style="font-size:20px;margin-top:8px">Campañas</h3>
@@ -591,31 +620,97 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       + grupo('La de siempre', sie.map(([id, nombre]) => ({ id, nombre, epoca: 'la de ahora' })))
       + grupo('Recargadas', vale.filter(a => a.tipo === 'Recargada')) + grupo('Minimalistas', vale.filter(a => a.tipo === 'Minimalista'));
   }
-  // Probar una animación en pequeño dentro del panel: solo una a la vez y solo cuando se pulsa
-  let pruebaEn = null, pruebaId = 0;
-  function parar() {
-    if (!pruebaEn) return; cancelAnimationFrame(pruebaId);
-    pruebaEn.querySelector('.anim-prueba').hidden = true;
-    const b = pruebaEn.querySelector('[data-accion="probar"]'); b.textContent = 'Probar animación'; b.setAttribute('aria-pressed', 'false');
-    pruebaEn = null;
+  // ---- Entrada de la web: una tira de tarjetas por estación y campaña, con imagen quieta, Probar y Pantalla completa ----
+  // Solo se mueve una a la vez y solo cuando se pulsa «Probar».
+  let sonando = null, sonandoId = 0;
+  const ciclo = ms => { const s = (ms / 1000) % 9.4; return s < 5.2 ? s / 5.2 : s < 6.6 ? 1 : s < 8.4 ? 1 - (s - 6.6) / 1.8 : 0; };
+  function lienzoDe(c) { const dpr = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr; } const x = c.getContext('2d'); return { x, W, H, dpr }; }
+  function pintarQuieta(c, mod) {
+    const { x, W, H, dpr } = lienzoDe(c); if (!W) return;
+    if (!c._est || c._W !== W) { c._est = mod.init(W, H); c._W = W; }
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(dpr, 0, 0, dpr, 0, 0); mod.draw(x, W, H, 0.28, 4000, c._est); x.globalAlpha = 1;
   }
-  function probarAnim(d, id, boton) {
-    if (pruebaEn === d) return parar();
-    parar();
-    const mod = ANIMS.find(a => a.id === id); if (!mod) return;
-    const caja = d.querySelector('.anim-prueba'); caja.hidden = false; pruebaEn = d;
-    boton.textContent = 'Parar'; boton.setAttribute('aria-pressed', 'true');
-    const lienzo = caja.querySelector('canvas'), ctx = lienzo.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
-    const W = lienzo.clientWidth, H = lienzo.clientHeight; lienzo.width = W * dpr; lienzo.height = H * dpr;
-    const est = mod.init(W, H), t0 = performance.now();
-    const ciclo = ms => { const s = (ms / 1000) % 9.4; return s < 5.2 ? s / 5.2 : s < 6.6 ? 1 : s < 8.4 ? 1 - (s - 6.6) / 1.8 : 0; };
-    const bucle = t => { if (pruebaEn !== d) return; const p = Math.min(0.999, ciclo(t - t0));
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, lienzo.width, lienzo.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      mod.draw(ctx, W, H, p, t, est); ctx.globalAlpha = 1; pruebaId = requestAnimationFrame(bucle); };
-    pruebaId = requestAnimationFrame(bucle);
+  function pararAnim() {
+    if (!sonando) return; cancelAnimationFrame(sonandoId);
+    const { boton, c, mod } = sonando; sonando = null; boton.textContent = 'Probar'; boton.setAttribute('aria-pressed', 'false'); pintarQuieta(c, mod);
+  }
+  function probarAnim(c, mod, boton) {
+    if (sonando && sonando.c === c) return pararAnim();
+    pararAnim(); sonando = { c, mod, boton }; boton.textContent = 'Parar'; boton.setAttribute('aria-pressed', 'true');
+    const { x, W, H, dpr } = lienzoDe(c), est = mod.init(W, H), t0 = performance.now() - 0.28 * 5200;
+    const bucle = t => { if (!sonando || sonando.c !== c) return;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      mod.draw(x, W, H, Math.min(0.999, ciclo(t - t0)), t, est); x.globalAlpha = 1; sonandoId = requestAnimationFrame(bucle); };
+    sonandoId = requestAnimationFrame(bucle);
+  }
+  const verQuieta = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { verQuieta.unobserve(e.target); pintarQuieta(e.target, e.target._mod); } }), { rootMargin: '200px' });
+  function estsDeItem(item, esCampana, clave) {
+    if (!esCampana) return [clave];
+    if (!item.desde || !item.hasta || item.desde > item.hasta) return Object.keys(NOM_EST);
+    const s = new Set(); for (let t = +new Date(item.desde + 'T12:00:00Z'), n = 0; t <= +new Date(item.hasta + 'T12:00:00Z') && n < 800; t += 864e5, n++) s.add(T.natural(new Date(t)));
+    return [...s];
+  }
+  const NOMBRE_SIEMPRE = { invierno: 'Poda de invierno', otono: 'Hojas al viento', primavera: 'Siega de primavera', verano: 'Piscina de verano' };
+  function tarjeta(item, id, mod, titulo, sub) {
+    const b = document.createElement('div'); b.className = 'an-tar'; b.setAttribute('role', 'button'); b.tabIndex = 0; b._item = item; b._id = id;
+    b.innerHTML = `<div class="mini"><img src="../assets/img/logo-completo.svg" alt=""><canvas aria-hidden="true"></canvas></div><span class="nom"></span><span class="tipo"></span><span class="puesta" hidden>Puesta</span>
+      <span class="acc"><button type="button" aria-pressed="false">Probar</button><a href="/animaciones/?a=${mod.id}" target="_blank" rel="noopener" title="Verla a pantalla completa">En grande</a></span>`;
+    b.querySelector('.nom').textContent = titulo; b.querySelector('.tipo').textContent = sub;
+    const c = b.querySelector('canvas'); c._mod = mod; verQuieta.observe(c);
+    b.querySelector('button').addEventListener('click', e => { e.stopPropagation(); probarAnim(c, mod, e.currentTarget); });
+    b.querySelector('a').addEventListener('click', e => e.stopPropagation());
+    const elegir = () => elegirAnim(item, id);
+    b.addEventListener('click', elegir);
+    b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); elegir(); } });
+    return b;
+  }
+  function pintarAnimaciones() {
+    pararAnim();
+    const caja = $('#an-panel'); if (!caja) return;
+    caja.classList.toggle('apagada', temp.entrada === false);
+    const filas = [...['invierno', 'primavera', 'verano', 'otono'].map(k => [temp.estaciones[k], k, false]), ...temp.campanas.map(c => [c, c.id, true])];
+    const fmt = x => x ? new Date((x.length === 5 ? '2028-' + x : x) + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : '¿?';
+    caja.replaceChildren(...filas.map(([item, clave, esCampana]) => {
+      const f = document.createElement('section'); f.className = 'an-fila';
+      f.innerHTML = '<h3><span></span><small></small></h3><div class="an-tira"></div>';
+      f.querySelector('h3 span').textContent = esCampana ? 'Campaña: ' + (item.nombre || '') : NOM_EST[clave];
+      f.querySelector('h3 small').textContent = esCampana ? `${fmt(item.desde)} a ${fmt(item.hasta)}` : `${fmt(item.inicio)} a ${fmt(item.fin)}`;
+      const ests = estsDeItem(item, esCampana, clave), tira = f.querySelector('.an-tira'), porId = id => ANIMS.find(a => a.id === id);
+      if (esCampana) { const h = porId(((item.desde && T.estacionDe(temp, new Date(item.desde + 'T12:00:00Z'))) || {}).animacion || 'invierno');
+        if (h) tira.append(tarjeta(item, '', h, 'La de la estación', 'Recomendada: ' + (NOMBRE_SIEMPRE[h.id] || h.nombre))); }
+      for (const k of ests) { const m = porId(k); if (m) tira.append(tarjeta(item, k, m, NOMBRE_SIEMPRE[k], 'La de siempre')); }
+      for (const a of ANIMS.filter(a => a.tipo !== 'De la web ahora' && encaja(a, ests))) tira.append(tarjeta(item, a.id, a, a.nombre, a.tipo + (a.estacion ? '' : ' · todo el año')));
+      // si la elegida es de otra época, se enseña también
+      const actual = item.animacion || '';
+      if (actual && ![...tira.children].some(t => t._id === actual) && porId(actual)) tira.prepend(tarjeta(item, actual, porId(actual), NOMBRE_SIEMPRE[actual] || porId(actual).nombre, 'Elegida antes (de otra época)'));
+      // las de otras épocas, a mano por si se quieren poner igualmente
+      const resto = ANIMS.filter(a => ![...tira.children].some(t => t._id === a.id) && (a.tipo !== 'De la web ahora' || true));
+      if (resto.length) { const mas = document.createElement('button'); mas.type = 'button'; mas.className = 'an-tar an-mas'; mas.textContent = `Ver las de otras épocas (${resto.length})`;
+        mas.addEventListener('click', () => { mas.remove(); for (const a of resto) tira.append(tarjeta(item, a.id, a, NOMBRE_SIEMPRE[a.id] || a.nombre, a.tipo === 'De la web ahora' ? 'La de siempre · otra época' : a.tipo + ' · ' + a.epoca)); marcarAnimaciones(); }); tira.append(mas); }
+      return f;
+    }));
+    marcarAnimaciones();
+  }
+  function marcarAnimaciones() {
+    document.querySelectorAll('.an-tar:not(.an-mas)').forEach(t => { const on = (t._item.animacion || '') === t._id; t.setAttribute('aria-pressed', on); t.querySelector('.puesta').hidden = !on; });
+  }
+  async function elegirAnim(item, id) {
+    item.animacion = id; marcarAnimaciones();
+    const d = formPorItem.get(item); if (d) { const sel = d.querySelector('[data-k="animacion"]'); sel.value = id; sel.dispatchEvent(new Event('input', { bubbles: true })); }
+    // se guarda solo esto; una campaña nueva se guarda con «Guardar temporadas»
+    try {
+      const g = await (await fetch(API + '?r=temporadas', { credentials: 'same-origin', cache: 'no-store' })).json().catch(() => ({}));
+      const v = (g && g.valor && g.valor.estaciones) ? g.valor : { entrada: temp.entrada !== false, fotoEntrada: temp.fotoEntrada || '', fotosEntrada: temp.fotosEntrada || [], estaciones: JSON.parse(JSON.stringify(temp.estaciones)), campanas: [] };
+      const k = Object.keys(temp.estaciones).find(k => temp.estaciones[k] === item);
+      if (k) { v.estaciones[k] = { ...(v.estaciones[k] || {}), animacion: id }; }
+      else { const c = (v.campanas || []).find(c => c.id === item.id); if (!c) { $('#temp-ok').textContent = 'Animación elegida. Pulsa «Guardar temporadas» para guardar la campaña.'; $('#temp-ok').hidden = false; return; } c.animacion = id; }
+      const r = await fetch(API + '?r=temporadas', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ valor: v }) });
+      if (!r.ok) throw new Error('No se pudo guardar la animación.');
+    } catch (e) { errorTemp(e); }
   }
   const opciones = (lista, actual) => lista.map(([v, t]) => `<option value="${v}"${v === actual ? ' selected' : ''}>${t}</option>`).join('');
   const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const formPorItem = new Map();
   function formulario(item, clave, esCampana) {
     const d = document.createElement('details'); d.className = 'temp';
     const reco = esCampana ? [] : T.ESTACIONES[clave].recomendado;
@@ -638,8 +733,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
         <div class="temp-2"><label>Empieza<input type="date" data-k="desde" value="${esc(item.desde)}"></label><label>Termina<input type="date" data-k="hasta" value="${esc(item.hasta)}"></label></div>`
         : `<div class="temp-2"><label>Empieza<input type="date" data-k="inicio" value="${md2date(item.inicio)}"><span class="ayuda">Solo cuentan el día y el mes: se repite cada año.</span></label><label>Termina<input type="date" data-k="fin" value="${md2date(item.fin)}"></label></div>`}
         <div class="temp-2"><label>Colores<select data-k="paleta">${opciones([...hereda, ...est4], item.paleta)}</select></label><label>Animación de entrada<select data-k="animacion">${opcionesAnim(heredaA, item.animacion, estsDe())}</select></label></div>
-        <div class="anim-botones"><button class="btn btn-sec" type="button" data-accion="probar" aria-pressed="false">Probar animación</button><a class="btn btn-sec" data-accion="completa" target="_blank" rel="noopener">Ver a pantalla completa</a><a class="btn btn-sec" href="/animaciones/" target="_blank" rel="noopener">Verlas todas</a></div>
-        <div class="anim-prueba" hidden><img class="f" src="../assets/img/real/atardecer-pc-1280.jpg?v=5n" alt=""><img class="l" src="../assets/img/logo-completo.svg" alt=""><canvas aria-hidden="true"></canvas></div>
+        <p class="ayuda" style="margin:0">Para verlas y probarlas antes de elegir, usa <a href="#entrada-caja">Entrada de la web</a>.</p>
         <p class="aviso aviso-broma" data-aviso hidden><span></span><button class="btn btn-sec" type="button" data-accion="normal">${esCampana ? 'Que herede los de la estación' : 'Poner los de ' + (NOM_EST[clave] || '').toLowerCase()}</button></p>
         <label>Qué quieres potenciar<select data-k="potenciar">${opciones(servs, item.potenciar)}</select></label>
         ${reco.length ? `<div class="temp-reco">Recomendado en ${NOM_EST[clave].toLowerCase()}: ${reco.map(k => T.SERVICIOS[k].nombre).join(', ')}.<button class="btn btn-sec" type="button" data-accion="reco">Usar lo recomendado</button></div>` : ''}
@@ -661,8 +755,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       d.querySelector('summary .punto').style.background = COLOR_EST[pal];
       avisar();
       d.querySelector('.temp-foto img').src = item.foto || '';
-      d.querySelector('[data-accion="completa"]').href = '/animaciones/?a=' + animDe();
-      if (pruebaEn === d) parar();
+      marcarAnimaciones();
       d.querySelector('[data-accion="ver"]').href = '/estaciones/?' + (esCampana ? 'campana=' + item.id : 'e=' + clave);
       pintarCalendario();
     };
@@ -722,11 +815,11 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     d.addEventListener('click', e => {
       const a = e.target.dataset.accion;
       if (a === 'reco') rellenar(reco[0]);
-      if (a === 'probar') probarAnim(d, animDe(), e.target);
       if (a === 'normal') { item.paleta = item.animacion = esCampana ? '' : clave; d.querySelector('[data-k="paleta"]').value = d.querySelector('[data-k="animacion"]').value = item.paleta; resumen(); }
       if (a === 'rellenar') rellenar(item.potenciar);
       if (a === 'borrar') { temp.campanas = temp.campanas.filter(c => c !== item); pintarTemporadas(); }
     });
+    formPorItem.set(item, d);
     resumen();
     return d;
   }
@@ -764,7 +857,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   const errorTemp = e => { $('#temp-error').textContent = mensajeError(e); $('#temp-error').hidden = false; };
   $('#entrada-btn').addEventListener('click', async () => {
     const b = $('#entrada-btn'); b.disabled = true;
-    try { await guardarSuelto({ entrada: temp.entrada === false }); pintarEntrada(); } catch (e) { errorTemp(e); }
+    try { await guardarSuelto({ entrada: temp.entrada === false }); pintarEntrada(); $('#an-panel').classList.toggle('apagada', temp.entrada === false); } catch (e) { errorTemp(e); }
     b.disabled = false;
   });
   // Foto de entrada: la de siempre, fotos de la web y las que se han subido (se pueden recuperar)
@@ -801,7 +894,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     e.target.value = '';
   });
   function pintarTemporadas() {
-    pintarEntrada(); pintarFotoEntrada();
+    pintarEntrada(); pintarFotoEntrada(); queueMicrotask(pintarAnimaciones);
     $('#temp-lista').replaceChildren(...['invierno', 'primavera', 'verano', 'otono'].map(k => formulario(temp.estaciones[k], k, false)));
     $('#camp-lista').replaceChildren(...temp.campanas.map(c => formulario(c, c.id, true)));
     if (!temp.campanas.length) $('#camp-lista').innerHTML = '<p class="ayuda">Todavía no hay campañas. Por ejemplo: «Desbroces contra incendios», del 15 de abril al 15 de junio.</p>';
