@@ -35,7 +35,7 @@ window.GIP_ANIMACIONES = (() => {
   //    nacen de los bordes; al bajar se limpia un círculo desde el logo hacia fuera mientras nieva fuerte.
   // =====================================================================================================
   const escarcha = {
-    id: 'escarcha', nombre: 'Cristal escarchado', epoca: 'Invierno (diciembre a febrero)', tipo: 'Recargada',
+    id: 'escarcha', estacion: 'invierno', frase: 'escarcha y ventisca', pista: 'Baja y desempañamos', nombre: 'Cristal escarchado', epoca: 'Invierno (diciembre a febrero)', tipo: 'Recargada',
     desc: 'La pantalla amanece helada: helechos de hielo crecen desde los bordes y nieva con viento. Al bajar se desempaña un círculo desde el logo, como si limpiaras el cristal con la mano.',
     init(W, H) {
       const az = azarCon(11);
@@ -101,7 +101,7 @@ window.GIP_ANIMACIONES = (() => {
   // =====================================================================================================
   const OTONO = [['#B5541F', '#C9692E'], ['#C98B2A', '#DBA23D'], ['#8E3B1C', '#A44A26'], ['#D9A441', '#E7BB5A'], ['#6E4A22', '#82592B'], ['#A8652B', '#BD783A']];
   const remolino = {
-    id: 'remolino', nombre: 'Remolino de hojas', epoca: 'Otoño (septiembre a noviembre)', tipo: 'Recargada',
+    id: 'remolino', estacion: 'otono', frase: 'hojas en remolino', pista: 'Baja y soplamos las hojas', nombre: 'Remolino de hojas', epoca: 'Otoño (septiembre a noviembre)', tipo: 'Recargada',
     desc: 'La entrada está cubierta de hojas de todos los ocres. Al bajar se levanta un remolino que las hace girar, las aprieta en espiral y se las lleva por la esquina, como la sopladora.',
     init(W, H) {
       const az = azarCon(23), n = W < 520 ? 420 : 820;
@@ -136,7 +136,7 @@ window.GIP_ANIMACIONES = (() => {
   // =====================================================================================================
   const FLORES = [['#E0413A', '#2A1A14'], ['#F2F0E6', '#E8B730'], ['#8F6CC7', '#5B3F8F'], ['#F2577C', '#F7D35A'], ['#F0A93B', '#9C4B1C']];
   const pradera = {
-    id: 'pradera', nombre: 'Pradera en flor', epoca: 'Primavera (marzo a mayo)', tipo: 'Recargada',
+    id: 'pradera', estacion: 'primavera', frase: 'una pradera en flor', pista: 'Baja y segamos', nombre: 'Pradera en flor', epoca: 'Primavera (marzo a mayo)', tipo: 'Recargada',
     desc: 'Hierba alta llena de amapolas, margaritas y lavanda, con mariposas y abejas. Al bajar pasa la segadora de izquierda a derecha, deja el césped a rayas y los pétalos salen volando con el aire.',
     init(W, H) {
       const az = azarCon(37), m = W < 520;
@@ -199,7 +199,7 @@ window.GIP_ANIMACIONES = (() => {
   //    de gotas, sale un arcoíris y la tierra se vuelve verde. Al final se cierran y queda limpio.
   // =====================================================================================================
   const aspersores = {
-    id: 'aspersores', nombre: 'Riego de verano', epoca: 'Verano (junio a agosto)', tipo: 'Recargada',
+    id: 'aspersores', estacion: 'verano', frase: 'los aspersores', pista: 'Baja y regamos', nombre: 'Riego de verano', epoca: 'Verano (junio a agosto)', tipo: 'Recargada',
     desc: 'La parcela está seca y amarilla bajo el sol. Al bajar se encienden tres aspersores: los chorros barren el aire, la tierra se vuelve verde a su alrededor y aparece un arcoíris. Luego se cierran y queda todo limpio.',
     init(W, H) {
       const az = azarCon(51), m = W < 520;
@@ -245,7 +245,7 @@ window.GIP_ANIMACIONES = (() => {
   //    marca del corte y la punta cae girando. Nada más.
   // =====================================================================================================
   const corte = {
-    id: 'corte', nombre: 'Un corte limpio', epoca: 'Invierno, para la campaña de poda', tipo: 'Minimalista',
+    id: 'corte', estacion: 'invierno', frase: 'una rama de poda', pista: 'Baja y podamos', nombre: 'Un corte limpio', epoca: 'Invierno, para la campaña de poda', tipo: 'Minimalista',
     desc: 'Una sola rama dibujada a línea fina entra desde el lado. Al bajar aparece la marca del corte, la punta se separa y cae girando despacio. Tres copos y mucho aire.',
     init(W, H) {
       const az = azarCon(5), s = Math.min(W, H);
@@ -282,7 +282,7 @@ window.GIP_ANIMACIONES = (() => {
   //    de puntos; se posa bajo el logo y se apaga.
   // =====================================================================================================
   const unaHoja = {
-    id: 'una-hoja', nombre: 'La última hoja', epoca: 'Otoño, para recogida de hojas', tipo: 'Minimalista',
+    id: 'una-hoja', estacion: 'otono', frase: 'una hoja de otoño', pista: 'Baja despacio', nombre: 'La última hoja', epoca: 'Otoño, para recogida de hojas', tipo: 'Minimalista',
     desc: 'Una sola hoja de plátano, grande y con todas sus venas, baja meciéndose de un lado a otro y deja un rastro de puntos. Se posa bajo el logo y se apaga.',
     init() { return {}; },
     draw(ctx, W, H, p, t) {
@@ -329,7 +329,7 @@ window.GIP_ANIMACIONES = (() => {
   //    dibujo que deja la segadora en un césped bien cuidado, y se recogen.
   // =====================================================================================================
   const rayas = {
-    id: 'rayas', nombre: 'Rayas de siega', epoca: 'Primavera, para césped y jardines', tipo: 'Minimalista',
+    id: 'rayas', estacion: 'primavera', frase: 'las rayas de siega', pista: 'Baja y segamos', nombre: 'Rayas de siega', epoca: 'Primavera, para césped y jardines', tipo: 'Minimalista',
     desc: 'Líneas finas en dos verdes se trazan en diagonal, una detrás de otra, como el dibujo que deja la segadora en un césped bien cuidado. Al terminar se recogen hacia un lado y queda el logo.',
     init() { return {}; },
     draw(ctx, W, H, p) {
@@ -354,7 +354,7 @@ window.GIP_ANIMACIONES = (() => {
   //    abren hasta los bordes de la pantalla.
   // =====================================================================================================
   const gota = {
-    id: 'gota', nombre: 'Una gota en la piscina', epoca: 'Verano, para piscinas', tipo: 'Minimalista',
+    id: 'gota', estacion: 'verano', frase: 'la gota en la piscina', pista: 'Baja y la piscina, lista', nombre: 'Una gota en la piscina', epoca: 'Verano, para piscinas', tipo: 'Minimalista',
     desc: 'Cae una sola gota y toca el agua justo debajo del logo. Salen ondas finas, cada una un poco más tarde, que se abren hasta los bordes y se desvanecen.',
     init() { return {}; },
     draw(ctx, W, H, p, t) {
@@ -376,5 +376,224 @@ window.GIP_ANIMACIONES = (() => {
     }
   };
 
-  return [escarcha, remolino, pradera, aspersores, corte, unaHoja, rayas, gota];
+  // =====================================================================================================
+  // 9. CHISPAS DE CHIMENEA — invierno (leña), recargada. Brasas y chispas suben desde una fila de troncos,
+  //    con humo que se enrosca; al bajar el aire las arrastra hacia arriba y los troncos se apagan.
+  // =====================================================================================================
+  const chispas = {
+    id: 'chispas', estacion: 'invierno', frase: 'brasas y chispas', pista: 'Baja y echamos leña', nombre: 'Chispas de chimenea', epoca: 'Invierno, para leña a domicilio', tipo: 'Recargada',
+    desc: 'Una fila de troncos de olivo y encina ardiendo abajo, con cientos de chispas que suben, brasas que laten y humo que se enrosca. Al bajar el aire tira de todo hacia arriba y se queda la pantalla limpia y templada.',
+    init(W, H) {
+      const az = azarCon(61), m = W < 520;
+      const nt = m ? 7 : 13, troncos = Array.from({ length: nt }, (_, i) => ({ x: (i + 0.5) / nt * W + (az() - 0.5) * 30, r: H * (0.05 + az() * 0.035), l: W * (0.09 + az() * 0.05), g: (az() - 0.5) * 0.5, a: az() }));
+      const chis = Array.from({ length: m ? 220 : 480 }, () => ({ x: az(), f: az(), v: 0.4 + az() * 0.9, r: 0.8 + az() * 2.4, o: az() * TAU, c: az() }));
+      const humo = Array.from({ length: 18 }, () => ({ x: az(), f: az(), r: 24 + az() * 50, o: az() * TAU }));
+      return { troncos, chis, humo };
+    },
+    draw(ctx, W, H, p, t, e) {
+      const fuera = 1 - suave(0.8, 0.97, p), tira = suave(0.15, 0.8, p), base = H * 0.93;
+      // resplandor del fuego sobre la parte baja
+      const g = ctx.createLinearGradient(0, H, 0, H * 0.45); g.addColorStop(0, rgba('#E8742A', 0.42 * fuera * (1 - tira * 0.7))); g.addColorStop(1, rgba('#E8742A', 0));
+      ctx.fillStyle = g; ctx.fillRect(0, H * 0.45, W, H * 0.55);
+      // humo
+      for (const h of e.humo) { const vida = (h.f + t / 9000) % 1, y = base - vida * H * (1.1 + tira), x = h.x * W + Math.sin(t / 2200 + h.o + vida * 4) * 50;
+        ctx.globalAlpha = 0.08 * (1 - vida) * (1 - vida) * fuera; ctx.fillStyle = '#9A948E'; ctx.beginPath(); ctx.arc(x, y, h.r * (0.6 + vida), 0, TAU); ctx.fill(); }
+      // troncos con la corteza, la cara cortada con anillos y la brasa
+      for (const tr of e.troncos) {
+        const y = base + tira * H * 0.25; ctx.save(); ctx.translate(tr.x, y); ctx.rotate(tr.g); ctx.globalAlpha = fuera;
+        ctx.fillStyle = '#4B3A2E'; ctx.beginPath(); ctx.roundRect(-tr.l / 2, -tr.r, tr.l, tr.r * 2, tr.r); ctx.fill();
+        ctx.strokeStyle = rgba('#2E241C', 0.6); ctx.lineWidth = 1.2; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(-tr.l / 2 + tr.r, i * tr.r * 0.35); ctx.lineTo(tr.l / 2 - tr.r, i * tr.r * 0.35 + 2); ctx.stroke(); }
+        ctx.fillStyle = '#C99A62'; ctx.beginPath(); ctx.ellipse(tr.l / 2 - tr.r * 0.2, 0, tr.r * 0.55, tr.r * 0.95, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = rgba('#8A5A2E', 0.7); for (const k of [0.3, 0.55, 0.8]) { ctx.beginPath(); ctx.ellipse(tr.l / 2 - tr.r * 0.2, 0, tr.r * 0.55 * k, tr.r * 0.95 * k, 0, 0, TAU); ctx.stroke(); }
+        const lat = 0.55 + 0.45 * Math.sin(t / 260 + tr.a * 9); ctx.fillStyle = rgba('#F08A2C', 0.55 * lat * (1 - tira)); ctx.beginPath(); ctx.ellipse(-tr.l * 0.1, -tr.r * 0.7, tr.l * 0.3, tr.r * 0.4, 0, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      // llamas: lenguas que suben y bajan entre los troncos
+      for (let i = 0; i < 18; i++) { const x = (i + 0.5) / 18 * W, alto = H * (0.08 + 0.06 * Math.sin(t / 180 + i * 1.7)) * (1 - tira);
+        if (alto < 2) continue; ctx.globalAlpha = 0.8 * fuera;
+        for (const [c, k] of [['#E8742A', 1], ['#F6B93B', 0.65], ['#FBE5B5', 0.3]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - 16 * k, base - 6); ctx.quadraticCurveTo(x - 10 * k, base - alto * k * 0.6, x + Math.sin(t / 150 + i) * 6, base - alto * k); ctx.quadraticCurveTo(x + 10 * k, base - alto * k * 0.6, x + 16 * k, base - 6); ctx.fill(); } }
+      // chispas
+      for (const c of e.chis) { const vida = (c.f + t / 4200 * c.v * (1 + tira * 2)) % 1, y = base - vida * H * 1.05, x = c.x * W + Math.sin(t / 600 + c.o + vida * 6) * 26 + tira * vida * W * 0.2;
+        const brillo = 0.6 + 0.4 * Math.sin(t / 90 + c.o); ctx.globalAlpha = (1 - vida) * brillo * fuera; ctx.fillStyle = c.c < 0.5 ? '#F6B93B' : c.c < 0.85 ? '#F08A2C' : '#FBE5B5';
+        ctx.beginPath(); ctx.arc(x, y, c.r * (1 - vida * 0.5), 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  // =====================================================================================================
+  // 10. DESBROCE — final de primavera (campaña contra incendios), recargada. Pasto alto y seco con espigas
+  //     tapa la pantalla y tiembla con el calor; pasa la desbrozadora en diagonal y vuela la paja.
+  // =====================================================================================================
+  const desbroce = {
+    id: 'desbroce', estacion: 'primavera', frase: 'pasto seco', pista: 'Baja y desbrozamos', nombre: 'Desbroce contra incendios', epoca: 'Mayo y junio, campaña contra incendios', tipo: 'Recargada',
+    desc: 'Pasto alto, seco y lleno de espigas tapa la pantalla y tiembla con el calor. Al bajar pasa la desbrozadora en diagonal, la paja sale volando y detrás queda la parcela rapada y segura.',
+    init(W, H) {
+      const az = azarCon(71), m = W < 520;
+      const tallos = Array.from({ length: m ? 800 : 1600 }, () => ({ x: az() * (W + 200) - 100, b: H * (0.9 + az() * 0.14), l: H * (0.3 + Math.pow(az(), 0.7) * 0.6), c: az(), w: 1 + az() * 1.8, v: az() * TAU, esp: az() < 0.35 })).sort((a, b) => a.b - b.b);
+      const paja = Array.from({ length: m ? 160 : 320 }, () => ({ f: az(), a: az() * TAU, s: 0.5 + az(), l: 6 + az() * 14 }));
+      return { tallos, paja };
+    },
+    draw(ctx, W, H, p, t, e) {
+      const fuera = 1 - suave(0.82, 0.97, p), k = suave(0.05, 0.78, p);
+      // la línea de corte avanza en diagonal (de abajo a la izquierda hacia arriba a la derecha)
+      const d = mezcla(-0.25, 1.35, k) * (W + H);
+      const cortado = (x, y) => x + (H - y) < d;
+      ctx.fillStyle = rgba('#B99A5A', 0.35 * fuera); ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(Math.min(d, W + H), H); ctx.lineTo(Math.min(d, W + H) - H, 0); ctx.lineTo(0, 0); ctx.closePath();
+      ctx.save(); ctx.clip(); ctx.fillRect(0, H * 0.85, W, H * 0.15); ctx.restore();
+      const calor = Math.sin(t / 700) * 0.06;
+      for (const s of e.tallos) {
+        if (cortado(s.x, s.b - s.l * 0.3)) { ctx.globalAlpha = 0.7 * fuera; ctx.strokeStyle = '#A07F45'; ctx.lineWidth = s.w; ctx.beginPath(); ctx.moveTo(s.x, s.b); ctx.lineTo(s.x + 1, s.b - H * 0.035); ctx.stroke(); continue; }
+        const dob = (calor + Math.sin(t / 1100 + s.v) * 0.05) * s.l, tx = s.x + dob, ty = s.b - s.l;
+        ctx.globalAlpha = 0.95 * fuera; ctx.strokeStyle = ['#C9A55A', '#D8B86A', '#B38E46', '#E2C67E', '#A9853F'][s.c * 5 | 0]; ctx.lineWidth = s.w;
+        ctx.beginPath(); ctx.moveTo(s.x, s.b); ctx.quadraticCurveTo(s.x + dob * 0.2, s.b - s.l * 0.6, tx, ty); ctx.stroke();
+        if (s.esp) { ctx.fillStyle = '#B38E46'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(tx - dob * 0.02 * i, ty + i * 5, 2.2, 4, 0.3 * (i % 2 ? 1 : -1), 0, TAU); ctx.fill(); } }
+      }
+      // la desbrozadora: el filo del corte con paja volando
+      if (k > 0 && k < 1) {
+        ctx.globalAlpha = 0.9 * fuera;
+        for (const q of e.paja) { const vida = (q.f + t / 900) % 1, bx = d - H + (1 - q.f) * H, by = q.f * H;
+          const x = bx + Math.cos(q.a) * vida * 120 * q.s + 30, y = by - vida * 90 * q.s + vida * vida * 140;
+          ctx.save(); ctx.translate(x, y); ctx.rotate(q.a + vida * 8); ctx.strokeStyle = '#D8B86A'; ctx.lineWidth = 1.6; ctx.globalAlpha = (1 - vida) * fuera;
+          ctx.beginPath(); ctx.moveTo(-q.l / 2, 0); ctx.lineTo(q.l / 2, 0); ctx.stroke(); ctx.restore(); }
+      }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  // =====================================================================================================
+  // 11. SETO ASILVESTRADO — primavera y verano (setos), recargada. Un seto enorme y sin cuidar, hecho de miles
+  //     de hojitas, tapa la pantalla; el cortasetos lo va recortando hasta dejar una franja recta y perfilada.
+  // =====================================================================================================
+  const seto = {
+    id: 'seto', estacion: 'verano', frase: 'el seto sin recortar', pista: 'Baja y perfilamos el seto', nombre: 'Seto asilvestrado', epoca: 'Primavera y verano, para setos', tipo: 'Recargada',
+    desc: 'Un seto de ciprés enorme y sin cuidar, hecho de miles de hojitas en varios verdes, tapa la pantalla. Al bajar el cortasetos baja de arriba abajo, caen los recortes y queda una franja recta y perfilada al pie del logo.',
+    init(W, H) {
+      const az = azarCon(83), m = W < 520, n = m ? 2600 : 5200;
+      const hojas = Array.from({ length: n }, () => { const x = az() * W, y = Math.pow(az(), 0.8) * H; return { x, y, r: 3 + az() * 6, g: az() * TAU, c: az(), z: az() }; }).sort((a, b) => a.z - b.z);
+      return { hojas };
+    },
+    draw(ctx, W, H, p, t, e) {
+      const fuera = 1 - suave(0.86, 0.98, p), k = suave(0.05, 0.75, p);
+      const tope = mezcla(-0.05, 0.82, k) * H;   // hasta aquí ya está recortado
+      const VERDES = ['#1F5A33', '#2C6B40', '#2E7D3A', '#3F8F4A', '#4C9A3A', '#17452A'];
+      // el seto perfilado: franja recta abajo
+      const pie = H * 0.86;
+      ctx.globalAlpha = fuera; ctx.fillStyle = '#245E36'; ctx.fillRect(0, Math.max(pie, tope), W, H);
+      ctx.fillStyle = '#2E7D3A'; ctx.fillRect(0, Math.max(pie, tope), W, 4);
+      for (const h of e.hojas) {
+        if (h.y < tope && h.y < pie) {
+          // recorte que cae
+          const cae = (tope - h.y) / H; if (cae > 0.6) continue;
+          const y = h.y + cae * cae * H * 2.2, x = h.x + Math.sin(h.g + cae * 9) * 20 * cae;
+          ctx.globalAlpha = (1 - cae / 0.6) * fuera; ctx.fillStyle = VERDES[h.c * 6 | 0];
+          ctx.beginPath(); ctx.ellipse(x, y, h.r, h.r * 0.5, h.g + cae * 6, 0, TAU); ctx.fill(); continue;
+        }
+        if (h.y > pie && tope < pie) continue;
+        const mov = Math.sin(t / 1300 + h.g) * 1.5 * h.z;
+        ctx.globalAlpha = (0.85 + h.z * 0.15) * fuera; ctx.fillStyle = VERDES[h.c * 6 | 0];
+        ctx.beginPath(); ctx.ellipse(h.x + mov, h.y, h.r, h.r * 0.5, h.g, 0, TAU); ctx.fill();
+      }
+      // el cortasetos: una barra con dientes que baja
+      if (k > 0 && k < 1) { ctx.globalAlpha = fuera; const y = Math.min(tope, pie); ctx.fillStyle = '#4A5A4C'; ctx.fillRect(0, y - 3, W, 6);
+        ctx.fillStyle = '#C9D2C2'; for (let x = (t / 8) % 14; x < W; x += 14) ctx.fillRect(x, y - 7, 5, 4); }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  // =====================================================================================================
+  // 12. UN MOSQUITO — verano (antimosquitos), minimalista. Un mosquito dibujado a línea revolotea dejando una
+  //     estela de puntos; al bajar lo rodea un círculo fino, se cierra y desaparece.
+  // =====================================================================================================
+  const mosquito = {
+    id: 'mosquito', estacion: 'verano', frase: 'el mosquito', pista: 'Baja y adiós mosquitos', nombre: 'Ni un mosquito', epoca: 'Verano, para el tratamiento antimosquitos', tipo: 'Minimalista',
+    desc: 'Un mosquito dibujado a línea fina revolotea alrededor del logo y deja una estela de puntos. Al bajar lo rodea un círculo, el círculo se cierra y el mosquito desaparece.',
+    init() { return {}; },
+    draw(ctx, W, H, p, t) {
+      const fuera = 1 - suave(0.86, 0.98, p), cerca = suave(0.25, 0.55, p), cierra = suave(0.55, 0.75, p), s = Math.max(1, W / 600);
+      const pos = tt => [W * 0.5 + Math.sin(tt / 900) * W * 0.32 + Math.sin(tt / 230) * 18, H * 0.45 + Math.sin(tt / 1300 + 1) * H * 0.28 + Math.cos(tt / 170) * 12];
+      const ta = t * (1 - cerca * 0.85);
+      ctx.fillStyle = rgba('#6A5242', 0.5 * fuera);
+      for (let i = 1; i < 40; i++) { const [x, y] = pos(ta - i * 45); ctx.globalAlpha = (1 - i / 40) * 0.5 * fuera * (1 - cierra); ctx.beginPath(); ctx.arc(x, y, 1.3, 0, TAU); ctx.fill(); }
+      const [x, y] = pos(ta);
+      if (cierra < 1) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s * (1 - cierra), s * (1 - cierra)); ctx.globalAlpha = fuera; ctx.strokeStyle = '#2E1A12'; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.ellipse(0, 0, 9, 2.4, -0.3, 0, TAU); ctx.stroke(); // cuerpo
+        ctx.beginPath(); ctx.moveTo(-8, 2.5); ctx.lineTo(-17, 4); ctx.stroke(); // trompa
+        for (const [a, b] of [[-0.3, 1], [0.2, 1], [0.7, 1]]) { ctx.beginPath(); ctx.moveTo(-2 + a * 8, 1.5); ctx.lineTo(-6 + a * 14, 12 * b); ctx.lineTo(-9 + a * 14, 16); ctx.stroke(); }
+        const al = Math.sin(t / 25) * 0.5; ctx.fillStyle = rgba('#8FC6E6', 0.35); ctx.strokeStyle = rgba('#2E1A12', 0.6);
+        ctx.beginPath(); ctx.ellipse(1, -6, 9, 3.4, -0.9 + al, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      if (cerca > 0) { const r = mezcla(Math.min(W, H) * 0.3, 4, cierra), a1 = cerca * TAU;
+        ctx.globalAlpha = fuera * (1 - suave(0.72, 0.8, p)); ctx.strokeStyle = '#B5482A'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + a1); ctx.stroke(); }
+      // destello al cerrarse
+      const zas = suave(0.72, 0.76, p) * (1 - suave(0.76, 0.86, p));
+      if (zas > 0) { ctx.globalAlpha = zas * fuera; ctx.strokeStyle = '#F6B93B'; ctx.lineWidth = 2;
+        for (let i = 0; i < 8; i++) { const a = i * TAU / 8; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); ctx.lineTo(x + Math.cos(a) * 22, y + Math.sin(a) * 22); ctx.stroke(); } }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  // =====================================================================================================
+  // 13. LADRILLO A LADRILLO — todo el año (obras y reparaciones), minimalista. Se dibujan los ladrillos de un
+  //     muro bajo, uno a uno, a línea fina, con la llana dejando la junta; luego el muro se aclara.
+  // =====================================================================================================
+  const muro = {
+    id: 'muro', estacion: '', frase: 'el muro', pista: 'Baja y levantamos el muro', nombre: 'Ladrillo a ladrillo', epoca: 'Todo el año, para obras y reparaciones', tipo: 'Minimalista',
+    desc: 'Debajo del logo se levanta un muro bajo, ladrillo a ladrillo, dibujado a línea fina y con la junta marcada. Cuando está acabado se rellena de color barro un instante y se desvanece.',
+    init(W, H) { return {}; },
+    draw(ctx, W, H, p) {
+      const fuera = 1 - suave(0.86, 0.98, p), lw = Math.min(W * 0.8, 820), bw = lw / 9, bh = bw * 0.4, x0 = (W - lw) / 2, y0 = H - 6;
+      const filas = 4, total = filas * 9, hechos = suave(0, 0.62, p) * total, color = suave(0.6, 0.72, p) * (1 - suave(0.78, 0.9, p));
+      ctx.lineJoin = 'round';
+      for (let i = 0; i < total; i++) {
+        const f = (i / 9) | 0, c = i % 9, desp = f % 2 ? bw / 2 : 0, x = x0 + c * bw + desp - (f % 2 ? bw / 2 : 0) * (c === 0 ? 0 : 0), y = y0 - (f + 1) * bh;
+        const k = Math.min(1, Math.max(0, hechos - i)); if (k <= 0) continue;
+        const w = (f % 2 && c === 0) ? bw / 2 : bw, xx = f % 2 ? (c === 0 ? x0 : x0 + c * bw - bw / 2) : x0 + c * bw;
+        ctx.globalAlpha = fuera;
+        if (color > 0) { ctx.fillStyle = rgba(i % 3 ? '#B5482A' : '#C45634', 0.75 * color); ctx.fillRect(xx + 2, y + 2, w - 4, bh - 4); }
+        ctx.strokeStyle = '#6A5242'; ctx.lineWidth = 1.6;
+        // el ladrillo se dibuja: primero arriba, luego los lados y la base
+        ctx.beginPath(); ctx.moveTo(xx + 2, y + 2); ctx.lineTo(xx + 2 + (w - 4) * Math.min(1, k * 2), y + 2);
+        if (k > 0.5) { const q = (k - 0.5) * 2; ctx.moveTo(xx + w - 2, y + 2); ctx.lineTo(xx + w - 2, y + 2 + (bh - 4) * q); ctx.moveTo(xx + 2, y + 2); ctx.lineTo(xx + 2, y + 2 + (bh - 4) * q);
+          if (q >= 1) { ctx.moveTo(xx + 2, y + bh - 2); ctx.lineTo(xx + w - 2, y + bh - 2); } }
+        ctx.stroke();
+        if (f % 2 && c === 8) { /* medio ladrillo al final de las filas impares */ const xe = x0 + 9 * bw - bw / 2; ctx.beginPath(); ctx.rect(xe + 2, y + 2, bw / 2 - 4, bh - 4); if (color > 0) ctx.fill(); ctx.stroke(); }
+      }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  // =====================================================================================================
+  // 14. BROTE — primavera (adecuación de jardines), minimalista. Un tallo crece desde abajo, abre dos hojas,
+  //     un botón se hincha y se abre una flor; luego todo se recoge.
+  // =====================================================================================================
+  const brote = {
+    id: 'brote', estacion: 'primavera', frase: 'el brote', pista: 'Baja y plantamos', nombre: 'El primer brote', epoca: 'Primavera, para jardines nuevos y plantaciones', tipo: 'Minimalista',
+    desc: 'Desde el borde de abajo crece un tallo fino, se abren dos hojas, se hincha un botón y se abre una flor de cinco pétalos justo al lado del logo. Luego se recoge despacio.',
+    init() { return {}; },
+    draw(ctx, W, H, p, t) {
+      const fuera = 1 - suave(0.86, 0.98, p), crece = suave(0, 0.35, p), hojas = suave(0.25, 0.45, p), flor = suave(0.42, 0.66, p), s = Math.min(W, H);
+      const bx = W * 0.72, by = H, alto = s * 0.62 * crece, mec = Math.sin(t / 1600) * 8;
+      const punto = k => [bx + Math.sin(k * 3) * s * 0.03 + mec * k, by - alto * k];
+      ctx.globalAlpha = fuera; ctx.strokeStyle = '#2E7D3A'; ctx.lineWidth = Math.max(2.5, s / 180); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(bx, by); for (let k = 0.05; k <= 1.001; k += 0.05) ctx.lineTo(...punto(k)); ctx.stroke();
+      // dos hojas que se despliegan
+      for (const [k, lado] of [[0.42, 1], [0.6, -1]]) { if (hojas <= 0) break; const [x, y] = punto(k), L = s * 0.11 * hojas;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(lado * (0.9 - hojas * 0.35) - Math.PI / 2 * 0); ctx.scale(lado, 1);
+        ctx.fillStyle = '#5BAE66'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(L * 0.5, -L * 0.45, L, -L * 0.1); ctx.quadraticCurveTo(L * 0.5, L * 0.25, 0, 0); ctx.fill();
+        ctx.strokeStyle = '#2E7D3A'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L * 0.9, -L * 0.1); ctx.stroke(); ctx.restore(); }
+      // botón y flor
+      if (crece > 0.95) { const [x, y] = punto(1);
+        if (flor < 0.15) { ctx.fillStyle = '#2E7D3A'; ctx.beginPath(); ctx.ellipse(x, y - 6, 6, 10 * (0.6 + flor * 3), 0, 0, TAU); ctx.fill(); }
+        else { const r = s * 0.05 * flor;
+          for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5 + t / 8000; ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+            ctx.fillStyle = i % 2 ? '#F2577C' : '#F37D9A'; ctx.beginPath(); ctx.ellipse(r * 0.95, 0, r, r * 0.6, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+          ctx.fillStyle = '#F6B93B'; ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, TAU); ctx.fill();
+          ctx.fillStyle = '#E39A1F'; for (let i = 0; i < 8; i++) { const a = i * TAU / 8; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.22, y + Math.sin(a) * r * 0.22, 1.3, 0, TAU); ctx.fill(); } } }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  return [escarcha, remolino, pradera, aspersores, chispas, desbroce, seto, corte, unaHoja, rayas, gota, mosquito, muro, brote];
 })();

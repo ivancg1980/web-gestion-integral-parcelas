@@ -73,7 +73,7 @@
   }
   function ponerPista() {
     const p = intro && intro.querySelector('.intro-pista');
-    if (p && p.firstChild && p.firstChild.nodeType === 3) p.firstChild.nodeValue = PISTA[anim];
+    if (p && p.firstChild && p.firstChild.nodeType === 3) p.firstChild.nodeValue = PISTA[anim] || ((window.GIP_ANIMACIONES || []).find(a => a.id === anim) || {}).pista || 'Baja y lo dejamos limpio';
   }
   aplicar();
   // La configuración que se guarda en el panel
@@ -347,10 +347,18 @@
   }
 
   const MODOS = { invierno: [crearInvierno, dibujarInvierno], otono: [crearOtono, dibujarOtono], primavera: [crearPrimavera, dibujarPrimavera], verano: [crearVerano, dibujarVerano] };
-  function crear() { semilla = 7; extra = {}; MODOS[anim][0](); }
+  // Las animaciones nuevas (animaciones-nuevas.js) van por módulo; las 4 de siempre, por MODOS
+  let modulo = null, estadoMod = null;
+  function crear() {
+    modulo = MODOS[anim] ? null : (window.GIP_ANIMACIONES || []).find(a => a.id === anim) || null;
+    if (!modulo && !MODOS[anim]) anim = 'invierno';
+    if (modulo) { estadoMod = modulo.init(W, H); return; }
+    semilla = 7; extra = {}; MODOS[anim][0]();
+  }
   function dibujar(p, t) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    MODOS[anim][1](p, t); ctx.globalAlpha = 1;
+    if (modulo) modulo.draw(ctx, W, H, p, t, estadoMod); else MODOS[anim][1](p, t);
+    ctx.globalAlpha = 1;
   }
 
   // ---------------------------------------------------------------- scroll (igual que la entrada de siempre)

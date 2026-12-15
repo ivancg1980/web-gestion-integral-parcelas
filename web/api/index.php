@@ -271,7 +271,8 @@ switch ($r) {
             $def = $hereda ? '' : 'invierno';
             return [
                 'paleta' => in_array($e['paleta'] ?? '', $EST, true) ? $e['paleta'] : $def,
-                'animacion' => in_array($e['animacion'] ?? '', $EST, true) ? $e['animacion'] : $def,
+                // las 4 de siempre o una de las animaciones nuevas (id corto en minúsculas)
+                'animacion' => is_string($e['animacion'] ?? null) && preg_match('/^[a-z][a-z0-9-]{1,30}$/', $e['animacion']) ? $e['animacion'] : $def,
                 'mostrar' => !empty($e['mostrar']),
                 'potenciar' => in_array($e['potenciar'] ?? '', $SERV, true) ? $e['potenciar'] : 'poda',
                 'titulo' => texto($e['titulo'] ?? '', 90), 'texto' => texto($e['texto'] ?? '', 320),

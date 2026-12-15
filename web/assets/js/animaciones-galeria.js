@@ -7,7 +7,7 @@
   const foto = '<img class="foto" src="../assets/img/real/atardecer-pc-1280.jpg?v=5n" alt="" width="1280" height="800">';
   const logo = '<div class="logo"><img src="../assets/img/logo-completo.svg" alt="" width="654" height="390"></div>';
   function escena(el, a) {
-    const ep = Object.keys(COLORES).find(k => a.epoca.startsWith(k)) || 'Invierno', c = COLORES[ep];
+    const ep = { invierno: 'Invierno', otono: 'Otoño', primavera: 'Primavera', verano: 'Verano' }[a.estacion], c = COLORES[ep] || ['#F4F8EC', '#ECEFD8', '#E3F4B8'];
     el.style.setProperty('--c-fondo', c[0]); el.style.setProperty('--c-logo', c[1]); el.style.setProperty('--c-etq', c[2]);
     el.innerHTML = foto + '<div class="velo"></div>' + logo + '<canvas aria-hidden="true"></canvas>';
     const lienzo = el.querySelector('canvas'), ctx = lienzo.getContext('2d');
