@@ -71,3 +71,5 @@
 html[data-entrada="no"] .intro{height:100vh!important;height:100svh!important;--p:1}
 html[data-entrada="no"] .intro-fijo{position:relative!important;top:0!important;height:100%!important}
 html[data-entrada="no"] .intro canvas,html[data-entrada="no"] .intro-pista{display:none!important}
+/* Foto de entrada elegida en el panel: centrada */
+.intro.con-fondo .intro-fondo.foto-propia{object-position:50% 50%!important;transform-origin:50% 50%!important}

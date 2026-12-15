@@ -249,6 +249,8 @@ switch ($r) {
         header('Content-Type: application/javascript; charset=utf-8');
         header('Cache-Control: no-cache');
         echo 'document.documentElement.dataset.entrada=' . ($on ? '"si"' : '"no"') . ';';
+        $fe = $a['temporadas']['fotoEntrada'] ?? '';
+        if (is_string($fe) && $fe !== '') echo 'window.GIP_FOTO_ENTRADA=' . json_encode($fe, JSON_UNESCAPED_SLASHES) . ';';
         exit;
 
     case 'temporadas':
@@ -276,7 +278,9 @@ switch ($r) {
                 'foto' => $foto($e['foto'] ?? ''), 'mensaje' => texto($e['mensaje'] ?? '', 400),
             ];
         };
-        $v = ['entrada' => !array_key_exists('entrada', $d) || !empty($d['entrada']), 'estaciones' => [], 'campanas' => []];
+        // Foto de entrada ('' = la de siempre) y las que se han subido, para poder volver a ellas
+        $subidas = array_values(array_unique(array_filter(array_map($foto, array_slice((array) ($d['fotosEntrada'] ?? []), 0, 40)), fn($x) => str_starts_with($x, '/datos/subidas/'))));
+        $v = ['entrada' => !array_key_exists('entrada', $d) || !empty($d['entrada']), 'fotoEntrada' => $foto($d['fotoEntrada'] ?? ''), 'fotosEntrada' => $subidas, 'estaciones' => [], 'campanas' => []];
         foreach ($EST as $k) {
             $e = (array) ($d['estaciones'][$k] ?? []);
             $md = fn($x, $def) => is_string($x) && preg_match('/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $x) ? $x : $def;
