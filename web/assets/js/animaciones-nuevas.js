@@ -425,7 +425,7 @@ window.GIP_ANIMACIONES = (() => {
   //     tapa la pantalla y tiembla con el calor; pasa la desbrozadora en diagonal y vuela la paja.
   // =====================================================================================================
   const desbroce = {
-    id: 'desbroce', estacion: 'primavera', frase: 'pasto seco', pista: 'Baja y desbrozamos', nombre: 'Desbroce contra incendios', epoca: 'Mayo y junio, campaña contra incendios', tipo: 'Recargada',
+    id: 'desbroce', estacion: 'primavera', tambien: ['verano'], frase: 'pasto seco', pista: 'Baja y desbrozamos', nombre: 'Desbroce contra incendios', epoca: 'Mayo y junio, campaña contra incendios', tipo: 'Recargada',
     desc: 'Pasto alto, seco y lleno de espigas tapa la pantalla y tiembla con el calor. Al bajar pasa la desbrozadora en diagonal, la paja sale volando y detrás queda la parcela rapada y segura.',
     init(W, H) {
       const az = azarCon(71), m = W < 520;
@@ -465,7 +465,7 @@ window.GIP_ANIMACIONES = (() => {
   //     de hojitas, tapa la pantalla; el cortasetos lo va recortando hasta dejar una franja recta y perfilada.
   // =====================================================================================================
   const seto = {
-    id: 'seto', estacion: 'verano', frase: 'el seto sin recortar', pista: 'Baja y perfilamos el seto', nombre: 'Seto asilvestrado', epoca: 'Primavera y verano, para setos', tipo: 'Recargada',
+    id: 'seto', estacion: 'verano', tambien: ['primavera'], frase: 'el seto sin recortar', pista: 'Baja y perfilamos el seto', nombre: 'Seto asilvestrado', epoca: 'Primavera y verano, para setos', tipo: 'Recargada',
     desc: 'Un seto de ciprés enorme y sin cuidar, hecho de miles de hojitas en varios verdes, tapa la pantalla. Al bajar el cortasetos baja de arriba abajo, caen los recortes y queda una franja recta y perfilada al pie del logo.',
     init(W, H) {
       const az = azarCon(83), m = W < 520, n = m ? 2600 : 5200;

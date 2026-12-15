@@ -571,12 +571,19 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   // Todas las animaciones de entrada: las 4 de siempre y las nuevas (animaciones-nuevas.js)
   const ANIMS = window.GIP_ANIMACIONES || [];
   const ANIM_EST = Object.fromEntries(ANIMS.map(a => [a.id, a.estacion || '']));
-  function opcionesAnim(primero, actual) {
+  // Solo salen las animaciones del periodo (sus estaciones) y las de todo el año
+  const SIEMPRE = [['invierno', 'Invierno: poda'], ['otono', 'Otoño: hojas al viento'], ['primavera', 'Primavera: siega'], ['verano', 'Verano: piscina']];
+  const encaja = (a, ests) => !a.estacion || ests.includes(a.estacion) || (a.tambien || []).some(x => ests.includes(x));
+  function opcionesAnim(primero, actual, ests) {
     const o = (v, t) => `<option value="${v}"${v === actual ? ' selected' : ''}>${t}</option>`;
-    const grupo = (t, l) => `<optgroup label="${t}">${l.map(a => o(a.id, a.nombre + ' · ' + a.epoca)).join('')}</optgroup>`;
-    return primero.map(([v, t]) => o(v, t)).join('')
-      + `<optgroup label="Las de siempre">${o('invierno', 'Invierno: poda')}${o('otono', 'Otoño: hojas al viento')}${o('primavera', 'Primavera: siega')}${o('verano', 'Verano: piscina')}</optgroup>`
-      + grupo('Recargadas', ANIMS.filter(a => a.tipo === 'Recargada')) + grupo('Minimalistas', ANIMS.filter(a => a.tipo === 'Minimalista'));
+    const grupo = (t, l) => l.length ? `<optgroup label="${t}">${l.map(a => o(a.id, a.nombre + ' · ' + a.epoca)).join('')}</optgroup>` : '';
+    const sie = SIEMPRE.filter(([k]) => ests.includes(k)), vale = ANIMS.filter(a => encaja(a, ests));
+    // si ya tenía elegida una de otra época, se conserva al principio para no perderla
+    const fuera = actual && !sie.some(([k]) => k === actual) && !vale.some(a => a.id === actual) && actual !== (primero[0] || [])[0]
+      ? `<optgroup label="Elegida antes (de otra época)">${o(actual, (SIEMPRE.find(([k]) => k === actual) || [, (ANIMS.find(a => a.id === actual) || {}).nombre || actual])[1])}</optgroup>` : '';
+    return primero.map(([v, t]) => o(v, t)).join('') + fuera
+      + grupo('La de siempre', sie.map(([id, nombre]) => ({ id, nombre, epoca: 'la de ahora' })))
+      + grupo('Recargadas', vale.filter(a => a.tipo === 'Recargada')) + grupo('Minimalistas', vale.filter(a => a.tipo === 'Minimalista'));
   }
   const opciones = (lista, actual) => lista.map(([v, t]) => `<option value="${v}"${v === actual ? ' selected' : ''}>${t}</option>`).join('');
   const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -586,13 +593,20 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     const servs = Object.entries(T.SERVICIOS).map(([k, s]) => [k, s.nombre + (reco.includes(k) ? ' (recomendado)' : '')]);
     const est4 = Object.entries(NOM_EST);
     const md2date = md => '2028-' + md, date2md = v => v.slice(5);
+    // estaciones que toca el periodo: la propia en una estación; en una campaña, las de sus fechas
+    function estsDe() {
+      if (!esCampana) return [clave];
+      if (!item.desde || !item.hasta || item.desde > item.hasta) return Object.keys(NOM_EST);
+      const s = new Set(); for (let t = +new Date(item.desde + 'T12:00:00Z'), n = 0; t <= +new Date(item.hasta + 'T12:00:00Z') && n < 800; t += 864e5, n++) s.add(T.natural(new Date(t)));
+      return [...s];
+    }
     const hereda = esCampana ? [['', 'Los de la estación (recomendado)']] : [], heredaA = esCampana ? [['', 'La de la estación (recomendado)']] : [];
     d.innerHTML = `<summary><span class="punto"></span><span class="t"></span><small></small></summary>
       <div class="temp-in">
         ${esCampana ? `<label>Nombre de la campaña<input type="text" data-k="nombre" maxlength="60" value="${esc(item.nombre)}"></label>
         <div class="temp-2"><label>Empieza<input type="date" data-k="desde" value="${esc(item.desde)}"></label><label>Termina<input type="date" data-k="hasta" value="${esc(item.hasta)}"></label></div>`
         : `<div class="temp-2"><label>Empieza<input type="date" data-k="inicio" value="${md2date(item.inicio)}"><span class="ayuda">Solo cuentan el día y el mes: se repite cada año.</span></label><label>Termina<input type="date" data-k="fin" value="${md2date(item.fin)}"></label></div>`}
-        <div class="temp-2"><label>Colores<select data-k="paleta">${opciones([...hereda, ...est4], item.paleta)}</select></label><label>Animación de entrada<select data-k="animacion">${opcionesAnim(heredaA, item.animacion)}</select><a class="ayuda" href="/animaciones/" target="_blank" rel="noopener">Verlas todas</a></label></div>
+        <div class="temp-2"><label>Colores<select data-k="paleta">${opciones([...hereda, ...est4], item.paleta)}</select></label><label>Animación de entrada<select data-k="animacion">${opcionesAnim(heredaA, item.animacion, estsDe())}</select><a class="ayuda" href="/animaciones/" target="_blank" rel="noopener">Verlas todas</a></label></div>
         <p class="aviso aviso-broma" data-aviso hidden><span></span><button class="btn btn-sec" type="button" data-accion="normal">${esCampana ? 'Que herede los de la estación' : 'Poner los de ' + (NOM_EST[clave] || '').toLowerCase()}</button></p>
         <label>Qué quieres potenciar<select data-k="potenciar">${opciones(servs, item.potenciar)}</select></label>
         ${reco.length ? `<div class="temp-reco">Recomendado en ${NOM_EST[clave].toLowerCase()}: ${reco.map(k => T.SERVICIOS[k].nombre).join(', ')}.<button class="btn btn-sec" type="button" data-accion="reco">Usar lo recomendado</button></div>` : ''}
@@ -649,6 +663,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const k = e.target.dataset.k; if (!k) return;
       let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
       if (k === 'inicio' || k === 'fin') v = date2md(v);
+      if (esCampana && (k === 'desde' || k === 'hasta')) queueMicrotask(() => { const sel = d.querySelector('[data-k="animacion"]'); sel.innerHTML = opcionesAnim(heredaA, item.animacion, estsDe()); sel.value = item.animacion; });
       const antes = item.potenciar;
       item[k] = v;
       // si cambias lo que se potencia y no habías tocado los textos, se ponen los del nuevo servicio
