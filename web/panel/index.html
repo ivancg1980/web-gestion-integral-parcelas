@@ -166,6 +166,11 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .fe-item img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block}
 .fe-item[aria-pressed="true"]{border-color:var(--verde);color:var(--verde);font-weight:700}
 .fe-quitar{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:999px;border:0;background:var(--crema-2,#FCFEF7);color:var(--rojo,#9B2C2C);font-weight:800;cursor:pointer}
+.anim-prueba{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:var(--crema,#F4F8EC);box-shadow:0 0 0 1px var(--linea,#D5E0C6)}
+.anim-prueba img.f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 50%;opacity:.55}
+.anim-prueba img.l{position:absolute;left:50%;top:50%;width:38%;transform:translate(-50%,-50%);background:#ECEFD8;padding:3%;border-radius:10px}
+.anim-prueba canvas{position:absolute;inset:0;width:100%;height:100%}
+.anim-botones{display:flex;flex-wrap:wrap;gap:8px}
 .temp-reco{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:12px;background:var(--lima-2);color:var(--verde);font-size:15px}
 .temp-reco .btn{min-height:40px;padding:6px 14px;font-size:14px}
 .temp-check{display:flex;align-items:center;gap:10px;font-weight:700}
@@ -318,6 +323,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 <script src="../assets/js/gip-api.js?v=1"></script>
 <script src="../assets/js/temporadas-base.js?v=2"></script>
 <script src="../assets/js/animaciones-nuevas.js?v=3"></script>
+<script src="../assets/js/animaciones-clasicas.js?v=1"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -585,6 +591,29 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       + grupo('La de siempre', sie.map(([id, nombre]) => ({ id, nombre, epoca: 'la de ahora' })))
       + grupo('Recargadas', vale.filter(a => a.tipo === 'Recargada')) + grupo('Minimalistas', vale.filter(a => a.tipo === 'Minimalista'));
   }
+  // Probar una animación en pequeño dentro del panel: solo una a la vez y solo cuando se pulsa
+  let pruebaEn = null, pruebaId = 0;
+  function parar() {
+    if (!pruebaEn) return; cancelAnimationFrame(pruebaId);
+    pruebaEn.querySelector('.anim-prueba').hidden = true;
+    const b = pruebaEn.querySelector('[data-accion="probar"]'); b.textContent = 'Probar animación'; b.setAttribute('aria-pressed', 'false');
+    pruebaEn = null;
+  }
+  function probarAnim(d, id, boton) {
+    if (pruebaEn === d) return parar();
+    parar();
+    const mod = ANIMS.find(a => a.id === id); if (!mod) return;
+    const caja = d.querySelector('.anim-prueba'); caja.hidden = false; pruebaEn = d;
+    boton.textContent = 'Parar'; boton.setAttribute('aria-pressed', 'true');
+    const lienzo = caja.querySelector('canvas'), ctx = lienzo.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+    const W = lienzo.clientWidth, H = lienzo.clientHeight; lienzo.width = W * dpr; lienzo.height = H * dpr;
+    const est = mod.init(W, H), t0 = performance.now();
+    const ciclo = ms => { const s = (ms / 1000) % 9.4; return s < 5.2 ? s / 5.2 : s < 6.6 ? 1 : s < 8.4 ? 1 - (s - 6.6) / 1.8 : 0; };
+    const bucle = t => { if (pruebaEn !== d) return; const p = Math.min(0.999, ciclo(t - t0));
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, lienzo.width, lienzo.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      mod.draw(ctx, W, H, p, t, est); ctx.globalAlpha = 1; pruebaId = requestAnimationFrame(bucle); };
+    pruebaId = requestAnimationFrame(bucle);
+  }
   const opciones = (lista, actual) => lista.map(([v, t]) => `<option value="${v}"${v === actual ? ' selected' : ''}>${t}</option>`).join('');
   const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function formulario(item, clave, esCampana) {
@@ -594,6 +623,8 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     const est4 = Object.entries(NOM_EST);
     const md2date = md => '2028-' + md, date2md = v => v.slice(5);
     // estaciones que toca el periodo: la propia en una estación; en una campaña, las de sus fechas
+    // la animación que saldría: la elegida o, si hereda, la de la estación donde empieza la campaña
+    const animDe = () => item.animacion || ((item.desde && T.estacionDe(temp, new Date(item.desde + 'T12:00:00Z'))) || {}).animacion || 'invierno';
     function estsDe() {
       if (!esCampana) return [clave];
       if (!item.desde || !item.hasta || item.desde > item.hasta) return Object.keys(NOM_EST);
@@ -606,7 +637,9 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
         ${esCampana ? `<label>Nombre de la campaña<input type="text" data-k="nombre" maxlength="60" value="${esc(item.nombre)}"></label>
         <div class="temp-2"><label>Empieza<input type="date" data-k="desde" value="${esc(item.desde)}"></label><label>Termina<input type="date" data-k="hasta" value="${esc(item.hasta)}"></label></div>`
         : `<div class="temp-2"><label>Empieza<input type="date" data-k="inicio" value="${md2date(item.inicio)}"><span class="ayuda">Solo cuentan el día y el mes: se repite cada año.</span></label><label>Termina<input type="date" data-k="fin" value="${md2date(item.fin)}"></label></div>`}
-        <div class="temp-2"><label>Colores<select data-k="paleta">${opciones([...hereda, ...est4], item.paleta)}</select></label><label>Animación de entrada<select data-k="animacion">${opcionesAnim(heredaA, item.animacion, estsDe())}</select><a class="ayuda" href="/animaciones/" target="_blank" rel="noopener">Verlas todas</a></label></div>
+        <div class="temp-2"><label>Colores<select data-k="paleta">${opciones([...hereda, ...est4], item.paleta)}</select></label><label>Animación de entrada<select data-k="animacion">${opcionesAnim(heredaA, item.animacion, estsDe())}</select></label></div>
+        <div class="anim-botones"><button class="btn btn-sec" type="button" data-accion="probar" aria-pressed="false">Probar animación</button><a class="btn btn-sec" data-accion="completa" target="_blank" rel="noopener">Ver a pantalla completa</a><a class="btn btn-sec" href="/animaciones/" target="_blank" rel="noopener">Verlas todas</a></div>
+        <div class="anim-prueba" hidden><img class="f" src="../assets/img/real/atardecer-pc-1280.jpg?v=5n" alt=""><img class="l" src="../assets/img/logo-completo.svg" alt=""><canvas aria-hidden="true"></canvas></div>
         <p class="aviso aviso-broma" data-aviso hidden><span></span><button class="btn btn-sec" type="button" data-accion="normal">${esCampana ? 'Que herede los de la estación' : 'Poner los de ' + (NOM_EST[clave] || '').toLowerCase()}</button></p>
         <label>Qué quieres potenciar<select data-k="potenciar">${opciones(servs, item.potenciar)}</select></label>
         ${reco.length ? `<div class="temp-reco">Recomendado en ${NOM_EST[clave].toLowerCase()}: ${reco.map(k => T.SERVICIOS[k].nombre).join(', ')}.<button class="btn btn-sec" type="button" data-accion="reco">Usar lo recomendado</button></div>` : ''}
@@ -627,7 +660,9 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const pal = item.paleta || ((ini && T.estacionDe(temp, new Date(ini + 'T12:00:00Z'))) || {}).paleta || 'invierno';
       d.querySelector('summary .punto').style.background = COLOR_EST[pal];
       avisar();
-      d.querySelector('img').src = item.foto || '';
+      d.querySelector('.temp-foto img').src = item.foto || '';
+      d.querySelector('[data-accion="completa"]').href = '/animaciones/?a=' + animDe();
+      if (pruebaEn === d) parar();
       d.querySelector('[data-accion="ver"]').href = '/estaciones/?' + (esCampana ? 'campana=' + item.id : 'e=' + clave);
       pintarCalendario();
     };
@@ -687,6 +722,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     d.addEventListener('click', e => {
       const a = e.target.dataset.accion;
       if (a === 'reco') rellenar(reco[0]);
+      if (a === 'probar') probarAnim(d, animDe(), e.target);
       if (a === 'normal') { item.paleta = item.animacion = esCampana ? '' : clave; d.querySelector('[data-k="paleta"]').value = d.querySelector('[data-k="animacion"]').value = item.paleta; resumen(); }
       if (a === 'rellenar') rellenar(item.potenciar);
       if (a === 'borrar') { temp.campanas = temp.campanas.filter(c => c !== item); pintarTemporadas(); }
