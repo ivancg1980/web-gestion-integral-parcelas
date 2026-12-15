@@ -38,32 +38,42 @@
     return;
   }
 
-  const vivas = new Set();
+  // Ninguna se reproduce sola (iba lentísimo): cada tarjeta enseña una imagen quieta y tiene su botón.
+  // Solo una a la vez: al dar a una, la que estaba en marcha se para.
+  let activa = null, bucleId = 0;
+  const QUIETA = 0.28;
+  const cartas = [];
   for (const a of ANIMS) {
     const rej = document.querySelector(`.an-rejilla[data-tipo="${a.tipo}"]`); if (!rej) continue;
     const art = document.createElement('article'); art.className = 'an-carta';
     art.innerHTML = `<div class="an-escena"></div><div class="an-txt"><div class="an-etq"><span class="ep"></span><span></span></div><h3></h3><p></p></div>
-      <div class="an-mandos"><button class="btn btn-sec" type="button" data-b="play"></button><input type="range" min="0" max="1000" value="0" aria-label="Cuánto has bajado"><a class="btn btn-prim" href="?a=${a.id}">Probar a pantalla completa</a></div>`;
+      <div class="an-mandos"><button class="btn btn-sec" type="button" data-b="play" aria-pressed="false">Reproducir</button><input type="range" min="0" max="1000" value="${QUIETA * 1000}" aria-label="Cuánto has bajado"><a class="btn btn-prim" href="?a=${a.id}">Probar a pantalla completa</a></div>`;
     art.querySelector('.ep').textContent = a.epoca; art.querySelector('.an-etq span:last-child').textContent = a.tipo;
     art.querySelector('h3').textContent = a.nombre; art.querySelector('.an-txt p').textContent = a.desc;
     rej.append(art);
     const es = escena(art.querySelector('.an-escena'), a); escenas[a.id] = es;
     const barra = art.querySelector('input'), boton = art.querySelector('[data-b]');
-    const v = { es, barra, boton, auto: !quieto, t0: performance.now() + Math.random() * 3000, visible: false };
-    const rotulo = () => { boton.textContent = v.auto ? 'Pausa' : 'Repetir sola'; };
-    rotulo();
-    boton.addEventListener('click', () => { v.auto = !v.auto; v.t0 = performance.now() - (+barra.value / 1000) * 5200; rotulo(); });
-    barra.addEventListener('input', () => { v.auto = false; rotulo(); });
-    new IntersectionObserver(([en]) => { v.visible = en.isIntersecting; }, { rootMargin: '100px' }).observe(art);
-    vivas.add(v);
+    const v = { es, barra, boton, t0: 0, dibujada: false };
+    const quieta = () => v.es.pintar(Math.min(0.999, +barra.value / 1000), 4000);
+    v.quieta = quieta;
+    boton.addEventListener('click', () => activa === v ? parar() : empezar(v));
+    barra.addEventListener('input', () => { if (activa === v) parar(); quieta(); });
+    // la imagen quieta se pinta cuando la tarjeta aparece en pantalla (una sola vez)
+    new IntersectionObserver(([en], ob) => { if (en.isIntersecting && !v.dibujada) { v.dibujada = true; requestAnimationFrame(quieta); ob.disconnect(); } }, { rootMargin: '200px' }).observe(art);
+    new IntersectionObserver(([en]) => { if (!en.isIntersecting && activa === v) parar(); }).observe(art);
+    cartas.push(v);
   }
   // ciclo: 5,2 s de bajada, 1,4 s limpio, 1,8 s de vuelta y 1 s tapado
   const ciclo = d => { const s = (d / 1000) % 9.4; return s < 5.2 ? s / 5.2 : s < 6.6 ? 1 : s < 8.4 ? 1 - (s - 6.6) / 1.8 : 0; };
-  const bucle = t => {
-    for (const v of vivas) { if (!v.visible) continue;
-      if (v.auto) v.barra.value = Math.round(ciclo(t - v.t0) * 1000);
-      v.es.pintar(Math.min(0.999, +v.barra.value / 1000), t); }
-    requestAnimationFrame(bucle);
-  };
-  requestAnimationFrame(bucle);
+  function empezar(v) {
+    if (activa) parar();
+    activa = v; v.boton.textContent = 'Pausa'; v.boton.setAttribute('aria-pressed', 'true');
+    v.t0 = performance.now() - (+v.barra.value / 1000) * 5200;
+    const bucle = t => { if (activa !== v) return; v.barra.value = Math.round(ciclo(t - v.t0) * 1000); v.es.pintar(Math.min(0.999, +v.barra.value / 1000), t); bucleId = requestAnimationFrame(bucle); };
+    bucleId = requestAnimationFrame(bucle);
+  }
+  function parar() {
+    if (!activa) return; cancelAnimationFrame(bucleId);
+    activa.boton.textContent = 'Reproducir'; activa.boton.setAttribute('aria-pressed', 'false'); activa = null;
+  }
 })();
