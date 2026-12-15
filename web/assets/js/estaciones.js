@@ -84,6 +84,13 @@
     aplicar();
   }).catch(() => {});
 
+  // Animación apagada desde el panel: queda la foto con el logo, quieta; la cabecera aparece al bajar, como siempre
+  if (intro && raiz.dataset.entrada === 'no' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cab = document.querySelector('.cab');
+    const mira = () => cab && cab.classList.toggle('oculta-intro', intro.getBoundingClientRect().bottom > innerHeight * 0.35);
+    addEventListener('scroll', mira, { passive: true }); mira();
+    return;
+  }
   if (!intro || !lienzo || raiz.dataset.entrada === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   ctx = lienzo.getContext('2d');
   const cab = document.querySelector('.cab');

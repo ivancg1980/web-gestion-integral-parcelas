@@ -674,7 +674,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   function pintarEntrada() {
     const on = temp.entrada !== false, b = $('#entrada-btn');
     b.setAttribute('aria-pressed', on); b.textContent = 'Animación de entrada: ' + (on ? 'encendida' : 'apagada');
-    $('#entrada-txt').textContent = on ? 'Se enseña la de cada estación o campaña.' : 'No se enseña ninguna, aunque cambie la estación. La web empieza directamente en la portada.';
+    $('#entrada-txt').textContent = on ? 'Se enseña la de cada estación o campaña.' : 'No se enseña ninguna, aunque cambie la estación. La foto de entrada con el logo se queda, quieta.';
   }
   $('#entrada-btn').addEventListener('click', async () => {
     const b = $('#entrada-btn'), antes = temp.entrada !== false;
