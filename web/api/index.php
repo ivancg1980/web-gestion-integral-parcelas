@@ -242,6 +242,15 @@ switch ($r) {
         if (isset($res[0], $res[1]) && is_string($res[0])) falla($res[0], $res[1]);
         responde($res);
 
+    case 'entrada':
+        // Script pequeño y síncrono para la web: dice si la animación de entrada está encendida (panel)
+        $a = leer($ARCH_A);
+        $on = !isset($a['temporadas']['entrada']) || !empty($a['temporadas']['entrada']);
+        header('Content-Type: application/javascript; charset=utf-8');
+        header('Cache-Control: no-cache');
+        echo 'document.documentElement.dataset.entrada=' . ($on ? '"si"' : '"no"') . ';';
+        exit;
+
     case 'temporadas':
         // Calendario de estaciones y campañas («Prepárate para…»), con su paleta, animación y mensajes
         if ($metodo === 'GET') {
@@ -267,7 +276,7 @@ switch ($r) {
                 'foto' => $foto($e['foto'] ?? ''), 'mensaje' => texto($e['mensaje'] ?? '', 400),
             ];
         };
-        $v = ['estaciones' => [], 'campanas' => []];
+        $v = ['entrada' => !array_key_exists('entrada', $d) || !empty($d['entrada']), 'estaciones' => [], 'campanas' => []];
         foreach ($EST as $k) {
             $e = (array) ($d['estaciones'][$k] ?? []);
             $md = fn($x, $def) => is_string($x) && preg_match('/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $x) ? $x : $def;

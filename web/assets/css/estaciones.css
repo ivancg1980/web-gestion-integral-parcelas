@@ -66,3 +66,6 @@
 .btn-claro:hover{background:var(--blanco);color:var(--verde)}
 .temporada a:focus-visible{outline:3px solid var(--lima);outline-offset:3px}
 @media (max-width:899px){.temporada-caja{grid-template-columns:minmax(0,1fr)}.temporada-foto{min-height:0;aspect-ratio:4/3}.temporada-acc .btn{flex:1 1 100%}}
+
+/* Animación de entrada apagada desde el panel: no hay entrada, la web empieza en la portada */
+html[data-entrada="no"] .intro{display:none!important}

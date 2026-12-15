@@ -84,7 +84,7 @@
     aplicar();
   }).catch(() => {});
 
-  if (!intro || !lienzo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!intro || !lienzo || raiz.dataset.entrada === 'no' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   ctx = lienzo.getContext('2d');
   const cab = document.querySelector('.cab');
   let W = 0, H = 0, dpr = 1, piezas = [], extra = {};

@@ -157,6 +157,8 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .temp-foto{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:start}
 .temp-foto img{width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--fondo)}
 .aviso-broma{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#FCE7B2;color:#5A3B10;font-weight:700}
+.entrada-sw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 16px;border-radius:14px;background:var(--crema,#F4F8EC);box-shadow:0 0 0 1px var(--linea,#D5E0C6)}
+.entrada-sw button[aria-pressed="true"]{background:var(--verde);color:var(--crema-2,#FCFEF7)}
 .temp-reco{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:12px;background:var(--lima-2);color:var(--verde);font-size:15px}
 .temp-reco .btn{min-height:40px;padding:6px 14px;font-size:14px}
 .temp-check{display:flex;align-items:center;gap:10px;font-weight:700}
@@ -219,6 +221,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     <div class="caja temp-caja" id="temp-caja">
       <h2>Temporadas y campañas</h2>
       <p>Cada estación cambia los colores y la animación de la entrada y enseña, casi al principio de la web, un bloque «Prepárate para…» con foto y botones. Las campañas tienen sus propias fechas y, mientras duran, mandan sobre la estación.</p>
+      <div class="entrada-sw"><button class="btn btn-sec" type="button" id="entrada-btn" aria-pressed="true">Animación de entrada: encendida</button><span class="ayuda" id="entrada-txt">Se enseña la de cada estación o campaña.</span></div>
       <div class="cal" id="cal" aria-label="Calendario del año"></div>
       <div id="temp-lista"></div>
       <h3 style="font-size:20px;margin-top:8px">Campañas</h3>
@@ -550,7 +553,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     try {
       const r = await fetch(API + '?r=temporadas', { credentials: 'same-origin', cache: 'no-store' });
       const d = await r.json();
-      if (d && d.valor && d.valor.estaciones) temp = { estaciones: { ...temp.estaciones, ...d.valor.estaciones }, campanas: d.valor.campanas || [] };
+      if (d && d.valor && d.valor.estaciones) temp = { entrada: d.valor.entrada !== false, estaciones: { ...temp.estaciones, ...d.valor.estaciones }, campanas: d.valor.campanas || [] };
     } catch (e) {}
     pintarTemporadas();
   }
@@ -608,7 +611,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     }
     function avisar() {
       const caja = d.querySelector('[data-aviso]');
-      const ma = raro(item.animacion), mc = raro(item.paleta);
+      const ma = temp.entrada === false ? null : raro(item.animacion), mc = raro(item.paleta);
       const cosas = [ma && ANIM_T[item.animacion], mc && COL_T[item.paleta]].filter(Boolean);
       caja.hidden = !cosas.length;
       if (cosas.length) caja.querySelector('span').textContent = `¡Eh, que vas a poner ${cosas.join(' y ')} en ${ma || mc}! ¿Estás segura, Mery?`;
@@ -668,7 +671,27 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     cal.innerHTML = `<div class="cal-meses">${meses}</div><div class="cal-fila">${fila}</div>`
       + (campanas ? `<div class="cal-meses" style="margin-top:6px">${mesesDesdeHoy.map(m => `<span>${m}</span>`).join('')}</div>${campanas}` : '');
   }
+  function pintarEntrada() {
+    const on = temp.entrada !== false, b = $('#entrada-btn');
+    b.setAttribute('aria-pressed', on); b.textContent = 'Animación de entrada: ' + (on ? 'encendida' : 'apagada');
+    $('#entrada-txt').textContent = on ? 'Se enseña la de cada estación o campaña.' : 'No se enseña ninguna, aunque cambie la estación. La web empieza directamente en la portada.';
+  }
+  $('#entrada-btn').addEventListener('click', async () => {
+    const b = $('#entrada-btn'), antes = temp.entrada !== false;
+    b.disabled = true; $('#temp-error').hidden = true;
+    try {
+      // solo cambia el interruptor: lo demás se guarda como estaba (lo que estés editando sigue sin guardar)
+      const g = await (await fetch(API + '?r=temporadas', { credentials: 'same-origin', cache: 'no-store' })).json().catch(() => ({}));
+      const guardado = (g && g.valor && g.valor.estaciones) ? g.valor : { estaciones: T.porDefecto().estaciones, campanas: [] };
+      const r = await fetch(API + '?r=temporadas', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ valor: { ...guardado, entrada: !antes } }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error((d.error && d.error.message) || 'No se pudo cambiar.');
+      temp.entrada = d.valor.entrada; pintarEntrada();
+    } catch (e) { $('#temp-error').textContent = e.message; $('#temp-error').hidden = false; }
+    b.disabled = false;
+  });
   function pintarTemporadas() {
+    pintarEntrada();
     $('#temp-lista').replaceChildren(...['invierno', 'primavera', 'verano', 'otono'].map(k => formulario(temp.estaciones[k], k, false)));
     $('#camp-lista').replaceChildren(...temp.campanas.map(c => formulario(c, c.id, true)));
     if (!temp.campanas.length) $('#camp-lista').innerHTML = '<p class="ayuda">Todavía no hay campañas. Por ejemplo: «Desbroces contra incendios», del 15 de abril al 15 de junio.</p>';
