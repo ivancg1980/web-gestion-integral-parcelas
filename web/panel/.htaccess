@@ -1,0 +1,9 @@
+# El panel se vuelve a pedir siempre al servidor: así cada cambio se ve sin tener que pulsar Ctrl+F5 (pedido por Ivan)
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
