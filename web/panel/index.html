@@ -1170,19 +1170,27 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     });
   }
   $('#res-nueva').addEventListener('click', () => { resenas.lista.unshift({ texto: '', nombre: '', pueblo: '', estrellas: 5, visible: true }); pintarResenas(); const x = $('#res-lista textarea'); if (x) x.focus(); });
-  $('#res-guardar').addEventListener('click', async () => {
+  // Se guarda solo al cambiar algo (y también con el botón)
+  let resTimer = null;
+  function guardarResenasLuego() { clearTimeout(resTimer); $('#res-ok').hidden = false; $('#res-ok').textContent = 'Guardando…'; resTimer = setTimeout(guardarResenas, 900); }
+  $('#res-caja').addEventListener('input', e => { if (e.target.matches('input, textarea')) guardarResenasLuego(); });
+  $('#res-caja').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.matches('#res-guardar, #res-nueva')) guardarResenasLuego(); });
+  $('#res-guardar').addEventListener('click', () => { clearTimeout(resTimer); guardarResenas(); });
+  async function guardarResenas() {
     const b = $('#res-guardar'), err = $('#res-error'), ok = $('#res-ok'); err.hidden = true; ok.hidden = true;
-    const sinNombre = resenas.lista.find(r => r.texto.trim() && !r.nombre.trim());
-    if (sinNombre) { err.textContent = 'Falta quién escribe alguna opinión.'; err.hidden = false; return; }
+    const conTexto = resenas.lista.filter(r => (r.texto || '').trim());
+    const sinNombre = conTexto.find(r => !(r.nombre || '').trim());
+    if (sinNombre) { err.textContent = 'Falta poner quién escribe la opinión. Hasta entonces no sale en la web.'; err.hidden = false; return; }
     b.disabled = true; b.textContent = 'Guardando…';
     try {
       const d = await api('?r=resenas', { method: 'PUT', body: JSON.stringify({ valor: { enlace: $('#res-enlace').value.trim(), lista: resenas.lista } }) });
-      resenas = d.valor; pintarResenas();
-      const n = resenas.lista.filter(r => r.visible).length;
+      // no se repinta (para no perder el cursor mientras se escribe): solo se apuntan los ids que da el servidor
+      (d.valor.lista || []).forEach((g, i) => { if (conTexto[i]) conTexto[i].id = g.id; });
+      const n = conTexto.filter(r => r.visible).length;
       ok.textContent = n ? `Guardado. La web enseña ${n} ${n === 1 ? 'opinión' : 'opiniones'}.` : 'Guardado. Ahora no se enseña ninguna opinión.'; ok.hidden = false;
     } catch (e) { err.textContent = e.message; err.hidden = false; }
     b.disabled = false; b.textContent = 'Guardar opiniones';
-  });
+  }
 })();
 </script>
 </body>
