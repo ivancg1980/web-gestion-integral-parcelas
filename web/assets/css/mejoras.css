@@ -27,7 +27,7 @@ html[data-intro-auto] .intro-pista{z-index:3;opacity:clamp(0,calc(var(--p,0) * 3
 @media (min-width:900px){.confianza:not(.con-resenas) .confianza-in{grid-template-columns:1fr}.confianza:not(.con-resenas) .fiarte{grid-template-columns:1fr 1fr}}
 .resenas{display:grid;gap:12px;align-content:start}
 .resena{margin:0;background:var(--verde);color:var(--blanco);border-radius:var(--r-l);padding:clamp(20px,3vw,32px);display:grid;gap:12px}
-.resena .estrellas{color:var(--blanco);letter-spacing:2px;font-size:var(--t-3);line-height:1}
+.resena .estrellas{color:#F5B70F !important;-webkit-text-stroke:.6px #0E1A10;paint-order:stroke fill;letter-spacing:2px;font-size:var(--t-3);line-height:1}
 .resena blockquote{margin:0;font-style:italic;font-size:var(--t-lead);line-height:1.4}
 .resena figcaption{font-weight:700;color:var(--sobre-verde)}
 .resenas .btn{justify-self:start}
