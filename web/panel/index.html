@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Panel · Gestión Integral de Parcelas</title>
 <link rel="icon" href="../assets/img/simbolo-ms.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/estaciones.css?v=8">
 <style>
 /* Hallmark · panel de trabajos · tema de la web «Verde vivo» */
 @font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage-grotesque-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -215,6 +216,22 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .res-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .res-acc .btn{min-height:44px;padding:8px 16px}
 .res-vacio{color:var(--suave)}
+.muestra{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--linea);background:var(--m-fondo);color:var(--m-tinta);font-size:12px;line-height:1.3;max-width:420px}
+.muestra .m-cab{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--m-fondo);border-bottom:1px solid var(--m-linea)}
+.muestra .m-logo{font-weight:800;color:var(--m-verde);font-size:11px;letter-spacing:.02em}
+.muestra .m-wa{background:var(--m-verde);color:var(--m-blanco);border-radius:999px;padding:3px 10px;font-weight:700;font-size:11px}
+.muestra .m-in{padding:12px;display:grid;gap:8px}
+.muestra .m-h{font-weight:800;color:var(--m-verde);font-size:18px;line-height:1.05;letter-spacing:-.02em}
+.muestra .m-p{color:var(--m-suave)}
+.muestra .m-acc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.muestra .m-btn{background:var(--m-verde);color:var(--m-blanco);border-radius:999px;padding:5px 12px;font-weight:700}
+.muestra .m-peg{background:var(--m-lima);color:var(--m-tinta);border-radius:8px;padding:4px 8px;font-weight:800}
+.muestra .m-banda{background:var(--m-verde);color:var(--m-blanco);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.muestra .m-banda b{font-size:13px}
+.muestra .m-lima{background:var(--m-lima);color:var(--m-tinta);border-radius:999px;padding:4px 10px;font-weight:700;white-space:nowrap}
+.muestra-t{font-weight:700;font-size:14px;color:var(--suave);margin-bottom:6px}
+.colores-panel{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;background:var(--verde);color:var(--blanco);border-radius:999px;padding:8px 8px 8px 18px;font-weight:700;font-size:15px;box-shadow:0 0 0 1px var(--linea)}
+.colores-panel button{min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:var(--lima);color:var(--tinta);font:700 14px var(--f);cursor:pointer}
 </style>
 </head>
 <body>
@@ -629,13 +646,40 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   const COLOR_EST = { invierno: '#24405A', primavera: '#2E7D3A', verano: '#B5482A', otono: '#5A3B26' };
   const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
   let temp = T.porDefecto();
+  // Los colores de cada estación (los mismos que estaciones.css de la web) para la muestra pequeña
+  const PALETAS = {
+    invierno: { fondo: '#E6EDF2', blanco: '#F4F8FA', verde: '#24405A', lima: '#6FB7E0', tinta: '#16222D', suave: '#4B5966', linea: '#C9D6E0' },
+    primavera: { fondo: '#F5F3E2', blanco: '#FCFBF2', verde: '#2E7D3A', lima: '#F2577C', tinta: '#1C2A1E', suave: '#4B5A4D', linea: '#DCDDC4' },
+    verano: { fondo: '#F5E6CC', blanco: '#FCF5E8', verde: '#B5482A', lima: '#F6B93B', tinta: '#2E1A12', suave: '#6A5242', linea: '#E6D0AE' },
+    otono: { fondo: '#EFE3D3', blanco: '#F8F1E7', verde: '#5A3B26', lima: '#C07A3E', tinta: '#2A1D14', suave: '#5F5045', linea: '#DCC9B2' }
+  };
+  function pintarMuestra(el, pal) {
+    const c = PALETAS[pal] || PALETAS.invierno;
+    for (const k in c) el.style.setProperty('--m-' + k, c[k]);
+  }
+  // El panel se ve con los colores que tiene hoy la web; al cambiar los de una estación o campaña, se pinta con esos al momento
+  let paletaHoy = 'invierno';
+  function colorPanel(pal, motivo) {
+    document.documentElement.dataset.estacion = pal;
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = PALETAS[pal].fondo;
+    let chip = document.querySelector('.colores-panel');
+    if (pal === paletaHoy) { if (chip) chip.remove(); return; }
+    if (!chip) { chip = document.createElement('div'); chip.className = 'colores-panel'; chip.setAttribute('role', 'status'); chip.innerHTML = '<span></span><button type="button">Volver a los de hoy</button>'; chip.querySelector('button').addEventListener('click', () => colorPanel(paletaHoy)); document.body.append(chip); }
+    chip.querySelector('span').textContent = `Probando los colores de ${NOM_EST[pal].toLowerCase()}${motivo ? ' (' + motivo + ')' : ''}`;
+  }
+  function paletaDeHoy() { const act = T.activa(temp, new Date()); paletaHoy = (act && act.paleta) || 'invierno'; colorPanel(paletaHoy); }
+  // Antes de entrar ya se ve con los colores de hoy
+  fetch('../api/?r=temporadas', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json()).then(d => {
+    if (d && d.valor && d.valor.estaciones && !document.documentElement.dataset.panelTemp) { const t = { ...T.porDefecto() }; t.estaciones = { ...t.estaciones, ...d.valor.estaciones }; t.campanas = d.valor.campanas || []; const act = T.activa(t, new Date()); paletaHoy = (act && act.paleta) || 'invierno'; colorPanel(paletaHoy); }
+  }).catch(() => colorPanel('invierno'));
   async function cargarTemporadas() {
     try {
       const r = await fetch(API + '?r=temporadas', { credentials: 'same-origin', cache: 'no-store' });
       const d = await r.json();
       if (d && d.valor && d.valor.estaciones) temp = { entrada: d.valor.entrada !== false, fotoEntrada: d.valor.fotoEntrada || '', fotosEntrada: d.valor.fotosEntrada || [], estaciones: { ...temp.estaciones, ...d.valor.estaciones }, campanas: d.valor.campanas || [] };
     } catch (e) {}
-    pintarTemporadas();
+    document.documentElement.dataset.panelTemp = '1';
+    pintarTemporadas(); paletaDeHoy();
   }
   // Todas las animaciones de entrada: las 4 de siempre y las nuevas (animaciones-nuevas.js)
   const ANIMS = window.GIP_ANIMACIONES || [];
@@ -767,6 +811,12 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
         <div class="temp-2"><label>Empieza<input type="date" data-k="desde" value="${esc(item.desde)}"></label><label>Termina<input type="date" data-k="hasta" value="${esc(item.hasta)}"></label></div>`
         : `<div class="temp-2"><label>Empieza<input type="date" data-k="inicio" value="${md2date(item.inicio)}"><span class="ayuda">Solo cuentan el día y el mes: se repite cada año.</span></label><label>Termina<input type="date" data-k="fin" value="${md2date(item.fin)}"></label></div>`}
         <div class="temp-2"><label>Colores<select data-k="paleta">${opciones([...hereda, ...est4], item.paleta)}</select></label><label>Animación de entrada<select data-k="animacion">${opcionesAnim(heredaA, item.animacion, estsDe())}</select></label></div>
+        <div><p class="muestra-t">Así se ve la web con estos colores</p><div class="muestra" data-muestra aria-hidden="true">
+          <div class="m-cab"><span class="m-logo">GESTION INTEGRAL DE PARCELAS</span><span class="m-wa">WhatsApp</span></div>
+          <div class="m-in"><span class="m-h">Tu parcela limpia, cuidada y sin preocupaciones</span><span class="m-p">Un solo teléfono para limpiar, cuidar o vender tu parcela.</span>
+          <span class="m-acc"><span class="m-btn">Pide presupuesto</span><span class="m-peg">Visita y presupuesto gratis</span></span>
+          <span class="m-banda"><b>Prepárate para…</b><span class="m-lima">Pedir por WhatsApp</span></span></div></div>
+          <p class="ayuda" style="margin:6px 0 0">Al cambiar los colores, todo el panel se pinta con ellos para que veas qué tal quedan.</p></div>
         <p class="ayuda" style="margin:0">Para verlas y probarlas antes de elegir, usa <a href="#entrada-caja">Entrada de la web</a>.</p>
         <p class="aviso aviso-broma" data-aviso hidden><span></span><button class="btn btn-sec" type="button" data-accion="normal">${esCampana ? 'Que herede los de la estación' : 'Poner los de ' + (NOM_EST[clave] || '').toLowerCase()}</button></p>
         <label>Qué quieres potenciar<select data-k="potenciar">${opciones(servs, item.potenciar)}</select></label>
@@ -787,6 +837,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const ini = esCampana ? item.desde : '2028-' + item.inicio;
       const pal = item.paleta || ((ini && T.estacionDe(temp, new Date(ini + 'T12:00:00Z'))) || {}).paleta || 'invierno';
       d.querySelector('summary .punto').style.background = COLOR_EST[pal];
+      pintarMuestra(d.querySelector('[data-muestra]'), pal);
       avisar();
       d.querySelector('.temp-foto img').src = item.foto || '';
       marcarAnimaciones();
@@ -831,6 +882,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       // si cambias lo que se potencia y no habías tocado los textos, se ponen los del nuevo servicio
       if (k === 'potenciar') { const c = T.contenido(antes); if (['titulo', 'texto', 'mensaje', 'foto'].every(x => item[x] === c[x])) rellenar(v); }
       $('#temp-ok').hidden = true; resumen();
+      if (k === 'paleta' || k === 'desde' || k === 'inicio') { const ini = esCampana ? item.desde : '2028-' + item.inicio; const pal = item.paleta || ((ini && T.estacionDe(temp, new Date(ini + 'T12:00:00Z'))) || {}).paleta || 'invierno'; if (k === 'paleta') colorPanel(pal, esCampana ? item.nombre : ''); }
     });
     d.addEventListener('change', async e => {
       const a = e.target.dataset.accion;
