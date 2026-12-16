@@ -40,7 +40,7 @@ s = s.replace('href="trabajos.html"', 'href="trabajos.html"')  # trabajos.html d
 s = s.replace('data-trabajos', 'data-base="../" data-trabajos', 1)
 s = re.sub(r'<script src="\.\./assets/js/estaciones\.js[^"]*" defer></script>', '<script src="estaciones.js?v=r1" defer></script>', s, count=1)
 s = re.sub(r'<script src="\.\./assets/js/efectos\.js[^"]*" defer></script>', '<script src="efectos.js?v=r1" defer></script>', s, count=1)
-s = re.sub(r'(<link rel="stylesheet" href="\.\./assets/css/estaciones\.css[^>]*>)', r'\1\n<link rel="stylesheet" href="revision.css?v=r1">', s, count=1)
+s = re.sub(r'(<link rel="stylesheet" href="\.\./assets/css/estaciones\.css[^>]*>)', r'\1\n<link rel="stylesheet" href="revision.css?v=r2">', s, count=1)
 # 2 · bloque de confianza justo después de la portada
 i = s.index('<section class="portada"'); j = s.index('</section>', i) + len('</section>')
 s = s[:j] + '\n' + CONFIANZA + s[j:]
@@ -63,7 +63,7 @@ t = t.replace(' data-intro-auto', '')
 t = re.sub(r'href="index\.html', 'href="./', t)
 t = t.replace('data-trabajos', 'data-base="../" data-trabajos', 1)
 t = re.sub(r'(<link rel="stylesheet" href="\.\./assets/css/vectorlab\.css[^>]*>)',
-           r'\1\n<link rel="stylesheet" href="../assets/css/estaciones.css?v=8">\n<link rel="stylesheet" href="revision.css?v=r1">', t, count=1)
+           r'\1\n<link rel="stylesheet" href="../assets/css/estaciones.css?v=8">\n<link rel="stylesheet" href="revision.css?v=r2">', t, count=1)
 t = re.sub(r'<script src="\.\./assets/js/efectos\.js[^"]*" defer></script>', '<script src="efectos.js?v=r1" defer></script>', t, count=1)
 t = t.replace('</body>', '<script src="../assets/js/temporadas-base.js?v=2" defer></script>\n<script src="estaciones.js?v=r1" defer></script>\n</body>', 1)
 assert 'estaciones.css' in t and 'estaciones.js' in t
