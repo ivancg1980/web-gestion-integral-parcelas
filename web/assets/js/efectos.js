@@ -137,8 +137,12 @@ if (/github\.io$/.test(location.hostname)) { const m = document.createElement('m
       const d = Object.fromEntries(new FormData(f));
       const texto = `Hola Mario, soy ${d.nombre}. Quiero pedir presupuesto.\nQué necesito: ${d.servicio}\nPueblo: ${d.pueblo}\nTeléfono: ${d.telefono}` + (d.mensaje ? `\n${d.mensaje}` : '') + '\nMuchas gracias.';
       const g = f.querySelector('.gracias');
-      g.textContent = `Gracias, ${d.nombre.trim().split(' ')[0]}. Se abre WhatsApp con tus datos para que nos los envíes.`;
-      g.hidden = false;
+      const nombre = d.nombre.trim().split(' ')[0];
+      g.innerHTML = '<strong></strong><span></span><a class="btn btn-lima"></a>';
+      g.querySelector('strong').textContent = `Recibido, ${nombre}.`;
+      g.querySelector('span').textContent = 'Ya tenemos tus datos. Te llamamos lo antes posible para quedar y ver tu parcela. Si quieres, mándanoslo también por WhatsApp.';
+      const wa = g.querySelector('a'); wa.href = 'https://wa.me/34695191696?text=' + encodeURIComponent(texto); wa.textContent = 'Enviar también por WhatsApp';
+      f.classList.add('enviado'); g.hidden = false; g.setAttribute('tabindex', '-1'); g.focus();
       // Copia por correo a la empresa (enviar.php la manda a gestionintegraldeparcelas@gmail.com)
       const zona = { timeZone: 'Europe/Madrid' }, hoy = new Date();
       const ahora = hoy.toLocaleDateString('es-ES', { ...zona, day: '2-digit', month: '2-digit', year: 'numeric' }) + ' a las ' + hoy.toLocaleTimeString('es-ES', { ...zona, hour: '2-digit', minute: '2-digit' });
@@ -148,8 +152,6 @@ if (/github\.io$/.test(location.hostname)) { const m = document.createElement('m
           'Teléfono': d.telefono.trim(), 'Nombre': d.nombre.trim(), 'Qué necesita': d.servicio, 'Pueblo': d.pueblo.trim(),
           'Mensaje': d.mensaje || '(sin mensaje)', 'Texto completo del WhatsApp': texto
       });
-      // Misma pestaña: en los navegadores dentro de apps (Google, Instagram…) una ventana nueva se queda en blanco
-      setTimeout(() => { location.href = 'https://wa.me/34695191696?text=' + encodeURIComponent(texto); }, 400);
     });
   }
   // Correo: asunto «Presupuesto de [nombre]» con el nombre del formulario si ya lo ha escrito
@@ -181,6 +183,29 @@ if (/github\.io$/.test(location.hostname)) { const m = document.createElement('m
     e.preventDefault();
     setTimeout(() => { location.href = a.href; }, 300);
   }));
+})();
+// En ordenador los servicios salen abiertos
+if (matchMedia('(min-width: 900px)').matches) document.querySelectorAll('details.banda-d').forEach(d => { d.open = true; });
+// Opiniones de clientes: las que se ponen a mano en el panel (no se leen solas de Google). Sin ninguna, no sale el hueco.
+(function () {
+  const caja = document.querySelector('[data-resenas]');
+  if (!caja) return;
+  fetch((document.documentElement.dataset.api || 'api/') + '?r=resenas', { cache: 'no-store' })
+    .then(r => r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : null).then(d => {
+      const v = d && d.valor, lista = ((v && v.lista) || []).filter(x => x.visible && x.texto).slice(0, 3);
+      if (!lista.length) return;
+      const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt) e.textContent = txt; return e; };
+      lista.forEach(x => {
+        const fig = el('figure', 'resena');
+        const n = Math.max(1, Math.min(5, x.estrellas | 0));
+        const est = el('span', 'estrellas', '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n)); est.setAttribute('role', 'img'); est.setAttribute('aria-label', `${n} de 5 estrellas`);
+        const q = el('blockquote', '', x.texto);
+        const cap = el('figcaption', '', x.nombre + (x.pueblo ? ' · ' + x.pueblo : ''));
+        fig.append(est, q, cap); caja.append(fig);
+      });
+      if (v.enlace) { const a = el('a', 'btn btn-linea', 'Ver opiniones en Google'); a.href = v.enlace; a.rel = 'noopener'; caja.append(a); }
+      caja.hidden = false; caja.closest('.confianza').classList.add('con-resenas');
+    }).catch(() => {});
 })();
 // Si un enlace del menú lleva a una sección plegada, se abre sola
 (function () {

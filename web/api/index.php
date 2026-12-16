@@ -296,6 +296,34 @@ switch ($r) {
         conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['temporadas'] = $v; escribir($ARCH_A, $a); });
         responde(['valor' => $v]);
 
+    case 'resenas':
+        // Opiniones de clientes que se ponen A MANO desde el panel (no se leen solas de Google): texto, estrellas, nombre y pueblo
+        $a = leer($ARCH_A);
+        $guardado = $a['resenas'] ?? ['enlace' => '', 'lista' => []];
+        if ($metodo === 'GET') {
+            header('Cache-Control: no-cache');
+            if (!$usuario) $guardado['lista'] = array_values(array_filter($guardado['lista'] ?? [], fn($x) => !empty($x['visible'])));
+            responde(['valor' => $guardado]);
+        }
+        exigeSesion($usuario);
+        if ($metodo !== 'PUT') falla('Método no permitido.', 405);
+        $d = cuerpo()['valor'] ?? [];
+        $enlace = texto($d['enlace'] ?? '', 400);
+        if ($enlace !== '' && !preg_match('#^https://(www\.)?(google\.[a-z.]+|g\.page|maps\.app\.goo\.gl|goo\.gl)/#', $enlace)) falla('El enlace tiene que ser de Google (empieza por https://g.page, https://maps.app.goo.gl o https://www.google.…).');
+        $v = ['enlace' => $enlace, 'lista' => []];
+        foreach (array_slice((array) ($d['lista'] ?? []), 0, 30) as $x) {
+            $x = (array) $x;
+            $t = texto($x['texto'] ?? '', 800);
+            if ($t === '') continue;
+            $v['lista'][] = [
+                'id' => preg_match('/^[a-z0-9]{4,16}$/', (string) ($x['id'] ?? '')) ? $x['id'] : bin2hex(random_bytes(4)),
+                'texto' => $t, 'nombre' => texto($x['nombre'] ?? '', 60), 'pueblo' => texto($x['pueblo'] ?? '', 60),
+                'estrellas' => max(1, min(5, (int) ($x['estrellas'] ?? 5))), 'visible' => !empty($x['visible']),
+            ];
+        }
+        conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['resenas'] = $v; escribir($ARCH_A, $a); });
+        responde(['valor' => $v]);
+
     case 'ajustes':
         $clave = texto($_GET['clave'] ?? '', 40);
         if (!preg_match('/^[a-z0-9_-]+$/', $clave)) falla('Falta la clave.');

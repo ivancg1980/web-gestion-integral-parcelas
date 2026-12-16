@@ -202,6 +202,19 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .vacio{padding:32px;text-align:center;color:var(--suave)}
 .cargando{color:var(--suave);padding:24px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
+.res-caja{display:grid;gap:16px}
+.res-lista{display:grid;gap:12px}
+.res{display:grid;gap:12px;background:var(--fondo);border-radius:20px;padding:16px;box-shadow:0 0 0 1px var(--linea)}
+.res.apagada{opacity:.7}
+.res-dos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.res label{display:grid;gap:6px;font-weight:700}
+.res-estrellas{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.res-estrellas button{width:44px;height:44px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--linea);cursor:pointer;border-radius:10px}
+.res-estrellas button.on{color:#E8A317}
+.res-estrellas button:hover{background:var(--lima-2)}
+.res-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.res-acc .btn{min-height:44px;padding:8px 16px}
+.res-vacio{color:var(--suave)}
 </style>
 </head>
 <body>
@@ -227,7 +240,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 
   <!-- Lista -->
   <section id="vista-lista" hidden>
-    <nav class="ir-a" aria-label="Apartados del panel"><a href="#lista">Trabajos</a><a href="#entrada-caja">Entrada de la web</a><a href="#temp-caja">Temporadas y campañas</a><a href="#comp-caja">Mira la diferencia</a><a href="#paq-caja">Paquetes de marca</a></nav>
+    <nav class="ir-a" aria-label="Apartados del panel"><a href="#lista">Trabajos</a><a href="#entrada-caja">Entrada de la web</a><a href="#temp-caja">Temporadas y campañas</a><a href="#res-caja">Opiniones</a><a href="#comp-caja">Mira la diferencia</a><a href="#paq-caja">Paquetes de marca</a></nav>
     <div class="barra">
       <div><h1>Trabajos</h1><p>En la web solo salen los que están en «Se muestra». El de arriba sale el primero.</p></div>
       <button class="btn btn-lima" type="button" id="nuevo">+ Nuevo trabajo</button>
@@ -239,6 +252,18 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <h2>Eliminados</h2>
       <p>No salen en la web. Puedes abrirlos para consultarlos o editarlos y volver a ponerlos en trabajos.</p>
       <ul class="lista" id="lista-eliminados"></ul>
+    </div>
+    <div class="caja res-caja" id="res-caja">
+      <h2>Opiniones de clientes</h2>
+      <p>Las opiniones que salen en la web, en el bloque «Por qué fiarte de nosotros». No se leen solas de Google: solo salen las que pongáis aquí y marquéis como «Se muestra». Copiad el texto tal cual lo escribió el cliente.</p>
+      <div class="res-lista" id="res-lista"></div>
+      <div class="res-acc"><button class="btn btn-sec" type="button" id="res-nueva">+ Nueva opinión</button></div>
+      <label class="etq" for="res-enlace">Enlace a vuestras opiniones en Google (opcional)</label>
+      <input id="res-enlace" type="url" inputmode="url" placeholder="https://g.page/r/…/review">
+      <span class="ayuda">Si lo pones, en la web sale el botón «Ver opiniones en Google». Lo copias desde vuestra ficha de Google («Compartir perfil» o «Pedir reseñas»).</span>
+      <p class="aviso aviso-error" id="res-error" role="alert" hidden></p>
+      <p class="aviso aviso-ok" id="res-ok" role="status" hidden></p>
+      <div class="res-acc"><button class="btn btn-prim" type="button" id="res-guardar">Guardar opiniones</button></div>
     </div>
     <div class="caja comp-caja" id="comp-caja">
       <h2>Mira la diferencia</h2>
@@ -376,7 +401,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   async function arrancar() {
     const { data } = await sb.auth.getSession();
     usuario = data.session && data.session.user;
-    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); cargarPaquetes(); cargarTemporadas(); ver('lista'); }
+    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); cargarPaquetes(); cargarTemporadas(); cargarResenas(); ver('lista'); }
     else { $('#quien').hidden = true; ver('entrar'); }
   }
   $('#form-entrar').addEventListener('submit', async e => {
@@ -1111,6 +1136,52 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     const err = $('#comp-error'), ok = $('#comp-ok'); err.hidden = true; ok.hidden = true;
     try { await guardarComp({}); await borrarArchivos([comp.antes, comp.despues].filter(Boolean).map(src => ({ src }))); comp = {}; compNuevas.antes = compNuevas.despues = null; pintarComp(); ok.textContent = 'Listo: vuelven las fotos de siempre (el callejón).'; ok.hidden = false; }
     catch (e) { err.textContent = mensajeError(e); err.hidden = false; }
+  });
+  // ---- Opiniones de clientes (API ?r=resenas; se ponen a mano) ----
+  let resenas = { enlace: '', lista: [] };
+  async function cargarResenas() {
+    try { const d = await api('?r=resenas'); resenas = d.valor || resenas; resenas.lista = resenas.lista || []; } catch (e) { $('#res-error').textContent = 'No se pudieron leer las opiniones. ' + e.message; $('#res-error').hidden = false; }
+    $('#res-enlace').value = resenas.enlace || '';
+    pintarResenas();
+  }
+  function pintarResenas() {
+    const ul = $('#res-lista'); ul.textContent = '';
+    if (!resenas.lista.length) { const p = document.createElement('p'); p.className = 'res-vacio'; p.textContent = 'Todavía no hay opiniones. Mientras no haya ninguna «Se muestra», la web solo enseña los datos de la empresa.'; ul.append(p); return; }
+    resenas.lista.forEach((r, i) => {
+      const d = document.createElement('div'); d.className = 'res' + (r.visible ? '' : ' apagada');
+      const est = document.createElement('div'); est.className = 'res-estrellas'; est.setAttribute('role', 'group'); est.setAttribute('aria-label', 'Estrellas');
+      for (let n = 1; n <= 5; n++) {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.className = n <= r.estrellas ? 'on' : '';
+        b.setAttribute('aria-label', n + (n === 1 ? ' estrella' : ' estrellas')); b.setAttribute('aria-pressed', n === r.estrellas);
+        b.addEventListener('click', () => { r.estrellas = n; pintarResenas(); });
+        est.append(b);
+      }
+      const t = document.createElement('span'); t.className = 'ayuda'; t.textContent = r.estrellas + ' de 5'; est.append(t);
+      const campo = (txt, k, tipo) => { const l = document.createElement('label'); l.textContent = txt; const x = document.createElement(tipo === 'area' ? 'textarea' : 'input'); x.value = r[k] || ''; x.maxLength = tipo === 'area' ? 800 : 60; x.addEventListener('input', () => { r[k] = x.value; }); l.append(x); return l; };
+      const dos = document.createElement('div'); dos.className = 'res-dos'; dos.append(campo('Quién la escribe', 'nombre'), campo('Pueblo (opcional)', 'pueblo'));
+      const acc = document.createElement('div'); acc.className = 'res-acc';
+      const boton = (txt, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = txt; b.addEventListener('click', fn); acc.append(b); return b; };
+      boton(r.visible ? 'Se muestra · Ocultar' : 'Oculta · Mostrar', r.visible ? 'btn-prim' : 'btn-sec', () => { r.visible = !r.visible; pintarResenas(); });
+      if (i > 0) boton('↑ Subir', 'btn-sec', () => { resenas.lista.splice(i - 1, 0, resenas.lista.splice(i, 1)[0]); pintarResenas(); });
+      if (i < resenas.lista.length - 1) boton('↓ Bajar', 'btn-sec', () => { resenas.lista.splice(i + 1, 0, resenas.lista.splice(i, 1)[0]); pintarResenas(); });
+      boton('Quitar', 'btn-peligro', () => { resenas.lista.splice(i, 1); pintarResenas(); });
+      d.append(est, campo('Lo que escribió', 'texto', 'area'), dos, acc);
+      ul.append(d);
+    });
+  }
+  $('#res-nueva').addEventListener('click', () => { resenas.lista.unshift({ texto: '', nombre: '', pueblo: '', estrellas: 5, visible: true }); pintarResenas(); const x = $('#res-lista textarea'); if (x) x.focus(); });
+  $('#res-guardar').addEventListener('click', async () => {
+    const b = $('#res-guardar'), err = $('#res-error'), ok = $('#res-ok'); err.hidden = true; ok.hidden = true;
+    const sinNombre = resenas.lista.find(r => r.texto.trim() && !r.nombre.trim());
+    if (sinNombre) { err.textContent = 'Falta quién escribe alguna opinión.'; err.hidden = false; return; }
+    b.disabled = true; b.textContent = 'Guardando…';
+    try {
+      const d = await api('?r=resenas', { method: 'PUT', body: JSON.stringify({ valor: { enlace: $('#res-enlace').value.trim(), lista: resenas.lista } }) });
+      resenas = d.valor; pintarResenas();
+      const n = resenas.lista.filter(r => r.visible).length;
+      ok.textContent = n ? `Guardado. La web enseña ${n} ${n === 1 ? 'opinión' : 'opiniones'}.` : 'Guardado. Ahora no se enseña ninguna opinión.'; ok.hidden = false;
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+    b.disabled = false; b.textContent = 'Guardar opiniones';
   });
 })();
 </script>

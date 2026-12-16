@@ -3,6 +3,8 @@
 // Todo depende de cuánto has bajado: si vuelves a subir, vuelve a estar como al principio.
 (() => {
   const raiz = document.documentElement;
+  const AUTO = raiz.hasAttribute('data-intro-auto'); // versión de revisión: se poda sola en unos 3 s, una sola pantalla
+  let t0 = null;
   const intro = document.querySelector('.intro');
   const lienzo = intro && intro.querySelector('canvas');
   let ctx = null, suavizado = 0;
@@ -28,6 +30,7 @@
     const act = elegir();
     const paleta = act ? act.paleta : 'invierno', nueva = act ? act.animacion : 'invierno';
     raiz.dataset.estacion = paleta;
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = getComputedStyle(raiz).getPropertyValue('--fondo').trim() || tc.content;
     const cambia = nueva !== anim; anim = nueva;
     if (caja) caja.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', act && act.tipo === 'estacion' && x.dataset.e === act.id));
     ponerPista(); pintarBloque(act);
@@ -73,7 +76,7 @@
   }
   function ponerPista() {
     const p = intro && intro.querySelector('.intro-pista');
-    if (p && p.firstChild && p.firstChild.nodeType === 3) p.firstChild.nodeValue = PISTA[anim] || ((window.GIP_ANIMACIONES || []).find(a => a.id === anim) || {}).pista || 'Baja y lo dejamos limpio';
+    if (p && p.firstChild && p.firstChild.nodeType === 3) p.firstChild.nodeValue = AUTO ? 'Baja y conócenos' : PISTA[anim] || ((window.GIP_ANIMACIONES || []).find(a => a.id === anim) || {}).pista || 'Baja y lo dejamos limpio';
   }
   aplicar();
   // La configuración que se guarda en el panel
@@ -87,7 +90,7 @@
   // Animación apagada desde el panel: queda la foto con el logo, quieta; la cabecera aparece al bajar, como siempre
   if (intro && raiz.dataset.entrada === 'no' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const cab = document.querySelector('.cab');
-    const mira = () => cab && cab.classList.toggle('oculta-intro', intro.getBoundingClientRect().bottom > innerHeight * 0.35);
+    const mira = () => cab && !AUTO && cab.classList.toggle('oculta-intro', intro.getBoundingClientRect().bottom > innerHeight * 0.35);
     addEventListener('scroll', mira, { passive: true }); mira();
     return;
   }
@@ -364,19 +367,20 @@
   // ---------------------------------------------------------------- scroll (igual que la entrada de siempre)
   let progreso = -1;
   const LIMPIO = 0.76;
-  function leer() {
+  function leer(t) {
+    if (AUTO) { if (t0 === null) t0 = t; return Math.min(1, Math.max(0, (t - t0 - 600) / 2600)); }
     const r = intro.getBoundingClientRect(), recorrido = intro.offsetHeight - innerHeight;
     return Math.min(1, Math.max(0, -r.top / (recorrido * 0.8)));
   }
   function bucle(t) {
-    const objetivo = leer();
+    const objetivo = leer(t);
     suavizado += (objetivo - suavizado) * (objetivo > suavizado + 0.3 ? 0.07 : 0.045);
     if (Math.abs(objetivo - suavizado) < 0.001) suavizado = objetivo;
     const p = suavizado;
     const limite = intro.offsetTop + intro.offsetHeight - innerHeight;
-    if (p < LIMPIO && scrollY > limite + 2) scrollTo({ top: limite, behavior: 'instant' });
+    if (!AUTO && p < LIMPIO && scrollY > limite + 2) scrollTo({ top: limite, behavior: 'instant' });
     intro.style.setProperty('--p', p.toFixed(3));
-    if (cab) cab.classList.toggle('oculta-intro', p < 0.85 && intro.getBoundingClientRect().bottom > 0);
+    if (cab && !AUTO) cab.classList.toggle('oculta-intro', p < 0.85 && intro.getBoundingClientRect().bottom > 0);
     if (p < 1) dibujar(p, t); else if (progreso < 1) ctx.clearRect(0, 0, W, H);
     progreso = p;
     requestAnimationFrame(bucle);
