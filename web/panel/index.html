@@ -232,6 +232,20 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .muestra-t{font-weight:700;font-size:14px;color:var(--suave);margin-bottom:6px}
 .colores-panel{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;background:var(--verde);color:var(--blanco);border-radius:999px;padding:8px 8px 8px 18px;font-weight:700;font-size:15px;box-shadow:0 0 0 1px var(--linea)}
 .colores-panel button{min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:var(--lima);color:var(--tinta);font:700 14px var(--f);cursor:pointer}
+.lista-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.lista-barra label{display:grid;gap:4px;font-weight:700;font-size:14px;color:var(--suave)}
+.lista-barra input,.lista-barra select{min-height:44px;font:400 16px var(--f);border:2px solid var(--linea);border-radius:12px;padding:8px 12px;background:var(--blanco);color:var(--tinta)}
+.lista-barra input{min-width:min(280px,100%)}
+.lista-cuenta{font-size:14px;color:var(--suave);margin-left:auto}
+.ver-mas{display:flex;justify-content:center;margin-top:12px}
+.plegable > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:700;color:var(--verde);min-height:44px}
+.plegable > summary::-webkit-details-marker{display:none}
+.plegable > summary::after{content:"▾";transition:transform .2s}
+.plegable[open] > summary::after{transform:rotate(180deg)}
+.plegable > summary:focus-visible{outline:3px solid var(--verde-2);outline-offset:3px;border-radius:8px}
+.como{font-size:15px;color:var(--suave)}
+.como > summary{font-size:15px}
+.papelera.plegable > summary h2{font-size:24px}
 </style>
 </head>
 <body>
@@ -264,16 +278,30 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     </div>
     <p class="aviso aviso-ok" id="ok-lista" role="status" hidden></p>
     <p class="cargando" id="cargando">Cargando trabajos…</p>
+    <div class="lista-barra">
+      <label>Buscar<input type="search" id="buscar" placeholder="Título o lugar…"></label>
+      <label>Ordenar<select id="orden">
+        <option value="web">Como salen en la web</option>
+        <option value="nuevos">Creados: más nuevos primero</option>
+        <option value="viejos">Creados: más antiguos primero</option>
+        <option value="cambio">Último cambio primero</option>
+      </select></label>
+      <span class="lista-cuenta" id="cuenta" role="status"></span>
+    </div>
+    <p class="ayuda" id="orden-ayuda" hidden style="margin:-4px 0 12px">Para subir o bajar trabajos (y cambiar el orden de la web), elige «Como salen en la web» y deja la búsqueda vacía.</p>
     <ul class="lista" id="lista"></ul>
-    <div class="papelera" id="papelera">
-      <h2>Eliminados</h2>
+    <div class="ver-mas" id="ver-mas" hidden><button class="btn btn-sec" type="button"></button></div>
+    <details class="papelera plegable" id="papelera">
+      <summary><h2>Eliminados <span id="n-eliminados"></span></h2></summary>
       <p>No salen en la web. Puedes abrirlos para consultarlos o editarlos y volver a ponerlos en trabajos.</p>
       <ul class="lista" id="lista-eliminados"></ul>
-    </div>
+      <div class="ver-mas" id="ver-mas-el" hidden><button class="btn btn-sec" type="button"></button></div>
+    </details>
     <div class="caja res-caja" id="res-caja">
       <h2>Opiniones de clientes</h2>
       <p>Las opiniones que salen en la web, en el bloque «Por qué fiarte de nosotros», justo después de la portada.</p>
-      <ul class="ayuda" style="margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px">
+      <details class="plegable como"><summary>Cómo funciona</summary>
+      <ul class="ayuda" style="margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:15px">
         <li><b>De dónde salen:</b> no se leen solas de Google. Solo salen las que pongáis aquí, así no se cuela ninguna que no queráis.</li>
         <li><b>Cuántas:</b> la web enseña las 3 primeras que estén en «Se muestra». Con «Subir» y «Bajar» elegís el orden. Si no hay ninguna, el hueco no aparece.</li>
         <li><b>Texto:</b> copiadlo tal cual lo escribió el cliente. En la web sale siempre en cursiva y entre comillas (no hace falta ponerlas).</li>
@@ -281,8 +309,9 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
         <li><b>Nombre:</b> con «A iniciales» sale abreviado (Jose Luis Gómez Heredia → J.L.G.H). Con «Tal cual» sale como lo escribáis. Debajo veis cómo quedará.</li>
         <li><b>Estrellas:</b> pulsad la estrella que dio el cliente en Google, de 1 a 5.</li>
         <li><b>Guardar:</b> se guarda solo según escribís. Cuando abajo pone «Guardado», ya está en la web (si no lo veis, recargad la web).</li>
-      </ul>
+      </ul></details>
       <div class="res-lista" id="res-lista"></div>
+      <div class="ver-mas" id="ver-mas-res" hidden style="justify-content:start"><button class="btn btn-sec" type="button"></button></div>
       <div class="res-acc"><button class="btn btn-sec" type="button" id="res-nueva">+ Nueva opinión</button></div>
       <label class="etq" for="res-enlace">Enlace a vuestras opiniones en Google (opcional)</label>
       <input id="res-enlace" type="url" inputmode="url" placeholder="https://g.page/r/…/review">
@@ -293,7 +322,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     </div>
     <div class="caja comp-caja" id="comp-caja">
       <h2>Mira la diferencia</h2>
-      <p>Las dos fotos del antes y después de la portada. Hazlas desde el mismo sitio y con el móvil en la misma posición, para que coincidan al deslizar.</p>
+      <details class="plegable como"><summary>Cómo funciona</summary><p style="margin-top:6px">Las dos fotos del antes y después de la portada. Hazlas desde el mismo sitio y con el móvil en la misma posición, para que coincidan al deslizar.</p></details>
       <div class="comp-fotos">
         <figure><img id="comp-antes-img" alt="" hidden><figcaption>Antes</figcaption><label class="btn btn-sec" for="comp-antes">Elegir foto de antes</label><input type="file" id="comp-antes" accept="image/*" class="oculto"></figure>
         <figure><img id="comp-despues-img" alt="" hidden><figcaption>Después</figcaption><label class="btn btn-sec" for="comp-despues">Elegir foto de después</label><input type="file" id="comp-despues" accept="image/*" class="oculto"></figure>
@@ -306,17 +335,18 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     </div>
     <div class="caja temp-caja" id="entrada-caja">
       <h2>Entrada de la web</h2>
-      <p>Lo primero que se ve al entrar: la animación de cada época y la foto de detrás del logo. Pulsa una tarjeta para elegirla; se guarda al momento.</p>
+      <details class="plegable como"><summary>Cómo funciona</summary><p style="margin-top:6px">Lo primero que se ve al entrar: la animación de cada época y la foto de detrás del logo. Pulsa una tarjeta para elegirla; se guarda al momento.</p></details>
       <div class="entrada-sw"><button class="btn btn-sec" type="button" id="entrada-btn" aria-pressed="true">Animación de entrada: encendida</button><span class="ayuda" id="entrada-txt">Se enseña la de cada estación o campaña.</span></div>
       <div class="fe-caja"><h3>Foto de entrada</h3><span class="ayuda">La foto grande que sale detrás del logo al entrar. Pulsa una para ponerla; se guarda al momento.</span>
         <div class="fe-lista" id="fe-lista"></div>
+        <div class="ver-mas" id="ver-mas-fe" hidden style="justify-content:start"><button class="btn btn-sec" type="button"></button></div>
         <label class="btn btn-sec" style="justify-self:start">Subir una foto nueva<input type="file" accept="image/*" class="oculto" id="fe-subir"></label></div>
       <h3 style="margin:8px 0 0;font-size:22px">Animación de cada época</h3><p class="ayuda" style="margin:0">Pulsa «Probar» para verla moverse aquí (solo una a la vez) o «En grande» para verla como en la web. Al final de cada fila puedes abrir las de otras épocas.</p>
       <div class="an-panel" id="an-panel"></div>
     </div>
     <div class="caja temp-caja" id="temp-caja">
       <h2>Temporadas y campañas</h2>
-      <p>Cada estación cambia los colores y la animación de la entrada y enseña, casi al principio de la web, un bloque «Prepárate para…» con foto y botones. Las campañas tienen sus propias fechas y, mientras duran, mandan sobre la estación.</p>
+      <details class="plegable como"><summary>Cómo funciona</summary><p style="margin-top:6px">Cada estación cambia los colores y la animación de la entrada y enseña, casi al principio de la web, un bloque «Prepárate para…» con foto y botones. Las campañas tienen sus propias fechas y, mientras duran, mandan sobre la estación.</p></details>
       <div class="cal" id="cal" aria-label="Calendario del año"></div>
       <div id="temp-lista"></div>
       <h3 style="font-size:20px;margin-top:8px">Campañas</h3>
@@ -328,7 +358,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     </div>
     <div class="caja paq-caja" id="paq-caja">
       <h2>Paquetes de marca</h2>
-      <p>Logos, colores, letras, fotos y piezas para la imprenta o el publicista. Siempre es la última versión. Marca lo que quieras y bájalo o envíalo: si pasa de 20 MB se reparte en varios zips por bloques.</p>
+      <details class="plegable como"><summary>Cómo funciona</summary><p style="margin-top:6px">Logos, colores, letras, fotos y piezas para la imprenta o el publicista. Siempre es la última versión. Marca lo que quieras y bájalo o envíalo: si pasa de 20 MB se reparte en varios zips por bloques.</p></details>
       <div class="paq-rap" role="group" aria-label="Elegir de golpe">
         <button class="btn btn-sec" type="button" data-rap="imprenta">Para la imprenta</button>
         <button class="btn btn-sec" type="button" data-rap="publicista">Para el publicista</button>
@@ -453,9 +483,34 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     eliminados = data.filter(t => t.eliminado).sort((a, b) => b.eliminado.localeCompare(a.eliminado));
     pintarLista(); pintarEliminados();
   }
+  // Muchos trabajos: buscar, ordenar y verlos de 10 en 10
+  const POR_PAGINA = 10;
+  let verLista = POR_PAGINA, verEl = POR_PAGINA;
+  const fechaHora = f => f ? new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  const sinAcentos = x => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function listaVisible() {
+    const q = sinAcentos($('#buscar').value.trim()), modo = $('#orden').value;
+    let l = trabajos.slice();
+    if (q) l = l.filter(t => sinAcentos(t.titulo + ' ' + (t.lugar || '')).includes(q));
+    const f = t => t.creado || '', c = t => t.editado || t.creado || '';
+    if (modo === 'nuevos') l.sort((a, b) => f(b).localeCompare(f(a)));
+    if (modo === 'viejos') l.sort((a, b) => f(a).localeCompare(f(b)));
+    if (modo === 'cambio') l.sort((a, b) => c(b).localeCompare(c(a)));
+    return { l, mover: modo === 'web' && !q };
+  }
+  $('#buscar').addEventListener('input', () => { verLista = POR_PAGINA; pintarLista(); });
+  $('#orden').addEventListener('change', () => { verLista = POR_PAGINA; pintarLista(); });
+  $('#ver-mas button').addEventListener('click', () => { verLista += POR_PAGINA; pintarLista(); });
+  $('#ver-mas-el button').addEventListener('click', () => { verEl += POR_PAGINA; pintarEliminados(); });
   function pintarLista() {
+    const { l, mover: puedeMover } = listaVisible();
+    $('#orden-ayuda').hidden = puedeMover;
+    $('#cuenta').textContent = trabajos.length ? (l.length === trabajos.length ? `${trabajos.length} trabajos` : `${l.length} de ${trabajos.length} trabajos`) : '';
+    const vm = $('#ver-mas'); vm.hidden = l.length <= verLista; vm.querySelector('button').textContent = `Ver ${Math.min(POR_PAGINA, l.length - verLista)} más (quedan ${l.length - verLista})`;
     if (!trabajos.length) { $('#lista').replaceChildren(el('li', { class: 'vacio', text: 'Aún no hay trabajos. Pulsa «Nuevo trabajo» para subir el primero.' })); return; }
-    $('#lista').replaceChildren(...trabajos.map((t, i) => {
+    if (!l.length) { $('#lista').replaceChildren(el('li', { class: 'vacio', text: 'No hay trabajos con esa búsqueda.' })); return; }
+    $('#lista').replaceChildren(...l.slice(0, verLista).map(t => {
+      const i = trabajos.indexOf(t);
       const n = (t.medios || []).length;
       const subir = el('button', { class: 'btn btn-sec icono', type: 'button', 'aria-label': `Subir «${t.titulo}» en la lista`, title: 'Subir' , text: '↑' });
       const bajar = el('button', { class: 'btn btn-sec icono', type: 'button', 'aria-label': `Bajar «${t.titulo}» en la lista`, title: 'Bajar', text: '↓' });
@@ -464,12 +519,12 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const visible = t.visible !== false;
       const mostrar = el('button', { class: 'btn btn-sec btn-ver', type: 'button', 'aria-pressed': String(visible), text: visible ? 'Ocultar' : 'Mostrar' });
       mostrar.addEventListener('click', () => cambiarVisible(t, !visible));
-      subir.disabled = i === 0; bajar.disabled = i === trabajos.length - 1;
+      subir.disabled = !puedeMover || i === 0; bajar.disabled = !puedeMover || i === trabajos.length - 1;
       subir.addEventListener('click', () => mover(i, -1)); bajar.addEventListener('click', () => mover(i, 1));
       editar.addEventListener('click', () => abrirEditor(t));
       borrar.addEventListener('click', () => confirmarBorrado(t));
       return el('li', { class: 'fila' + (visible ? '' : ' oculta') }, el('div', { class: 'mini' }, miniatura((t.medios || [])[0])),
-        el('div', {}, el('h2', { text: t.titulo }, el('span', { class: 'estado' + (visible ? '' : ' no'), text: visible ? 'Se muestra' : 'Oculto' })), el('p', { class: 'meta', text: [fecha(t.fecha), t.lugar, `${n} ${n === 1 ? 'archivo' : 'archivos'}`].filter(Boolean).join(' · ') })),
+        el('div', {}, el('h2', { text: t.titulo }, el('span', { class: 'estado' + (visible ? '' : ' no'), text: visible ? 'Se muestra' : 'Oculto' })), el('p', { class: 'meta', text: [fecha(t.fecha), t.lugar, `${n} ${n === 1 ? 'archivo' : 'archivos'}`, t.creado && `Creado el ${fechaHora(t.creado)}`, t.editado && t.editado !== t.creado && `Cambiado el ${fechaHora(t.editado)}`].filter(Boolean).join(' · ') })),
         el('div', { class: 'acc' }, subir, bajar, mostrar, editar, borrar));
     }));
   }
@@ -487,8 +542,10 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     t.visible = v; pintarLista(); avisoOk(v ? `«${t.titulo}» ya se muestra en la web.` : `«${t.titulo}» oculto: ya no sale en la web.`);
   }
   function pintarEliminados() {
+    $('#n-eliminados').textContent = eliminados.length ? `(${eliminados.length})` : '';
+    const vm = $('#ver-mas-el'); vm.hidden = eliminados.length <= verEl; vm.querySelector('button').textContent = `Ver ${Math.min(POR_PAGINA, eliminados.length - verEl)} más (quedan ${eliminados.length - verEl})`;
     if (!eliminados.length) { $('#lista-eliminados').replaceChildren(el('li', { class: 'vacio', text: 'No hay trabajos eliminados.' })); return; }
-    $('#lista-eliminados').replaceChildren(...eliminados.map(t => {
+    $('#lista-eliminados').replaceChildren(...eliminados.slice(0, verEl).map(t => {
       const n = (t.medios || []).length;
       const abrir = el('button', { class: 'btn btn-prim', type: 'button', text: 'Abrir' });
       const volver = el('button', { class: 'btn btn-lima', type: 'button', text: 'Volver a poner en trabajos' });
@@ -949,9 +1006,14 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   // Foto de entrada: la de siempre, fotos de la web y las que se han subido (se pueden recuperar)
   const FOTOS_ENTRADA = [['', 'La de siempre (atardecer)', '/assets/img/real/atardecer-pc-1280.jpg'],
     ...['04', '07', '09', '10', '12', '13', '16', '17', '19'].map(n => [`/assets/img/real/foto-${n}.jpg`, 'Foto ' + n + ' de la web', `/assets/img/real/foto-${n}-800.jpg`])];
+  let verFe = 12;
+  document.getElementById('ver-mas-fe').querySelector('button').addEventListener('click', () => { verFe += 12; pintarFotoEntrada(); });
   function pintarFotoEntrada() {
     const actual = temp.fotoEntrada || '', subidas = temp.fotosEntrada || [];
-    const items = [...subidas.slice().reverse().map((s, i) => [s, 'Subida ' + (subidas.length - i), s, true]), ...FOTOS_ENTRADA];
+    let items = [...subidas.slice().reverse().map((s, i) => [s, 'Subida ' + (subidas.length - i), s, true]), ...FOTOS_ENTRADA];
+    const total = items.length, vm = $('#ver-mas-fe');
+    if (total > verFe) { const elegida = items.find(x => x[0] === actual); items = items.slice(0, verFe); if (elegida && !items.includes(elegida)) items.unshift(elegida); }
+    vm.hidden = total <= verFe; vm.querySelector('button').textContent = `Ver más fotos (quedan ${total - verFe})`;
     $('#fe-lista').replaceChildren(...items.map(([v, t, mini, propia]) => {
       const b = document.createElement('div'); b.className = 'fe-item'; b.setAttribute('role', 'button'); b.tabIndex = 0;
       b.setAttribute('aria-pressed', v === actual);
@@ -982,7 +1044,10 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   function pintarTemporadas() {
     pintarEntrada(); pintarFotoEntrada(); queueMicrotask(pintarAnimaciones);
     $('#temp-lista').replaceChildren(...['invierno', 'primavera', 'verano', 'otono'].map(k => formulario(temp.estaciones[k], k, false)));
-    $('#camp-lista').replaceChildren(...temp.campanas.map(c => formulario(c, c.id, true)));
+    const hoyISO = new Date().toISOString().slice(0, 10);
+    const pasadas = temp.campanas.filter(c => c.hasta && c.hasta < hoyISO), vivas = temp.campanas.filter(c => !pasadas.includes(c));
+    $('#camp-lista').replaceChildren(...vivas.map(c => formulario(c, c.id, true)));
+    if (pasadas.length) { const dp = document.createElement('details'); dp.className = 'plegable'; dp.innerHTML = `<summary>Campañas que ya terminaron (${pasadas.length})</summary>`; dp.append(...pasadas.map(c => formulario(c, c.id, true))); $('#camp-lista').append(dp); }
     if (!temp.campanas.length) $('#camp-lista').innerHTML = '<p class="ayuda">Todavía no hay campañas. Por ejemplo: «Desbroces contra incendios», del 15 de abril al 15 de junio.</p>';
     pintarCalendario();
   }
@@ -1205,10 +1270,12 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     $('#res-enlace').value = resenas.enlace || '';
     pintarResenas();
   }
+  let verRes = 10;
   function pintarResenas() {
     const ul = $('#res-lista'); ul.textContent = '';
     if (!resenas.lista.length) { const p = document.createElement('p'); p.className = 'res-vacio'; p.textContent = 'Todavía no hay opiniones. Mientras no haya ninguna «Se muestra», la web solo enseña los datos de la empresa.'; ul.append(p); return; }
-    resenas.lista.forEach((r, i) => {
+    const vm = $('#ver-mas-res'); vm.hidden = resenas.lista.length <= verRes; vm.querySelector('button').textContent = `Ver más opiniones (quedan ${resenas.lista.length - verRes})`;
+    resenas.lista.slice(0, verRes).forEach((r, i) => {
       const d = document.createElement('div'); d.className = 'res' + (r.visible ? '' : ' apagada');
       const est = document.createElement('div'); est.className = 'res-estrellas'; est.setAttribute('role', 'group'); est.setAttribute('aria-label', 'Estrellas');
       for (let n = 1; n <= 5; n++) {
@@ -1260,6 +1327,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       ul.append(d);
     });
   }
+  $('#ver-mas-res button').addEventListener('click', () => { verRes += 10; pintarResenas(); });
   $('#res-nueva').addEventListener('click', () => { resenas.lista.unshift({ texto: '', nombre: '', pueblo: '', estrellas: 5, visible: true }); pintarResenas(); const x = $('#res-lista textarea'); if (x) x.focus(); });
   // Se guarda solo al cambiar algo (y también con el botón)
   let resTimer = null;

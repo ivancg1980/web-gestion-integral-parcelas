@@ -231,11 +231,13 @@ switch ($r) {
             if (array_key_exists('eliminado', $d)) $campos['eliminado'] = $d['eliminado'] ? gmdate('c') : null;
             if ($metodo === 'POST') {
                 if (empty($campos['titulo'])) return ['Falta el título.', 400];
-                $nuevo = array_merge(['id' => bin2hex(random_bytes(8)), 'titulo' => '', 'fecha' => null, 'lugar' => '', 'texto' => '', 'medios' => [], 'orden' => 0, 'visible' => true, 'eliminado' => null, 'creado' => gmdate('c')], $campos, ['editado_por' => $usuario]);
+                $nuevo = array_merge(['id' => bin2hex(random_bytes(8)), 'titulo' => '', 'fecha' => null, 'lugar' => '', 'texto' => '', 'medios' => [], 'orden' => 0, 'visible' => true, 'eliminado' => null, 'creado' => gmdate('c'), 'editado' => gmdate('c')], $campos, ['editado_por' => $usuario]);
                 $t[] = $nuevo; escribir($ARCH_T, $t); return $nuevo;
             }
             if ($pos === null) return ['Ese trabajo ya no existe.', 404];
-            if ($metodo === 'PATCH') { $t[$pos] = array_merge($t[$pos], $campos, ['editado_por' => $usuario]); escribir($ARCH_T, $t); return $t[$pos]; }
+            // «editado» = último cambio de contenido (no cuenta mover el orden), para ordenar en el panel
+            $cambio = array_diff_key($campos, ['orden' => 1]) ? ['editado' => gmdate('c')] : [];
+            if ($metodo === 'PATCH') { $t[$pos] = array_merge($t[$pos], $campos, $cambio, ['editado_por' => $usuario]); escribir($ARCH_T, $t); return $t[$pos]; }
             if ($metodo === 'DELETE') { array_splice($t, $pos, 1); escribir($ARCH_T, $t); return ['ok' => true]; }
             return ['Método no permitido.', 405];
         });
