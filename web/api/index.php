@@ -253,6 +253,24 @@ switch ($r) {
         echo 'document.documentElement.dataset.entrada=' . ($on ? '"si"' : '"no"') . ';';
         $fe = $a['temporadas']['fotoEntrada'] ?? '';
         if (is_string($fe) && $fe !== '') echo 'window.GIP_FOTO_ENTRADA=' . json_encode($fe, JSON_UNESCAPED_SLASHES) . ';';
+        // Colores de hoy desde el primer instante (antes se pintaba la paleta por defecto y medio segundo después la buena)
+        $tv = $a['temporadas'] ?? null;
+        $hoy = gmdate('Y-m-d'); $md = substr($hoy, 5);
+        $est = [];
+        foreach (['invierno' => ['12-01', '02-29'], 'primavera' => ['03-01', '05-31'], 'verano' => ['06-01', '08-31'], 'otono' => ['09-01', '11-30']] as $k => [$i, $f]) {
+            $e = (is_array($tv) && isset($tv['estaciones'][$k]) && is_array($tv['estaciones'][$k])) ? $tv['estaciones'][$k] : [];
+            $est[$k] = ['inicio' => $e['inicio'] ?? $i, 'fin' => $e['fin'] ?? $f, 'paleta' => ($e['paleta'] ?? '') ?: $k];
+        }
+        $dentro = fn($e) => $e['inicio'] <= $e['fin'] ? ($md >= $e['inicio'] && $md <= $e['fin']) : ($md >= $e['inicio'] || $md <= $e['fin']);
+        $pal = '';
+        foreach ($est as $e) if ($dentro($e)) { $pal = $e['paleta']; break; }
+        foreach ((is_array($tv) ? ($tv['campanas'] ?? []) : []) as $c) {
+            if (!empty($c['desde']) && !empty($c['hasta']) && $c['desde'] <= $hoy && $hoy <= $c['hasta']) { $pal = ($c['paleta'] ?? '') ?: $pal; break; }
+        }
+        if (!in_array($pal, ['invierno', 'primavera', 'verano', 'otono'], true)) $pal = 'invierno';
+        echo 'document.documentElement.dataset.estacion=' . json_encode($pal) . ';';
+        // La configuración entera, para que la web no tenga que pedirla otra vez
+        echo 'window.GIP_TEMPORADAS_GUARDADAS=' . json_encode($tv, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ';';
         exit;
 
     case 'temporadas':

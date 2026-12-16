@@ -81,14 +81,16 @@
   aplicar();
   // La configuración que se guarda en el panel
   // Con la entrada automática no se empieza a dibujar hasta saber la animación que eligió el panel (si no, se veían dos seguidas)
+  const usar = v => { if (!v || !v.estaciones) return; const base = T.porDefecto(); cfg = { estaciones: { ...base.estaciones, ...v.estaciones }, campanas: v.campanas || [] }; aplicar(); };
   let listo = !T;
-  setTimeout(() => { listo = true; }, 2500);
-  if (T) fetch(API + '?r=temporadas', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
-    const v = d && d.valor; if (!v || !v.estaciones) return;
-    const base = T.porDefecto();
-    cfg = { estaciones: { ...base.estaciones, ...v.estaciones }, campanas: v.campanas || [] };
-    aplicar();
-  }).catch(() => {}).finally(() => { listo = true; });
+  if (T && 'GIP_TEMPORADAS_GUARDADAS' in window) {
+    // Ya viene en el script de la cabecera (api/?r=entrada): colores y animación buenos desde el principio, sin esperar
+    usar(window.GIP_TEMPORADAS_GUARDADAS); listo = true;
+  } else if (T) {
+    setTimeout(() => { listo = true; }, 2500);
+    fetch(API + '?r=temporadas', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => usar(d && d.valor))
+      .catch(() => {}).finally(() => { listo = true; });
+  }
 
   // Animación apagada desde el panel: queda la foto con el logo, quieta; la cabecera aparece al bajar, como siempre
   if (intro && raiz.dataset.entrada === 'no' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
