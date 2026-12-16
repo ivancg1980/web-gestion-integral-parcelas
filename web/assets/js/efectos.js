@@ -204,9 +204,11 @@ if (matchMedia('(min-width: 900px)').matches) document.querySelectorAll('details
         const fig = el('figure', 'resena');
         const n = Math.max(1, Math.min(5, x.estrellas | 0));
         const est = el('span', 'estrellas', '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n)); est.setAttribute('role', 'img'); est.setAttribute('aria-label', `${n} de 5 estrellas`);
+        const nota = el('span', 'nota', n + '/5'); nota.setAttribute('aria-hidden', 'true');
+        const fila = el('div', 'fila-estrellas'); fila.append(est, nota);
         const q = el('blockquote', '', comillas(corta(x.corto || x.texto)));
         const cap = el('figcaption', '', (x.iniciales === false ? x.nombre.trim() : iniciales(x.nombre)) + (x.pueblo ? ' · ' + x.pueblo : ''));
-        fig.append(est, q, cap); caja.append(fig);
+        fig.append(fila, q, cap); caja.append(fig);
       });
       if (v.enlace) { const a = el('a', 'btn btn-linea', 'Ver opiniones en Google'); a.href = v.enlace; a.rel = 'noopener'; caja.append(a); }
       caja.hidden = false; caja.closest('.confianza').classList.add('con-resenas');
