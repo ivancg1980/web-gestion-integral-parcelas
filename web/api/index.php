@@ -51,11 +51,11 @@ session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'secu
 ini_set('session.gc_maxlifetime', (string) (60 * 60 * 24 * 30));
 if (!is_dir($DATOS . '/sesiones')) @mkdir($DATOS . '/sesiones', 0700, true);
 session_save_path($DATOS . '/sesiones');
-session_start();
-$usuario = $_SESSION['usuario'] ?? null;
-
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $r = (string) ($_GET['r'] ?? '');
+// La sesión solo se abre para quien entra al panel: a los visitantes de la web no se les pone ninguna cookie
+if (isset($_COOKIE['gip_panel']) || $r === 'entrar') session_start();
+$usuario = $_SESSION['usuario'] ?? null;
 
 // Los cambios solo desde nuestra web (y con sesión)
 function exigeSesion(?string $usuario): void {
@@ -202,7 +202,8 @@ switch ($r) {
 
     case 'salir':
         $_SESSION = [];
-        session_destroy();
+        if (session_status() === PHP_SESSION_ACTIVE) session_destroy();
+        setcookie('gip_panel', '', ['expires' => 1, 'path' => '/']);
         responde(['ok' => true]);
 
     case 'trabajos':
