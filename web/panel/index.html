@@ -246,6 +246,23 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .como{font-size:15px;color:var(--suave)}
 .como > summary{font-size:15px}
 .papelera.plegable > summary h2{font-size:24px}
+.seccion{padding:0}
+.seccion > summary{display:flex;align-items:center;gap:12px;padding:clamp(18px,3vw,28px) clamp(20px,4vw,40px);cursor:pointer;list-style:none;min-height:64px}
+.seccion > summary::-webkit-details-marker{display:none}
+.seccion > summary h2{margin:0}
+.seccion > summary .s-cuenta{color:var(--suave);font-weight:700;font-size:15px}
+.seccion > summary::after{content:"▾";margin-left:auto;font-size:20px;color:var(--verde);transition:transform .2s}
+.seccion[open] > summary::after{transform:rotate(180deg)}
+.seccion > summary:focus-visible{outline:3px solid var(--verde-2);outline-offset:-3px;border-radius:24px}
+.seccion > .s-in{padding:0 clamp(20px,4vw,40px) clamp(20px,4vw,40px);display:grid;gap:16px}
+.seccion + .seccion,.caja + .seccion{margin-top:16px}
+.res > summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none;min-height:48px;font-weight:700}
+.res > summary::-webkit-details-marker{display:none}
+.res > summary .r-est{color:#E8A317;letter-spacing:1px}
+.res > summary .r-txt{font-weight:400;color:var(--suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.res > summary .r-est-on{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--lima-2);color:var(--verde)}
+.res > summary .r-est-off{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--fondo);color:var(--suave);box-shadow:0 0 0 1px var(--linea)}
+.res-cuerpo{display:grid;gap:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -271,9 +288,11 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 
   <!-- Lista -->
   <section id="vista-lista" hidden>
-    <nav class="ir-a" aria-label="Apartados del panel"><a href="#lista">Trabajos</a><a href="#entrada-caja">Entrada de la web</a><a href="#temp-caja">Temporadas y campañas</a><a href="#res-caja">Opiniones</a><a href="#comp-caja">Mira la diferencia</a><a href="#paq-caja">Paquetes de marca</a></nav>
+    <nav class="ir-a" aria-label="Apartados del panel"><a href="#trab-caja">Trabajos</a><a href="#entrada-caja">Entrada de la web</a><a href="#temp-caja">Temporadas y campañas</a><a href="#res-caja">Opiniones</a><a href="#comp-caja">Mira la diferencia</a><a href="#paq-caja">Paquetes de marca</a></nav>
+    <div class="caja trab-caja" id="trab-caja">
+      <h2>Trabajos</h2>
     <div class="barra">
-      <div><h1>Trabajos</h1><p>En la web solo salen los que están en «Se muestra». El de arriba sale el primero.</p></div>
+      <div><p>En la web solo salen los que están en «Se muestra». El de arriba sale el primero.</p></div>
       <button class="btn btn-lima" type="button" id="nuevo">+ Nuevo trabajo</button>
     </div>
     <p class="aviso aviso-ok" id="ok-lista" role="status" hidden></p>
@@ -297,6 +316,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <ul class="lista" id="lista-eliminados"></ul>
       <div class="ver-mas" id="ver-mas-el" hidden><button class="btn btn-sec" type="button"></button></div>
     </details>
+    </div>
     <div class="caja res-caja" id="res-caja">
       <h2>Opiniones de clientes</h2>
       <p>Las opiniones que salen en la web, en el bloque «Por qué fiarte de nosotros», justo después de la portada.</p>
@@ -505,6 +525,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   function pintarLista() {
     const { l, mover: puedeMover } = listaVisible();
     $('#orden-ayuda').hidden = puedeMover;
+    cuentaSeccion('trab-caja', `${trabajos.length} ${trabajos.length === 1 ? 'trabajo' : 'trabajos'}${eliminados.length ? ' · ' + eliminados.length + ' eliminados' : ''}`);
     $('#cuenta').textContent = trabajos.length ? (l.length === trabajos.length ? `${trabajos.length} trabajos` : `${l.length} de ${trabajos.length} trabajos`) : '';
     const vm = $('#ver-mas'); vm.hidden = l.length <= verLista; vm.querySelector('button').textContent = `Ver ${Math.min(POR_PAGINA, l.length - verLista)} más (quedan ${l.length - verLista})`;
     if (!trabajos.length) { $('#lista').replaceChildren(el('li', { class: 'vacio', text: 'Aún no hay trabajos. Pulsa «Nuevo trabajo» para subir el primero.' })); return; }
@@ -696,6 +717,21 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 
   arrancar();
 
+
+  // ---- Apartados del panel como desplegables (cerrados al entrar; se recuerda cuáles dejaste abiertos) ----
+  const ABIERTOS = new Set(JSON.parse(localStorage.getItem('gip-panel-abiertos') || '[]'));
+  for (const caja of document.querySelectorAll('#vista-lista > .caja[id]')) {
+    const h = caja.querySelector(':scope > h2'); if (!h) continue;
+    const d = document.createElement('details'); d.className = caja.className + ' seccion'; d.id = caja.id;
+    const sum = document.createElement('summary'); const cta = document.createElement('span'); cta.className = 's-cuenta';
+    sum.append(h, cta); const dentro = document.createElement('div'); dentro.className = 's-in';
+    dentro.append(...caja.childNodes); d.append(sum, dentro); caja.replaceWith(d);
+    d.open = ABIERTOS.has(d.id);
+    d.addEventListener('toggle', () => { d.open ? ABIERTOS.add(d.id) : ABIERTOS.delete(d.id); localStorage.setItem('gip-panel-abiertos', JSON.stringify([...ABIERTOS])); });
+  }
+  const cuentaSeccion = (id, txt) => { const c = document.querySelector('#' + id + ' > summary .s-cuenta'); if (c) c.textContent = txt; };
+  // El menú de arriba abre el apartado al que lleva
+  document.querySelector('.ir-a').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; const d = document.querySelector(a.getAttribute('href')); if (d && d.tagName === 'DETAILS') d.open = true; });
 
   // ---- Temporadas y campañas (paleta, animación y bloque «Prepárate para…») ----
   const T = window.GIP_TEMPORADAS;
@@ -1270,13 +1306,27 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     $('#res-enlace').value = resenas.enlace || '';
     pintarResenas();
   }
-  let verRes = 10;
+  let verRes = 10; const resAbiertas = new WeakSet();
   function pintarResenas() {
     const ul = $('#res-lista'); ul.textContent = '';
     if (!resenas.lista.length) { const p = document.createElement('p'); p.className = 'res-vacio'; p.textContent = 'Todavía no hay opiniones. Mientras no haya ninguna «Se muestra», la web solo enseña los datos de la empresa.'; ul.append(p); return; }
+    const nv = resenas.lista.filter(r => r.visible && (r.texto || '').trim()).length;
+    cuentaSeccion('res-caja', resenas.lista.length ? `${resenas.lista.length} · ${nv} en la web` : 'ninguna todavía');
     const vm = $('#ver-mas-res'); vm.hidden = resenas.lista.length <= verRes; vm.querySelector('button').textContent = `Ver más opiniones (quedan ${resenas.lista.length - verRes})`;
     resenas.lista.slice(0, verRes).forEach((r, i) => {
-      const d = document.createElement('div'); d.className = 'res' + (r.visible ? '' : ' apagada');
+      // cada opinión es un desplegable: cerrada se ve en una línea (estrellas, quién, el principio del texto y si sale en la web)
+      const d = document.createElement('details'); d.className = 'res' + (r.visible ? '' : ' apagada'); d.open = resAbiertas.has(r);
+      d.addEventListener('toggle', () => { d.open ? resAbiertas.add(r) : resAbiertas.delete(r); });
+      const sum = document.createElement('summary');
+      const pinta = () => {
+        sum.innerHTML = '<span class="r-est"></span><span class="r-n"></span><span class="r-txt"></span><span></span>';
+        sum.querySelector('.r-est').textContent = '★'.repeat(r.estrellas || 5);
+        sum.querySelector('.r-n').textContent = (r.nombre || '').trim() || 'Sin nombre';
+        sum.querySelector('.r-txt').textContent = (r.texto || '').trim() || 'Sin texto todavía';
+        const e = sum.lastChild; e.className = r.visible ? 'r-est-on' : 'r-est-off'; e.textContent = r.visible ? 'En la web' : 'Oculta';
+      };
+      pinta(); d.addEventListener('input', pinta);
+      const cuerpo = document.createElement('div'); cuerpo.className = 'res-cuerpo';
       const est = document.createElement('div'); est.className = 'res-estrellas'; est.setAttribute('role', 'group'); est.setAttribute('aria-label', 'Estrellas');
       for (let n = 1; n <= 5; n++) {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.className = n <= r.estrellas ? 'on' : '';
@@ -1323,12 +1373,12 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       boton('Quitar', 'btn-peligro', () => { resenas.lista.splice(i, 1); pintarResenas(); });
       const txt = campo('Lo que escribió', 'texto', 'area'); txt.querySelector('textarea').addEventListener('input', revisaCorto);
       revisaCorto();
-      d.append(est, txt, cortoBox, dos, modo, acc);
+      cuerpo.append(est, txt, cortoBox, dos, modo, acc); d.append(sum, cuerpo);
       ul.append(d);
     });
   }
   $('#ver-mas-res button').addEventListener('click', () => { verRes += 10; pintarResenas(); });
-  $('#res-nueva').addEventListener('click', () => { resenas.lista.unshift({ texto: '', nombre: '', pueblo: '', estrellas: 5, visible: true }); pintarResenas(); const x = $('#res-lista textarea'); if (x) x.focus(); });
+  $('#res-nueva').addEventListener('click', () => { const nueva = { texto: '', nombre: '', pueblo: '', estrellas: 5, visible: true }; resAbiertas.add(nueva); resenas.lista.unshift(nueva); pintarResenas(); const x = $('#res-lista textarea'); if (x) x.focus(); });
   // Se guarda solo al cambiar algo (y también con el botón)
   let resTimer = null;
   function guardarResenasLuego() { clearTimeout(resTimer); $('#res-ok').hidden = false; $('#res-ok').textContent = 'Guardando…'; resTimer = setTimeout(guardarResenas, 900); }
