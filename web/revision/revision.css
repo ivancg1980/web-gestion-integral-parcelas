@@ -1,0 +1,48 @@
+/* Versión de revisión (/revision/): los 5 cambios de la revisión /impeccable del 15/12/2026. No la usa la web principal. */
+
+/* 1 · Entrada de una sola pantalla, que se poda sola; la cabecera con el teléfono se ve desde el principio */
+@media (prefers-reduced-motion:no-preference){
+  html[data-intro-auto] .intro{height:100vh!important;height:100svh!important}
+  html[data-intro-auto] .intro-fijo{position:relative!important;top:0!important;height:100%!important}
+}
+html[data-intro-auto] .cab.oculta-intro{opacity:1;pointer-events:auto}
+html[data-intro-auto] .cab{background:var(--fondo);box-shadow:0 1px 0 var(--linea)}
+/* las ramas no tapan el nombre de la empresa */
+html[data-intro-auto] .intro canvas{z-index:1}
+html[data-intro-auto] .intro.con-fondo .intro-logo{z-index:2}
+html[data-intro-auto] .intro-pista{z-index:3;opacity:clamp(0,calc(var(--p,0) * 3 - 2),1);transition:opacity .3s}
+
+/* 2 · Por qué fiarte: datos reales y opiniones */
+.confianza{padding-block:clamp(40px,5vw,72px)}
+.confianza-in{display:grid;gap:clamp(24px,3vw,40px)}
+@media (min-width:900px){.confianza-in{grid-template-columns:1.1fr 1fr;align-items:start}}
+.confianza h2{margin-bottom:20px}
+.fiarte{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.fiarte li{display:flex;gap:14px;align-items:flex-start;padding:16px 20px;background:var(--blanco);border-radius:var(--r-m);box-shadow:0 0 0 1px var(--linea)}
+.fiarte svg{flex:none;color:var(--verde);margin-top:2px}
+.fiarte b{display:block;color:var(--verde)}
+.fiarte span{color:var(--suave)}
+.resena{background:var(--verde);color:var(--blanco);border-radius:var(--r-l);padding:clamp(24px,3vw,36px);display:grid;gap:16px}
+.resena .estrellas{color:var(--lima);letter-spacing:2px;font-size:var(--t-3)}
+.resena blockquote{margin:0;font-size:var(--t-lead);line-height:1.4}
+.resena .falta{border:2px dashed var(--lima);border-radius:var(--r-m);padding:14px 16px;font-size:var(--t-peq)}
+.resena cite{font-style:normal;font-weight:700;color:var(--sobre-verde)}
+.resena .btn{justify-self:start}
+
+/* 3 · Formulario: confirmación que se queda en pantalla */
+.form.enviado > label,.form.enviado > div.ancho{display:none}
+.form .gracias:not([hidden]){grid-column:1/-1;display:grid;gap:12px;justify-items:start;background:var(--lima-2);color:var(--tinta);border-radius:var(--r-l);padding:clamp(20px,3vw,32px)}
+.form .gracias strong{font-size:var(--t-3);color:var(--verde)}
+.form .gracias:focus{outline:none}
+
+/* 4 · Preguntas frecuentes a la vista */
+.faq-abierta{background:transparent;box-shadow:none}
+.faq-abierta h2{margin-bottom:20px}
+.faq-abierta .faq{padding:0}
+
+/* 5 · Logo del color de la estación (una tinta) */
+.logo-tinta{display:block;background:var(--verde);-webkit-mask:var(--logo) left center/contain no-repeat;mask:var(--logo) left center/contain no-repeat}
+.cab .logo-tinta{height:46px;aspect-ratio:642/120}
+@media (max-width:900px){.cab .logo-tinta{height:40px}}
+@media (min-width:1061px) and (max-width:1320px){.cab .logo-tinta{height:40px}}
+.pie .logo-tinta{width:260px;aspect-ratio:654/390;background:var(--blanco);margin-bottom:16px}
