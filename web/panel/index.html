@@ -1159,6 +1159,11 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const t = document.createElement('span'); t.className = 'ayuda'; t.textContent = r.estrellas + ' de 5'; est.append(t);
       const campo = (txt, k, tipo) => { const l = document.createElement('label'); l.textContent = txt; const x = document.createElement(tipo === 'area' ? 'textarea' : 'input'); x.value = r[k] || ''; x.maxLength = tipo === 'area' ? 800 : 60; x.addEventListener('input', () => { r[k] = x.value; }); l.append(x); return l; };
       const dos = document.createElement('div'); dos.className = 'res-dos'; dos.append(campo('Quién la escribe', 'nombre'), campo('Pueblo (opcional)', 'pueblo'));
+      const PART = ['de', 'del', 'la', 'las', 'los', 'y', 'e', 'i'];
+      const ini = () => (r.nombre || '').split(/[\s.]+/).filter(w => w && !PART.includes(w.toLowerCase())).map(w => w[0].toUpperCase()).join('.');
+      const aviso = document.createElement('span'); aviso.className = 'ayuda';
+      const pintaAviso = () => { aviso.textContent = r.nombre ? `En la web sale en iniciales: ${ini()}. El texto sale en cursiva y entre comillas.` : 'En la web el nombre sale en iniciales (Jose Luis Gómez Heredia → J.L.G.H).'; };
+      pintaAviso(); dos.querySelector('input').addEventListener('input', pintaAviso); dos.append(aviso);
       const acc = document.createElement('div'); acc.className = 'res-acc';
       const boton = (txt, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = txt; b.addEventListener('click', fn); acc.append(b); return b; };
       boton(r.visible ? 'Se muestra · Ocultar' : 'Oculta · Mostrar', r.visible ? 'btn-prim' : 'btn-sec', () => { r.visible = !r.visible; pintarResenas(); });
