@@ -80,12 +80,15 @@
   }
   aplicar();
   // La configuración que se guarda en el panel
+  // Con la entrada automática no se empieza a dibujar hasta saber la animación que eligió el panel (si no, se veían dos seguidas)
+  let listo = !T;
+  setTimeout(() => { listo = true; }, 2500);
   if (T) fetch(API + '?r=temporadas', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
     const v = d && d.valor; if (!v || !v.estaciones) return;
     const base = T.porDefecto();
     cfg = { estaciones: { ...base.estaciones, ...v.estaciones }, campanas: v.campanas || [] };
     aplicar();
-  }).catch(() => {});
+  }).catch(() => {}).finally(() => { listo = true; });
 
   // Animación apagada desde el panel: queda la foto con el logo, quieta; la cabecera aparece al bajar, como siempre
   if (intro && raiz.dataset.entrada === 'no' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -373,6 +376,7 @@
     return Math.min(1, Math.max(0, -r.top / (recorrido * 0.8)));
   }
   function bucle(t) {
+    if (AUTO && !listo) { requestAnimationFrame(bucle); return; }
     const objetivo = leer(t);
     suavizado += (objetivo - suavizado) * (objetivo > suavizado + 0.3 ? 0.07 : 0.045);
     if (Math.abs(objetivo - suavizado) < 0.001) suavizado = objetivo;
