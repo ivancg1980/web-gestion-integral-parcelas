@@ -195,16 +195,17 @@ if (matchMedia('(min-width: 900px)').matches) document.querySelectorAll('details
       const v = d && d.valor, lista = ((v && v.lista) || []).filter(x => x.visible && x.texto).slice(0, 3);
       if (!lista.length) return;
       const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt) e.textContent = txt; return e; };
-      // Norma de Ivan: el nombre siempre en iniciales (Jose Luis Gómez Heredia → J.L.G.H) y el texto en cursiva entre comillas
+      // Normas de Ivan: texto en cursiva entre comillas y de 35 palabras como mucho (el panel deja poner «lo importante» con …); nombre en iniciales (Jose Luis Gómez Heredia → J.L.G.H) o tal cual, según el panel
       const PART = ['de', 'del', 'la', 'las', 'los', 'y', 'e', 'i'];
       const iniciales = n => (n || '').split(/[\s.]+/).filter(w => w && !PART.includes(w.toLowerCase())).map(w => w[0].toUpperCase()).join('.');
       const comillas = t => '“' + t.trim().replace(/^["“”«»']+|["“”«»']+$/g, '').trim() + '”';
+      const corta = t => { const w = t.trim().split(/\s+/); return w.length <= 35 ? t.trim() : w.slice(0, 30).join(' ').replace(/[,;:.!?…]+$/, '') + '…'; };
       lista.forEach(x => {
         const fig = el('figure', 'resena');
         const n = Math.max(1, Math.min(5, x.estrellas | 0));
         const est = el('span', 'estrellas', '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n)); est.setAttribute('role', 'img'); est.setAttribute('aria-label', `${n} de 5 estrellas`);
-        const q = el('blockquote', '', comillas(x.texto));
-        const cap = el('figcaption', '', iniciales(x.nombre) + (x.pueblo ? ' · ' + x.pueblo : ''));
+        const q = el('blockquote', '', comillas(corta(x.corto || x.texto)));
+        const cap = el('figcaption', '', (x.iniciales === false ? x.nombre.trim() : iniciales(x.nombre)) + (x.pueblo ? ' · ' + x.pueblo : ''));
         fig.append(est, q, cap); caja.append(fig);
       });
       if (v.enlace) { const a = el('a', 'btn btn-linea', 'Ver opiniones en Google'); a.href = v.enlace; a.rel = 'noopener'; caja.append(a); }

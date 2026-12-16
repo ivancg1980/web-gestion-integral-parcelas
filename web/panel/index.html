@@ -255,7 +255,16 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     </div>
     <div class="caja res-caja" id="res-caja">
       <h2>Opiniones de clientes</h2>
-      <p>Las opiniones que salen en la web, en el bloque «Por qué fiarte de nosotros». No se leen solas de Google: solo salen las que pongáis aquí y marquéis como «Se muestra». Copiad el texto tal cual lo escribió el cliente.</p>
+      <p>Las opiniones que salen en la web, en el bloque «Por qué fiarte de nosotros», justo después de la portada.</p>
+      <ul class="ayuda" style="margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px">
+        <li><b>De dónde salen:</b> no se leen solas de Google. Solo salen las que pongáis aquí, así no se cuela ninguna que no queráis.</li>
+        <li><b>Cuántas:</b> la web enseña las 3 primeras que estén en «Se muestra». Con «Subir» y «Bajar» elegís el orden. Si no hay ninguna, el hueco no aparece.</li>
+        <li><b>Texto:</b> copiadlo tal cual lo escribió el cliente. En la web sale siempre en cursiva y entre comillas (no hace falta ponerlas).</li>
+        <li><b>Textos largos:</b> si pasa de 35 palabras, aparece otro recuadro «Texto para la web». Dejad ahí lo importante (25-35 palabras) y poned … donde cortéis. Si pasa de 35, la web lo corta sola.</li>
+        <li><b>Nombre:</b> con «A iniciales» sale abreviado (Jose Luis Gómez Heredia → J.L.G.H). Con «Tal cual» sale como lo escribáis. Debajo veis cómo quedará.</li>
+        <li><b>Estrellas:</b> pulsad la estrella que dio el cliente en Google, de 1 a 5.</li>
+        <li><b>Guardar:</b> se guarda solo según escribís. Cuando abajo pone «Guardado», ya está en la web (si no lo veis, recargad la web).</li>
+      </ul>
       <div class="res-lista" id="res-lista"></div>
       <div class="res-acc"><button class="btn btn-sec" type="button" id="res-nueva">+ Nueva opinión</button></div>
       <label class="etq" for="res-enlace">Enlace a vuestras opiniones en Google (opcional)</label>
@@ -1161,16 +1170,41 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const dos = document.createElement('div'); dos.className = 'res-dos'; dos.append(campo('Quién la escribe', 'nombre'), campo('Pueblo (opcional)', 'pueblo'));
       const PART = ['de', 'del', 'la', 'las', 'los', 'y', 'e', 'i'];
       const ini = () => (r.nombre || '').split(/[\s.]+/).filter(w => w && !PART.includes(w.toLowerCase())).map(w => w[0].toUpperCase()).join('.');
+      if (r.iniciales === undefined) r.iniciales = true;
+      // Nombre: a iniciales o tal cual
+      const modo = document.createElement('div'); modo.className = 'res-acc'; modo.setAttribute('role', 'group'); modo.setAttribute('aria-label', 'Cómo sale el nombre');
       const aviso = document.createElement('span'); aviso.className = 'ayuda';
-      const pintaAviso = () => { aviso.textContent = r.nombre ? `En la web sale en iniciales: ${ini()}. El texto sale en cursiva y entre comillas.` : 'En la web el nombre sale en iniciales (Jose Luis Gómez Heredia → J.L.G.H).'; };
-      pintaAviso(); dos.querySelector('input').addEventListener('input', pintaAviso); dos.append(aviso);
+      const pintaAviso = () => { const n = (r.nombre || '').trim(); aviso.textContent = n ? `En la web sale: ${r.iniciales ? ini() : n}` : 'Escribe el nombre como lo puso en Google.'; };
+      [['A iniciales', true], ['Tal cual', false]].forEach(([t, v]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = 'btn ' + (r.iniciales === v ? 'btn-prim' : 'btn-sec'); b.setAttribute('aria-pressed', r.iniciales === v);
+        b.addEventListener('click', () => { r.iniciales = v; pintarResenas(); }); modo.append(b);
+      });
+      modo.append(aviso);
+      pintaAviso(); dos.querySelector('input').addEventListener('input', pintaAviso);
+      // Texto largo: más de 35 palabras → se pide «lo importante» para la web
+      const palabras = t => (t || '').trim().split(/\s+/).filter(Boolean).length;
+      const cortoBox = document.createElement('label'); cortoBox.textContent = 'Texto para la web (lo importante, 25-35 palabras como mucho; usa … donde cortes)';
+      const cortoTa = document.createElement('textarea'); cortoTa.maxLength = 400; cortoTa.value = r.corto || ''; cortoTa.style.minHeight = '90px';
+      const cortoAyuda = document.createElement('span'); cortoAyuda.className = 'ayuda';
+      cortoBox.append(cortoTa, cortoAyuda);
+      const revisaCorto = () => {
+        const largo = palabras(r.texto) > 35;
+        cortoBox.hidden = !largo;
+        if (largo && !r.corto) { const w = r.texto.trim().split(/\s+/); r.corto = w.slice(0, 30).join(' ').replace(/[,;:.!?…]+$/, '') + '…'; cortoTa.value = r.corto; }
+        const n = palabras(r.corto);
+        cortoAyuda.textContent = largo ? `La opinión tiene ${palabras(r.texto)} palabras y es larga, así que en la web sale este trozo (${n} palabras). Déjalo con lo importante.` + (n > 35 ? ' Todavía pasa de 35: la web lo cortará.' : '') : '';
+        if (!largo) r.corto = '';
+      };
+      cortoTa.addEventListener('input', () => { r.corto = cortoTa.value; revisaCorto(); });
       const acc = document.createElement('div'); acc.className = 'res-acc';
       const boton = (txt, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = txt; b.addEventListener('click', fn); acc.append(b); return b; };
       boton(r.visible ? 'Se muestra · Ocultar' : 'Oculta · Mostrar', r.visible ? 'btn-prim' : 'btn-sec', () => { r.visible = !r.visible; pintarResenas(); });
       if (i > 0) boton('↑ Subir', 'btn-sec', () => { resenas.lista.splice(i - 1, 0, resenas.lista.splice(i, 1)[0]); pintarResenas(); });
       if (i < resenas.lista.length - 1) boton('↓ Bajar', 'btn-sec', () => { resenas.lista.splice(i + 1, 0, resenas.lista.splice(i, 1)[0]); pintarResenas(); });
       boton('Quitar', 'btn-peligro', () => { resenas.lista.splice(i, 1); pintarResenas(); });
-      d.append(est, campo('Lo que escribió', 'texto', 'area'), dos, acc);
+      const txt = campo('Lo que escribió', 'texto', 'area'); txt.querySelector('textarea').addEventListener('input', revisaCorto);
+      revisaCorto();
+      d.append(est, txt, cortoBox, dos, modo, acc);
       ul.append(d);
     });
   }
