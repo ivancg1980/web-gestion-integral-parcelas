@@ -58,3 +58,5 @@ html[data-intro-auto] .intro-pista{z-index:3;opacity:clamp(0,calc(var(--p,0) * 3
 .resena .fila-estrellas{display:flex;align-items:center;gap:10px;line-height:1}
 .resena .fila-estrellas .estrellas,.resena .fila-estrellas .puntos{display:block;line-height:1;margin:0}
 .resena .fila-estrellas .puntos{font-weight:800;font-size:var(--t-lead,1.1rem);color:#F5B70F !important;-webkit-text-stroke:.6px #0E1A10;paint-order:stroke fill}
+/* Enlaces de la portada a las páginas de servicio: se ven igual que el texto de siempre */
+a.enlace-serv{color:inherit;text-decoration:none;font:inherit}
