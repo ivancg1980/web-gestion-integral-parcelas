@@ -382,6 +382,38 @@ switch ($r) {
         conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['servicios'] = $v; escribir($ARCH_A, $a); });
         responde(['valor' => (object) $v]);
 
+    case 'apartados':
+        // Apartados (bandas) de la portada y qué páginas de servicio salen en cada uno, en qué orden y si se ven.
+        // Si nunca se han tocado, devuelve null y la portada se queda como está en el HTML.
+        $a = leer($ARCH_A);
+        if ($metodo === 'GET') { header('Cache-Control: no-cache'); responde(['valor' => $a['apartados'] ?? null]); }
+        exigeSesion($usuario);
+        if ($metodo !== 'PUT') falla('Método no permitido.', 405);
+        $d = cuerpo()['valor'] ?? null;
+        $v = null;
+        if (is_array($d)) {
+            $v = []; $ids = []; $vistos = [];
+            foreach (array_slice($d, 0, 12) as $x) {
+                if (!is_array($x)) continue;
+                $id = (string) ($x['id'] ?? '');
+                if (!preg_match('/^[a-z0-9-]{2,40}$/', $id) || isset($ids[$id])) continue;
+                $ids[$id] = true;
+                $foto = texto($x['foto'] ?? '', 400);
+                if ($foto !== '' && !limpiaMedios([['src' => $foto]])) $foto = '';
+                $ap = ['id' => $id, 'titulo' => texto($x['titulo'] ?? '', 60) ?: 'Apartado', 'texto' => texto($x['texto'] ?? '', 200),
+                       'foto' => $foto, 'alt' => texto($x['alt'] ?? '', 160), 'visible' => !empty($x['visible']), 'servicios' => []];
+                foreach (array_slice((array) ($x['servicios'] ?? []), 0, 40) as $sv) {
+                    $sv = (array) $sv; $slug = (string) ($sv['slug'] ?? '');
+                    if (!preg_match('/^[a-z0-9-]{3,60}$/', $slug) || isset($vistos[$slug])) continue;
+                    $vistos[$slug] = true;
+                    $ap['servicios'][] = ['slug' => $slug, 'nombre' => texto($sv['nombre'] ?? '', 80), 'visible' => !empty($sv['visible'])];
+                }
+                $v[] = $ap;
+            }
+        }
+        conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['apartados'] = $v; escribir($ARCH_A, $a); });
+        responde(['valor' => $v]);
+
     case 'sugerencias':
         // Búsquedas reales de Google (las que salen al escribir en el buscador) para elegir las palabras de una página.
         // Solo para el panel. Se guardan 7 días para no preguntar a Google cada vez.
