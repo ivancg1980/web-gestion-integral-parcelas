@@ -267,6 +267,26 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .srv-foto{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .srv-foto img{width:120px;height:90px;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--linea)}
 .srv-sub{font-size:18px;margin:8px 0 0}
+.s-in>*,.res-caja>*,.res-lista>*,.res>*,.res-cuerpo>*,.ap-lista>*,.srv-bloque>*{min-width:0}
+.res input,.res textarea,.res select{max-width:100%}
+.ap-lista{display:grid;gap:10px}
+.ap-fila{display:grid;gap:10px;padding:12px;border-radius:16px;background:var(--blanco);box-shadow:0 0 0 1px var(--linea)}
+.ap-fila.apagada{opacity:.65}
+.ap-nombre{display:grid;gap:4px;min-width:0}
+.ap-nombre b{overflow-wrap:anywhere}
+.ap-etq{display:grid;gap:6px;font-weight:700}
+.ap-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ap-acc .btn{min-height:44px;padding:8px 14px}
+.ap-flecha{min-width:44px;padding:8px!important;font-size:20px;line-height:1}
+.ap-flecha:disabled{opacity:.35;cursor:default}
+.ap-mover{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap;min-width:0}
+.ap-mover select{max-width:100%;min-height:44px;font:inherit;padding:8px 12px;border-radius:12px;border:1px solid var(--linea);background:var(--blanco);color:var(--tinta)}
+.res > summary .r-n{min-width:0;overflow-wrap:anywhere}
+@media (max-width:600px){
+  .res > summary{flex-wrap:wrap;row-gap:2px}
+  .res > summary .r-n{flex:1 1 60%}
+  .res > summary .r-txt{order:3;flex-basis:100%}
+}
 .srv-chequeo{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-weight:700}
 .srv-chequeo .bien{color:#2E7D3A}.srv-chequeo .casi{color:#A86A12}.srv-chequeo .mal{color:#B0362B}
 </style>
@@ -294,7 +314,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 
   <!-- Lista -->
   <section id="vista-lista" hidden>
-    <nav class="ir-a" aria-label="Apartados del panel"><a href="#trab-caja">Trabajos</a><a href="#entrada-caja">Entrada de la web</a><a href="#temp-caja">Temporadas y campañas</a><a href="#res-caja">Opiniones</a><a href="#srv-caja">Páginas de servicio</a><a href="#comp-caja">Mira la diferencia</a><a href="#paq-caja">Paquetes de marca</a></nav>
+    <nav class="ir-a" aria-label="Apartados del panel"><a href="#trab-caja">Trabajos</a><a href="#entrada-caja">Entrada de la web</a><a href="#temp-caja">Temporadas y campañas</a><a href="#res-caja">Opiniones</a><a href="#ap-caja">Apartados de la portada</a><a href="#srv-caja">Páginas de servicio</a><a href="#comp-caja">Mira la diferencia</a><a href="#paq-caja">Paquetes de marca</a></nav>
     <div class="caja trab-caja" id="trab-caja">
       <h2>Trabajos</h2>
     <div class="barra">
@@ -346,6 +366,23 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <p class="aviso aviso-ok" id="res-ok" role="status" hidden></p>
       <div class="res-acc"><button class="btn btn-prim" type="button" id="res-guardar">Guardar opiniones</button></div>
     </div>
+    <div class="caja res-caja" id="ap-caja">
+      <h2>Apartados de la portada</h2>
+      <details class="plegable como"><summary>Cómo funciona</summary><ul style="margin-top:6px">
+        <li><b>Qué son:</b> las bandas de «Del primer desbroce a un jardín que da gusto ver» en la portada (Adecuación, Mantenimiento, Obras…). Cada una tiene su foto, su frase y sus pastillas, y cada pastilla lleva a su página.</li>
+        <li><b>Ordenar:</b> con ↑ y ↓ subís o bajáis un apartado, o una pastilla dentro de su apartado.</li>
+        <li><b>Cambiar de apartado:</b> en cada página, «Mover a» la pasa a otro apartado. «Quitar de la portada» la deja en «Sin apartado»: la página sigue existiendo, pero no tiene pastilla.</li>
+        <li><b>Ocultar:</b> «Ocultar» quita la pastilla o el apartado entero de la portada sin borrar nada. Se vuelve a poner con «Mostrar».</li>
+        <li><b>Apartado nuevo:</b> «+ Nuevo apartado», le ponéis nombre, frase y foto, y le pasáis las páginas que queráis. Si está vacío no sale.</li>
+        <li><b>Servicios nuevos:</b> se crean abajo, en «Páginas de servicio». Su pastilla aparece al final del primer apartado y desde aquí la movéis donde queráis. No sale en la portada hasta que publiquéis su página.</li>
+        <li><b>Guardar:</b> se guarda solo. «Volver a como estaba» deja los tres apartados del principio.</li>
+      </ul></details>
+      <div class="res-lista" id="ap-lista"><p class="res-vacio">Cargando…</p></div>
+      <div id="ap-fuera" class="res-lista"></div>
+      <div class="res-acc"><button class="btn btn-sec" type="button" id="ap-nuevo">+ Nuevo apartado</button><button class="btn btn-sec" type="button" id="ap-reset">Volver a como estaba</button></div>
+      <p class="aviso aviso-error" id="ap-error" role="alert" hidden></p>
+      <p class="aviso aviso-ok" id="ap-ok" role="status" hidden></p>
+    </div>
     <div class="caja res-caja" id="srv-caja">
       <h2>Páginas de servicio</h2>
       <details class="plegable como"><summary>Cómo funciona</summary><ul style="margin-top:6px">
@@ -353,7 +390,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
         <li><b>Qué podéis cambiar:</b> el título grande, el texto de debajo, la foto, los apartados, las preguntas y el mensaje de WhatsApp de cada página.</li>
         <li><b>Consejo para Google:</b> dejad el nombre del servicio y «Albacete» en el título grande, y no hagáis los textos muy cortos. Es lo que la gente escribe en Google.</li>
         <li><b>Apartados:</b> si marcáis «Es una lista», cada línea sale como un punto de la lista. Si no, cada línea es un párrafo.</li>
-        <li><b>Servicio nuevo:</b> con «+ Nuevo servicio» se crea una página más, con el mismo diseño, y una pastilla en la banda de la portada que elijáis (Adecuación, Mantenimiento u Obras). Rellenadla bien antes de pulsar «Mostrar en la web»: mientras esté oculta no sale en la portada ni en Google.</li>
+        <li><b>Servicio nuevo:</b> con «+ Nuevo servicio» se crea una página más, con el mismo diseño, y su pastilla, que colocáis en «Apartados de la portada». Rellenadla bien antes de pulsar «Publicar»: mientras esté oculta no sale en la portada ni en Google.</li>
         <li><b>Palabras para Google:</b> en cada página, «Sugerir búsquedas de Google» enseña lo que la gente escribe de verdad en el buscador. Elegid una como búsqueda principal y la lista de debajo dice en verde dónde ya está y en rojo dónde falta. Cuantas más en verde, más fácil que Google enseñe la página.</li>
         <li><b>Lo que no cambia aquí:</b> el título y la descripción que salen en los resultados de Google. Si algún día hay que cambiarlos, se hace en el código.</li>
         <li><b>Guardar:</b> se guarda solo según escribís. Con «Volver al texto de siempre» la página vuelve a estar como al principio.</li>
@@ -476,6 +513,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 <script src="../assets/js/gip-api.js?v=1"></script>
 <script src="../assets/js/temporadas-base.js?v=2"></script>
 <script src="../assets/js/servicios-base.js?v=2"></script>
+<script src="../assets/js/apartados.js?v=1"></script>
 <script src="../assets/js/animaciones-nuevas.js?v=3"></script>
 <script src="../assets/js/animaciones-clasicas.js?v=1"></script>
 <script>
@@ -501,7 +539,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   async function arrancar() {
     const { data } = await sb.auth.getSession();
     usuario = data.session && data.session.user;
-    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); cargarPaquetes(); cargarTemporadas(); cargarResenas(); cargarServicios(); ver('lista'); }
+    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); cargarPaquetes(); cargarTemporadas(); cargarResenas(); cargarServicios().then(cargarApartados); ver('lista'); }
     else { $('#quien').hidden = true; ver('entrar'); }
   }
   $('#form-entrar').addEventListener('submit', async e => {
@@ -1340,7 +1378,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     [...nuevos, ...SRV_BASE].forEach(base => {
       const cambiada = !!srv[base.slug] && !base.nuevo;
       const s = srv[base.slug] || copia(base);
-      const d = document.createElement('details'); d.className = 'res'; d.open = srvAbiertas.has(base.slug);
+      const d = document.createElement('details'); d.className = 'res'; d.dataset.slug = base.slug; d.open = srvAbiertas.has(base.slug);
       d.addEventListener('toggle', () => { d.open ? srvAbiertas.add(base.slug) : srvAbiertas.delete(base.slug); });
       const sum = document.createElement('summary');
       sum.innerHTML = '<span class="r-n"></span><span class="r-txt"></span><span></span>';
@@ -1429,7 +1467,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const vb = document.createElement('button'); vb.type = 'button';
       if (base.nuevo) {
         vb.className = 'btn btn-peligro'; vb.textContent = 'Borrar este servicio';
-        vb.addEventListener('click', () => { if (!confirm('¿Borrar «' + (s.nombre || 'este servicio') + '»? Desaparece su página y su pastilla de la portada.')) return; delete srv[base.slug]; guardarServicios(); pintarServicios(); });
+        vb.addEventListener('click', () => { if (!confirm('¿Borrar «' + (s.nombre || 'este servicio') + '»? Desaparece su página y su pastilla de la portada.')) return; delete srv[base.slug]; quitarDeApartados(base.slug); guardarServicios(); pintarServicios(); });
       } else {
         vb.className = 'btn btn-sec'; vb.textContent = 'Volver al texto de siempre';
         vb.addEventListener('click', () => { delete srv[base.slug]; guardarServicios(); pintarServicios(); });
@@ -1439,20 +1477,11 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const extra = [];
       if (base.nuevo) {
         extra.push(campo('Nombre (es lo que sale en la pastilla de la portada)', s, 'nombre', false, 60));
-        const bl = document.createElement('label'); bl.textContent = 'En qué banda de la portada sale';
-        const sel = document.createElement('select');
-        [['adecuacion', 'Adecuación'], ['mantenimiento', 'Mantenimiento'], ['obras', 'Obras y reparaciones']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; o.selected = s.banda === v; sel.append(o); });
-        sel.addEventListener('change', () => { s.banda = sel.value; toca(); }); bl.append(sel); extra.push(bl);
         const vis = document.createElement('div'); vis.className = 'res-acc';
         const vbt = document.createElement('button'); vbt.type = 'button';
-        const pv = () => { vbt.className = 'btn ' + (s.visible ? 'btn-prim' : 'btn-sec'); vbt.textContent = s.visible ? 'Se muestra en la web · Ocultar' : 'Oculto · Mostrar en la web'; };
-        pv(); vbt.addEventListener('click', () => { s.visible = !s.visible; pv(); toca(); }); vis.append(vbt);
-        // Aparece en la web principal: pastilla en la portada o no (la página existe igual)
-        const pbt = document.createElement('button'); pbt.type = 'button'; if (s.portada === undefined) s.portada = true;
-        const pp = () => { pbt.className = 'btn ' + (s.portada ? 'btn-prim' : 'btn-sec'); pbt.textContent = s.portada ? 'Aparece en la web principal · Quitar' : 'No aparece en la web principal · Poner'; pbt.disabled = !s.visible; };
-        pp(); pbt.addEventListener('click', () => { s.portada = !s.portada; pp(); toca(); }); vis.append(pbt);
-        vbt.addEventListener('click', pp);
-        const va = document.createElement('span'); va.className = 'ayuda'; va.textContent = 'Oculto: no sale en ningún sitio. Si se muestra pero no aparece en la web principal, la página existe y Google la encuentra, pero no hay pastilla en la portada.';
+        const pv = () => { vbt.className = 'btn ' + (s.visible ? 'btn-prim' : 'btn-sec'); vbt.textContent = s.visible ? 'Página publicada · Ocultar' : 'Página oculta · Publicar'; };
+        pv(); vbt.addEventListener('click', () => { s.visible = !s.visible; pv(); toca(); pintarApartados(); }); vis.append(vbt);
+        const va = document.createElement('span'); va.className = 'ayuda'; va.textContent = 'Oculta: la página no existe para nadie. Publicada: Google la encuentra. En qué apartado de la portada sale, y en qué orden, se elige arriba, en «Apartados de la portada».';
         vis.append(va); extra.push(vis);
       }
       // Palabras para Google: sugerencias reales del buscador y comprobación tipo Yoast
@@ -1513,6 +1542,8 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     srv[slug] = { nuevo: true, visible: false, nombre, banda: 'mantenimiento', h1: nombre + ' en Albacete', lead: '', tema: nombre.toLowerCase(), foto: '/assets/img/real/foto-15.jpg', alt: '',
       bloques: [{ titulo: 'Qué hacemos', texto: '', lista: true }, { titulo: 'Cuándo conviene', texto: '', lista: false }], faq: [{ p: '¿Cuánto cuesta venir a verlo?', r: 'Nada. Vamos, te aconsejamos lo que de verdad necesita y te damos precio sin compromiso.' }] };
     srvAbiertas.add(slug); guardarServicios(); pintarServicios();
+    // su pastilla va al final del primer apartado (se puede mover en «Apartados de la portada»)
+    if (aps && aps.length) { aps[0].servicios.push({ slug, nombre, visible: true }); guardarApartados(); pintarApartados(); }
   });
   let srvTimer = null;
   function guardarServiciosLuego() { clearTimeout(srvTimer); $('#srv-ok').hidden = false; $('#srv-ok').textContent = 'Guardando…'; srvTimer = setTimeout(guardarServicios, 900); }
@@ -1523,6 +1554,162 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       ok.textContent = 'Guardado. Ya se ve en la web (si no, recargad la página).'; ok.hidden = false;
     } catch (e) { ok.hidden = true; err.textContent = e.message; err.hidden = false; }
   }
+
+  // ---- Apartados de la portada (API ?r=apartados): bandas, orden de las pastillas, qué se ve ----
+  let aps = null;                  // lista de apartados; null mientras no se ha cargado
+  const apAbiertos = new Set();
+  const nombreServicio = slug => { const n = srv[slug]; if (n && n.nuevo) return n.nombre || slug; const b = SRV_BASE.find(x => x.slug === slug); return b ? b.nombre : slug; };
+  const todasLasPaginas = () => [...SRV_BASE.map(x => x.slug).filter(k => k !== 'venta-de-terrenos-y-parcelas'), ...Object.keys(srv).filter(k => srv[k] && srv[k].nuevo)];
+  async function cargarApartados() {
+    try {
+      const d = await api('?r=apartados'); aps = Array.isArray(d.valor) ? d.valor : null;
+      if (!aps) aps = await apartadosDeSiempre();
+    } catch (e) { $('#ap-error').textContent = 'No se pudieron leer los apartados. ' + e.message; $('#ap-error').hidden = false; aps = aps || []; }
+    pintarApartados();
+  }
+  async function apartadosDeSiempre() {
+    const html = await (await fetch('../index.html', { cache: 'no-cache' })).text();
+    return GIP_APARTADOS.desdeHTML(new DOMParser().parseFromString(html, 'text/html'), srv);
+  }
+  function quitarDeApartados(slug) { if (!aps) return; aps.forEach(a => { a.servicios = a.servicios.filter(x => x.slug !== slug); }); guardarApartados(); pintarApartados(); }
+  let apTimer = null;
+  function guardarApartadosLuego() { clearTimeout(apTimer); $('#ap-ok').hidden = false; $('#ap-ok').textContent = 'Guardando…'; apTimer = setTimeout(guardarApartados, 900); }
+  async function guardarApartados() {
+    clearTimeout(apTimer);
+    const err = $('#ap-error'), ok = $('#ap-ok'); err.hidden = true;
+    try { await api('?r=apartados', { method: 'PUT', body: JSON.stringify({ valor: aps }) }); ok.textContent = 'Guardado. Ya se ve en la portada (si no, recargadla).'; ok.hidden = false; }
+    catch (e) { ok.hidden = true; err.textContent = e.message; err.hidden = false; }
+  }
+  const cambiaAp = (repinta) => { guardarApartadosLuego(); if (repinta) pintarApartados(); };
+  const botonFlecha = (txt, etiqueta, fn, desactivado) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sec ap-flecha'; b.textContent = txt; b.setAttribute('aria-label', etiqueta); b.title = etiqueta; b.disabled = !!desactivado; b.addEventListener('click', fn); return b; };
+  const moverEn = (lista, i, paso) => { const j = i + paso; if (j < 0 || j >= lista.length) return; [lista[i], lista[j]] = [lista[j], lista[i]]; };
+  function filaPagina(x, i, ap) {
+    // una página dentro de un apartado (ap = null: «Sin apartado»)
+    const f = document.createElement('div'); f.className = 'ap-fila' + (ap && !x.visible ? ' apagada' : '');
+    const n = document.createElement('div'); n.className = 'ap-nombre';
+    const nuevo = srv[x.slug] && srv[x.slug].nuevo;
+    const oculta = nuevo && !srv[x.slug].visible;
+    if (ap) {
+      const l = document.createElement('label'); l.className = 'ap-etq'; l.textContent = 'Texto de la pastilla';
+      const inp = document.createElement('input'); inp.value = x.nombre || ''; inp.maxLength = 80;
+      inp.addEventListener('input', () => { x.nombre = inp.value; cambiaAp(false); });
+      l.append(inp); n.append(l);
+    } else { const b = document.createElement('b'); b.textContent = nombreServicio(x.slug); n.append(b); }
+    const pie = document.createElement('span'); pie.className = 'ayuda';
+    pie.textContent = (nuevo ? 'Servicio nuevo' : 'Página de siempre') + (oculta ? ' · su página está oculta: no sale hasta que la publiquéis' : '');
+    n.append(pie);
+    const acc = document.createElement('div'); acc.className = 'ap-acc';
+    if (ap) {
+      acc.append(botonFlecha('↑', 'Subir', () => { moverEn(ap.servicios, i, -1); cambiaAp(true); }, i === 0),
+                 botonFlecha('↓', 'Bajar', () => { moverEn(ap.servicios, i, 1); cambiaAp(true); }, i === ap.servicios.length - 1));
+      const v = document.createElement('button'); v.type = 'button'; v.className = 'btn ' + (x.visible ? 'btn-prim' : 'btn-sec');
+      v.textContent = x.visible ? 'Se ve · Ocultar' : 'Oculta · Mostrar';
+      v.addEventListener('click', () => { x.visible = !x.visible; cambiaAp(true); }); acc.append(v);
+    }
+    const sl = document.createElement('label'); sl.className = 'ap-mover'; sl.textContent = ap ? 'Mover a' : 'Poner en';
+    const sel = document.createElement('select');
+    if (!ap) { const o = document.createElement('option'); o.value = ''; o.textContent = 'Elegir apartado…'; sel.append(o); }
+    aps.forEach((a, k) => { const o = document.createElement('option'); o.value = String(k); o.textContent = a.titulo || 'Apartado'; o.selected = a === ap; sel.append(o); });
+    if (ap) { const o = document.createElement('option'); o.value = 'fuera'; o.textContent = 'Quitar de la portada'; sel.append(o); }
+    sel.addEventListener('change', () => {
+      if (sel.value === '') return;
+      if (ap) ap.servicios.splice(i, 1);
+      if (sel.value !== 'fuera') { const dest = aps[+sel.value]; dest.servicios.push(ap ? x : { slug: x.slug, nombre: nombreServicio(x.slug), visible: true }); apAbiertos.add(dest.id); }
+      cambiaAp(true);
+    });
+    sl.append(sel); acc.append(sl);
+    const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'btn btn-sec'; ed.textContent = 'Editar la página';
+    ed.addEventListener('click', () => {
+      const caja = $('#srv-caja'); caja.open = true; srvAbiertas.add(x.slug); pintarServicios();
+      const d = caja.querySelector(`details[data-slug="${x.slug}"]`); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    acc.append(ed);
+    f.append(n, acc); return f;
+  }
+  function pintarApartados() {
+    const caja = $('#ap-lista'); if (!caja || !aps) return; caja.textContent = '';
+    const puestas = new Set(); aps.forEach(a => a.servicios.forEach(x => puestas.add(x.slug)));
+    // páginas borradas: fuera de la lista
+    const existen = new Set(todasLasPaginas());
+    aps.forEach(a => { a.servicios = a.servicios.filter(x => existen.has(x.slug)); });
+    const nv = aps.filter(a => a.visible).length;
+    cuentaSeccion('ap-caja', `${aps.length} apartados${nv < aps.length ? ' · ' + (aps.length - nv) + ' ocultos' : ''}`);
+    aps.forEach((ap, i) => {
+      const d = document.createElement('details'); d.className = 'res' + (ap.visible ? '' : ' apagada'); d.open = apAbiertos.has(ap.id);
+      d.addEventListener('toggle', () => { d.open ? apAbiertos.add(ap.id) : apAbiertos.delete(ap.id); });
+      const sum = document.createElement('summary');
+      sum.innerHTML = '<span class="r-n"></span><span class="r-txt"></span><span></span>';
+      sum.querySelector('.r-n').textContent = ap.titulo || 'Apartado';
+      sum.querySelector('.r-txt').textContent = ap.servicios.length + (ap.servicios.length === 1 ? ' página' : ' páginas');
+      sum.lastChild.className = ap.visible ? 'r-est-on' : 'r-est-off'; sum.lastChild.textContent = ap.visible ? 'Se ve' : 'Oculto';
+      const c = document.createElement('div'); c.className = 'res-cuerpo';
+      const orden = document.createElement('div'); orden.className = 'ap-acc';
+      orden.append(botonFlecha('↑', 'Subir este apartado', () => { moverEn(aps, i, -1); cambiaAp(true); }, i === 0),
+                   botonFlecha('↓', 'Bajar este apartado', () => { moverEn(aps, i, 1); cambiaAp(true); }, i === aps.length - 1));
+      const vis = document.createElement('button'); vis.type = 'button'; vis.className = 'btn ' + (ap.visible ? 'btn-prim' : 'btn-sec');
+      vis.textContent = ap.visible ? 'Se ve en la portada · Ocultar' : 'Oculto · Mostrar en la portada';
+      vis.addEventListener('click', () => { ap.visible = !ap.visible; cambiaAp(true); }); orden.append(vis);
+      const tl = document.createElement('label'); tl.textContent = 'Nombre del apartado';
+      const ti = document.createElement('input'); ti.value = ap.titulo || ''; ti.maxLength = 60;
+      ti.addEventListener('input', () => { ap.titulo = ti.value; sum.querySelector('.r-n').textContent = ti.value || 'Apartado'; cambiaAp(false); }); tl.append(ti);
+      const xl = document.createElement('label'); xl.textContent = 'Frase de debajo';
+      const xi = document.createElement('input'); xi.value = ap.texto || ''; xi.maxLength = 200;
+      xi.addEventListener('input', () => { ap.texto = xi.value; cambiaAp(false); }); xl.append(xi);
+      // foto del apartado
+      const foto = document.createElement('div'); foto.className = 'srv-foto';
+      const im = document.createElement('img'); im.alt = ''; im.src = /^https:/.test(ap.foto || '') ? ap.foto : '..' + (ap.foto || '/assets/img/real/foto-15.jpg');
+      const sube = document.createElement('label'); sube.className = 'btn btn-sec'; sube.textContent = 'Cambiar la foto';
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.className = 'oculto'; sube.append(inp);
+      inp.addEventListener('change', async () => {
+        const f = inp.files[0]; if (!f) return;
+        try {
+          const file = await reducirFoto(f);
+          const ruta = `apartados/${Date.now()}-${limpio(file.name)}`;
+          const { error } = await sb.storage.from(BUCKET).upload(ruta, file, { contentType: file.type, upsert: false });
+          if (error) throw error;
+          ap.foto = sb.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+          im.src = /^https:/.test(ap.foto) ? ap.foto : '..' + ap.foto; cambiaAp(false);
+        } catch (x) { $('#ap-error').textContent = mensajeError(x); $('#ap-error').hidden = false; }
+        inp.value = '';
+      });
+      foto.append(im, sube);
+      const al = document.createElement('label'); al.textContent = 'Qué se ve en la foto';
+      const ai = document.createElement('input'); ai.value = ap.alt || ''; ai.maxLength = 160;
+      ai.addEventListener('input', () => { ap.alt = ai.value; cambiaAp(false); }); al.append(ai);
+      const sub = document.createElement('h3'); sub.className = 'srv-sub'; sub.textContent = 'Páginas de este apartado (en este orden salen las pastillas)';
+      const lista = document.createElement('div'); lista.className = 'ap-lista';
+      if (!ap.servicios.length) { const p = document.createElement('p'); p.className = 'res-vacio'; p.textContent = 'Todavía no tiene páginas. Pasad aquí alguna con «Mover a» o desde «Sin apartado». Mientras esté vacío no sale en la portada.'; lista.append(p); }
+      ap.servicios.forEach((x, k) => lista.append(filaPagina(x, k, ap)));
+      const borra = document.createElement('div'); borra.className = 'res-acc';
+      const bb = document.createElement('button'); bb.type = 'button'; bb.className = 'btn btn-peligro'; bb.textContent = 'Borrar este apartado';
+      bb.addEventListener('click', () => { if (!confirm('¿Borrar el apartado «' + (ap.titulo || '') + '»? Sus páginas no se borran: pasan a «Sin apartado».')) return; aps.splice(i, 1); cambiaAp(true); });
+      borra.append(bb);
+      c.append(orden, tl, xl, foto, al, sub, lista, borra);
+      d.append(sum, c); caja.append(d);
+    });
+    // páginas que no están en ningún apartado
+    const sueltas = todasLasPaginas().filter(k => !puestas.has(k));
+    const fuera = $('#ap-fuera'); fuera.textContent = '';
+    if (sueltas.length) {
+      const h = document.createElement('h3'); h.className = 'srv-sub'; h.textContent = 'Sin apartado (no salen en la portada)'; fuera.append(h);
+      const l = document.createElement('div'); l.className = 'ap-lista';
+      sueltas.forEach(k => l.append(filaPagina({ slug: k }, 0, null))); fuera.append(l);
+    }
+  }
+  $('#ap-nuevo').addEventListener('click', () => {
+    if (!aps) return;
+    const titulo = (prompt('¿Cómo se llama el apartado nuevo? (por ejemplo: Piscinas)') || '').trim(); if (!titulo) return;
+    let base = titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'apartado';
+    if (base.length < 2) base += '-ap';
+    let id = base, n = 2; while (aps.some(a => a.id === id)) id = base + '-' + n++;
+    aps.push({ id, titulo, texto: '', foto: '/assets/img/real/foto-15.jpg', alt: '', visible: true, servicios: [] });
+    apAbiertos.add(id); cambiaAp(true);
+  });
+  $('#ap-reset').addEventListener('click', async () => {
+    if (!confirm('¿Dejar los apartados como estaban al principio (Adecuación, Mantenimiento y Obras, con sus páginas de siempre)? Los servicios nuevos vuelven a su apartado de antes.')) return;
+    try { await api('?r=apartados', { method: 'PUT', body: JSON.stringify({ valor: null }) }); aps = await apartadosDeSiempre(); pintarApartados(); $('#ap-ok').textContent = 'Listo: como al principio.'; $('#ap-ok').hidden = false; }
+    catch (e) { $('#ap-error').textContent = e.message; $('#ap-error').hidden = false; }
+  });
   // ---- Opiniones de clientes (API ?r=resenas; se ponen a mano) ----
   let resenas = { enlace: '', lista: [] };
   async function cargarResenas() {
