@@ -1,5 +1,5 @@
-// Portada: añade a su banda (Adecuación, Mantenimiento u Obras) una pastilla por cada servicio NUEVO
-// que María haya creado y dejado visible en el panel («Páginas de servicio»). Lleva a su página.
+// Portada: añade a su banda (Adecuación, Mantenimiento u Obras) una pastilla-botón que lleva a su página
+// por cada servicio NUEVO que María haya creado y dejado visible en el panel («Páginas de servicio»).
 (function () {
   if (!window.fetch) return;
   var BANDAS = { adecuacion: 0, mantenimiento: 1, obras: 2 };
