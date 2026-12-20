@@ -58,13 +58,11 @@ html[data-intro-auto] .intro-pista{z-index:3;opacity:clamp(0,calc(var(--p,0) * 3
 .resena .fila-estrellas{display:flex;align-items:center;gap:10px;line-height:1}
 .resena .fila-estrellas .estrellas,.resena .fila-estrellas .puntos{display:block;line-height:1;margin:0}
 .resena .fila-estrellas .puntos{font-weight:800;font-size:var(--t-lead,1.1rem);color:#F5B70F !important;-webkit-text-stroke:.6px #0E1A10;paint-order:stroke fill}
-/* Enlaces de la portada a las páginas de servicio. Las pastillas que llevan a una página van RELLENAS y con flecha;
-   las que no, siguen solo con borde. Así se ve a simple vista dónde se puede pulsar. */
-a.enlace-serv{color:inherit;text-decoration:none;font:inherit}
-.pastillas li:has(> a.enlace-serv){padding:0;background:var(--lima);border-color:var(--lima)}
-.pastillas a.enlace-serv{display:inline-flex;align-items:center;gap:6px;padding:8px 14px 8px 16px;color:var(--tinta);border-radius:999px}
-.pastillas a.enlace-serv::after{content:"→";font-weight:800;transition:transform .2s}
-.pastillas a.enlace-serv:hover::after,.pastillas a.enlace-serv:focus-visible::after{transform:translateX(3px)}
-.pastillas li:has(> a.enlace-serv):hover{filter:brightness(1.06)}
-.venta-txt h2 a.enlace-serv:hover{text-decoration:underline;text-underline-offset:.15em;text-decoration-thickness:2px}
+/* Portada: debajo de cada banda, botones que dicen a qué página de servicio llevan. Las pastillas no se pulsan. */
+.banda-mas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:0 20px 20px}
+.banda-mas-t{font-weight:700;font-size:var(--t-peq);opacity:.85;margin-right:2px}
+.btn-serv{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--lima);color:var(--tinta);font-weight:700;font-size:var(--t-peq);text-decoration:none}
+.btn-serv::after{content:"→";font-weight:800;transition:transform .2s}
+.btn-serv:hover::after,.btn-serv:focus-visible::after{transform:translateX(3px)}
+.btn-serv:hover{filter:brightness(1.06)}
 .btn-mas::after{content:" →"}
