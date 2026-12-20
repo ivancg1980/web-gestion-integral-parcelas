@@ -89,7 +89,7 @@ $botones = fn($prim) => '<div class="serv-btns"><a class="btn ' . $prim . '" hre
 <h2>Dónde trabajamos</h2><p>En Albacete capital y toda la provincia, el resto de Castilla-La Mancha, la Región de Murcia y la provincia de Alicante. Si estás en otra zona, llámanos y lo hablamos.</p>
 <?php if ($faq): ?><h2>Preguntas frecuentes</h2><div class="faq"><?php foreach ($faq as $f): ?><details open><summary><?= $e($f['p']) ?></summary><p><?= $e($f['r']) ?></p></details><?php endforeach; ?></div><?php endif; ?>
 <div class="serv-cierre"><h2>Pide tu presupuesto gratis</h2><p>Vamos a ver tu parcela, te decimos qué haríamos y cuánto cuesta. Tú decides.</p><?= $botones('btn-lima') ?><p><a href="index.html#contacto">O déjanos tus datos en el formulario</a></p></div>
-<h2>Otros servicios</h2><ul class="serv-rel"><li><a href="desbroces-y-limpieza-de-parcelas.html">Desbroces y limpieza de parcelas</a></li><li><a href="poda-y-tala-en-altura.html">Poda y tala en altura</a></li><li><a href="mantenimiento-de-jardines.html">Mantenimiento de jardines</a></li><li><a href="index.html#como-trabajamos">Todos los servicios</a></li></ul>
+<h2>Otros servicios</h2><ul class="serv-rel"><li><a href="desbroces-y-limpieza-de-parcelas.html">Desbroces</a></li><li><a href="poda-y-tala-en-altura.html">Poda y tala en altura</a></li><li><a href="mantenimiento-de-jardines.html">Mantenimiento de jardines</a></li><li><a href="index.html#como-trabajamos">Todos los servicios</a></li></ul>
 </article>
 <?php endif; ?>
 </main>
