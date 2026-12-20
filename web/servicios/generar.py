@@ -200,20 +200,35 @@ def pagina(s, cab, estilos, cuerpo_ini, pie):
     main = f'''<main id="contenido">
 <nav class="wrap migas" aria-label="Estás en"><a href="index.html">Inicio</a> <span aria-hidden="true">/</span> <span aria-current="page">{e(s["corto"])}</span></nav>
 <section class="wrap serv-cab">
-  <div class="serv-txt"><h1>{e(s["h1"])}</h1><p class="lead">{e(s["lead"])}</p>{botones}<p class="serv-nota">Visita y presupuesto gratis · Seguro de responsabilidad civil · Más de 10 años de oficio</p></div>
-  <figure class="serv-foto">{img(s["foto"])}</figure>
+  <div class="serv-txt"><h1 data-s="h1">{e(s["h1"])}</h1><p class="lead" data-s="lead">{e(s["lead"])}</p>{botones}<p class="serv-nota">Visita y presupuesto gratis · Seguro de responsabilidad civil · Más de 10 años de oficio</p></div>
+  <figure class="serv-foto" data-s="foto">{img(s["foto"])}</figure>
 </section>
 <article class="wrap legal-txt serv-cuerpo">
-{"".join(bloques)}
+<div data-s="bloques">{"".join(bloques)}</div>
 <h2>Dónde trabajamos</h2><p>En Albacete capital y toda la provincia, el resto de Castilla-La Mancha, la Región de Murcia y la provincia de Alicante. Si estás en otra zona, llámanos y lo hablamos.</p>
-<h2>Preguntas frecuentes</h2><div class="faq">{faq}</div>
+<h2>Preguntas frecuentes</h2><div class="faq" data-s="faq">{faq}</div>
 <div class="serv-cierre"><h2>Pide tu presupuesto gratis</h2><p>Vamos a ver tu parcela, te decimos qué haríamos y cuánto cuesta. Tú decides.</p>{botones.replace("btn-prim", "btn-lima")}<p><a href="index.html#contacto">O déjanos tus datos en el formulario</a></p></div>
 <h2>Otros servicios</h2><ul class="serv-rel">{rel}<li><a href="index.html#como-trabajamos">Todos los servicios</a></li></ul>
 </article>
 </main>'''
-    return cab + head + estilos2 + "\n" + lds + "</head>\n" + cuerpo_ini + main + pie
+    cab2 = cab.replace('<html lang="es">', f'<html lang="es" data-servicio="{s["slug"]}">')
+    pie2 = pie.replace('</body>', '<script src="assets/js/servicios.js?v=1" defer></script>\n</body>')
+    return cab2 + head + estilos2 + "\n" + lds + "</head>\n" + cuerpo_ini + main + pie2
+
+def base_js():
+    """Textos de siempre de cada página, para el panel («Volver al texto de siempre»)."""
+    datos = []
+    for s in SERVICIOS:
+        datos.append({"slug": s["slug"], "nombre": s["corto"], "h1": s["h1"], "lead": s["lead"], "tema": s["tema"],
+                      "foto": f'/assets/img/{s["foto"][0]}.jpg', "alt": s["foto"][3],
+                      "bloques": [{"titulo": t, "lista": isinstance(c, list), "texto": "\n".join(c) if isinstance(c, list) else c} for t, c in s["bloques"]],
+                      "faq": [{"p": q, "r": a} for q, a in s["faq"]]})
+    (WEB / "assets/js/servicios-base.js").write_text(
+        "// Generado por servicios/generar.py: textos de siempre de las páginas de servicio (los usa el panel).\n"
+        "window.GIP_SERVICIOS = " + json.dumps(datos, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
 
 def main():
+    base_js()
     cab, estilos, cuerpo_ini, pie = plantilla()
     for s in SERVICIOS:
         (WEB / f'{s["slug"]}.html').write_text(pagina(s, cab, estilos, cuerpo_ini, pie), encoding="utf-8")

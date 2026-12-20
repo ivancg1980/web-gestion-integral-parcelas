@@ -347,6 +347,34 @@ switch ($r) {
         conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['resenas'] = $v; escribir($ARCH_A, $a); });
         responde(['valor' => $v]);
 
+    case 'servicios':
+        // Textos de las páginas de servicio que María cambia desde el panel. Solo se guardan las páginas tocadas;
+        // si una no está aquí, la web enseña los textos de siempre (los del HTML).
+        $a = leer($ARCH_A);
+        if ($metodo === 'GET') { header('Cache-Control: no-cache'); responde(['valor' => (object) ($a['servicios'] ?? [])]); }
+        exigeSesion($usuario);
+        if ($metodo !== 'PUT') falla('Método no permitido.', 405);
+        $d = (array) (cuerpo()['valor'] ?? []);
+        $v = [];
+        foreach (array_slice($d, 0, 30, true) as $slug => $x) {
+            if (!is_string($slug) || !preg_match('/^[a-z0-9-]{3,60}$/', $slug) || !is_array($x)) continue;
+            $foto = texto($x['foto'] ?? '', 400);
+            if ($foto !== '' && !limpiaMedios([['src' => $foto]])) $foto = '';
+            $s = ['h1' => texto($x['h1'] ?? '', 120), 'lead' => texto($x['lead'] ?? '', 400), 'tema' => texto($x['tema'] ?? '', 120),
+                  'foto' => $foto, 'alt' => texto($x['alt'] ?? '', 160), 'bloques' => [], 'faq' => []];
+            foreach (array_slice((array) ($x['bloques'] ?? []), 0, 12) as $b) {
+                $b = (array) $b;
+                $s['bloques'][] = ['titulo' => texto($b['titulo'] ?? '', 120), 'texto' => texto($b['texto'] ?? '', 2000), 'lista' => !empty($b['lista'])];
+            }
+            foreach (array_slice((array) ($x['faq'] ?? []), 0, 12) as $f) {
+                $f = (array) $f;
+                $s['faq'][] = ['p' => texto($f['p'] ?? '', 200), 'r' => texto($f['r'] ?? '', 800)];
+            }
+            $v[$slug] = $s;
+        }
+        conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['servicios'] = $v; escribir($ARCH_A, $a); });
+        responde(['valor' => (object) $v]);
+
     case 'ajustes':
         $clave = texto($_GET['clave'] ?? '', 40);
         if (!preg_match('/^[a-z0-9_-]+$/', $clave)) falla('Falta la clave.');
