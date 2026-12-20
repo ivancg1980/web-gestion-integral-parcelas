@@ -1,0 +1,24 @@
+/* Páginas de servicio (desbroces, poda, jardines, piscinas, antimosquitos, venta). Generadas con servicios/generar.py */
+.migas{padding-top:120px;font-size:var(--t-peq);color:var(--suave)}
+.migas a{color:inherit}
+.serv-cab{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,64px);align-items:center;padding-top:24px;padding-bottom:var(--sec)}
+.serv-cab h1{font-size:var(--t-2)}
+.serv-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.serv-nota{margin-top:20px;font-size:var(--t-peq);color:var(--suave)}
+.serv-foto{margin:0}
+.serv-foto img{width:100%;height:auto;max-height:70vh;object-fit:cover;border-radius:var(--r-l)}
+.serv-cuerpo ul{padding-left:1.2em}
+.serv-cuerpo .faq{margin-top:8px}
+.serv-cierre{margin:56px 0 8px;padding:clamp(24px,4vw,40px);border-radius:var(--r-l);background:var(--verde);color:var(--sobre-verde)}
+.serv-cierre h2{margin-top:0;color:inherit}
+.serv-cierre a:not(.btn){color:inherit}
+.serv-rel{display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;padding:0!important}
+@media (max-width:900px){
+  .migas{padding-top:96px}
+  .serv-cab{grid-template-columns:1fr}
+  .serv-foto{order:-1}
+  .serv-foto img{max-height:48vh}
+}
+.serv-cuerpo h2{max-width:none}
+.serv-cierre p,.legal-txt .serv-cierre p{color:var(--sobre-verde)}
+.serv-cierre .btn-sec{color:var(--blanco);border-color:currentColor;background:transparent}
