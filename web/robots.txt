@@ -5,3 +5,4 @@ Disallow: /propuesta-
 Disallow: /previa-
 
 Sitemap: https://gestionintegraldeparcelas.es/sitemap.xml
+Sitemap: https://gestionintegraldeparcelas.es/sitemap-servicios.php

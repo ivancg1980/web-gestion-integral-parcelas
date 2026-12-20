@@ -22,3 +22,5 @@
 .serv-cuerpo h2{max-width:none}
 .serv-cierre p,.legal-txt .serv-cierre p{color:var(--sobre-verde)}
 .serv-cierre .btn-sec{color:var(--blanco);border-color:currentColor;background:transparent}
+.serv-vcard{margin-top:16px}
+.serv-vcard .enlace-contacto{display:inline-flex;gap:8px;align-items:center;font-weight:700;color:inherit}

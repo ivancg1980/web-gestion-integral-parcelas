@@ -52,8 +52,11 @@
     }
     if (s.tema) {
       var t = 'Hola, Mario. Quiero pedir presupuesto sobre ' + s.tema + ' para que me aconsejes. Muchas gracias.';
-      Array.prototype.forEach.call(document.querySelectorAll('main a[href^="https://wa.me/"]'), function (a) {
+      Array.prototype.forEach.call(document.querySelectorAll('a[href^="https://wa.me/"]'), function (a) {
         a.href = 'https://wa.me/34695191696?text=' + encodeURIComponent(t);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('main a[href^="mailto:"]'), function (a) {
+        a.href = a.href.replace(/&body=.*$/, '&body=' + encodeURIComponent(t));
       });
     }
   }

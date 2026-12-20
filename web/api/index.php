@@ -361,7 +361,14 @@ switch ($r) {
             $foto = texto($x['foto'] ?? '', 400);
             if ($foto !== '' && !limpiaMedios([['src' => $foto]])) $foto = '';
             $s = ['h1' => texto($x['h1'] ?? '', 120), 'lead' => texto($x['lead'] ?? '', 400), 'tema' => texto($x['tema'] ?? '', 120),
-                  'foto' => $foto, 'alt' => texto($x['alt'] ?? '', 160), 'bloques' => [], 'faq' => []];
+                  'foto' => $foto, 'alt' => texto($x['alt'] ?? '', 160), 'clave' => texto($x['clave'] ?? '', 80), 'bloques' => [], 'faq' => []];
+            // Servicios NUEVOS creados en el panel: su nombre, en qué banda de la portada salen y si se enseñan
+            if (!empty($x['nuevo'])) {
+                $s += ['nuevo' => true, 'nombre' => texto($x['nombre'] ?? '', 60) ?: 'Servicio nuevo', 'visible' => !empty($x['visible']),
+                       'portada' => !array_key_exists('portada', $x) || !empty($x['portada']),
+                       'banda' => in_array($x['banda'] ?? '', ['adecuacion', 'mantenimiento', 'obras'], true) ? $x['banda'] : 'mantenimiento',
+                       'creado' => texto($x['creado'] ?? '', 30) ?: gmdate('c')];
+            }
             foreach (array_slice((array) ($x['bloques'] ?? []), 0, 12) as $b) {
                 $b = (array) $b;
                 $s['bloques'][] = ['titulo' => texto($b['titulo'] ?? '', 120), 'texto' => texto($b['texto'] ?? '', 2000), 'lista' => !empty($b['lista'])];
@@ -374,6 +381,28 @@ switch ($r) {
         }
         conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['servicios'] = $v; escribir($ARCH_A, $a); });
         responde(['valor' => (object) $v]);
+
+    case 'sugerencias':
+        // Búsquedas reales de Google (las que salen al escribir en el buscador) para elegir las palabras de una página.
+        // Solo para el panel. Se guardan 7 días para no preguntar a Google cada vez.
+        exigeSesion($usuario);
+        $q = mb_strtolower(texto($_GET['q'] ?? '', 60));
+        if (mb_strlen($q) < 3) falla('Escribe al menos 3 letras.');
+        $cache = $DATOS . '/sugerencias/' . md5($q) . '.json';
+        $hay = leer($cache);
+        if ($hay && ($hay['t'] ?? 0) > time() - 7 * 86400) responde(['lista' => $hay['lista'], 'google' => $hay['google']]);
+        $lista = []; $google = false;
+        $ctx = stream_context_create(['http' => ['timeout' => 4, 'header' => "User-Agent: Mozilla/5.0\r\n"]]);
+        foreach ([$q, "$q albacete", "$q precio", "$q murcia", "$q alicante", "empresa $q"] as $consulta) {
+            $r = @file_get_contents('https://suggestqueries.google.com/complete/search?client=firefox&hl=es&gl=es&q=' . rawurlencode($consulta), false, $ctx);
+            $j = $r ? json_decode(mb_convert_encoding($r, 'UTF-8', 'UTF-8, ISO-8859-1'), true) : null;
+            if (is_array($j) && isset($j[1]) && is_array($j[1])) { $google = true; foreach ($j[1] as $x) if (is_string($x)) $lista[] = mb_strtolower(trim($x)); }
+        }
+        // Si Google no contesta, al menos las combinaciones de siempre para un negocio local
+        foreach (["$q albacete", "$q en albacete", "$q albacete precio", "empresa de $q albacete", "$q murcia", "$q alicante"] as $x) $lista[] = $x;
+        $lista = array_slice(array_values(array_unique(array_filter($lista, fn($x) => $x !== $q))), 0, 30);
+        escribir($cache, ['t' => time(), 'lista' => $lista, 'google' => $google]);
+        responde(['lista' => $lista, 'google' => $google]);
 
     case 'ajustes':
         $clave = texto($_GET['clave'] ?? '', 40);

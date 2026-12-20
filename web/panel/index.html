@@ -267,6 +267,8 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .srv-foto{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .srv-foto img{width:120px;height:90px;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--linea)}
 .srv-sub{font-size:18px;margin:8px 0 0}
+.srv-chequeo{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-weight:700}
+.srv-chequeo .bien{color:#2E7D3A}.srv-chequeo .casi{color:#A86A12}.srv-chequeo .mal{color:#B0362B}
 </style>
 </head>
 <body>
@@ -351,9 +353,12 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
         <li><b>Qué podéis cambiar:</b> el título grande, el texto de debajo, la foto, los apartados, las preguntas y el mensaje de WhatsApp de cada página.</li>
         <li><b>Consejo para Google:</b> dejad el nombre del servicio y «Albacete» en el título grande, y no hagáis los textos muy cortos. Es lo que la gente escribe en Google.</li>
         <li><b>Apartados:</b> si marcáis «Es una lista», cada línea sale como un punto de la lista. Si no, cada línea es un párrafo.</li>
+        <li><b>Servicio nuevo:</b> con «+ Nuevo servicio» se crea una página más, con el mismo diseño, y una pastilla en la banda de la portada que elijáis (Adecuación, Mantenimiento u Obras). Rellenadla bien antes de pulsar «Mostrar en la web»: mientras esté oculta no sale en la portada ni en Google.</li>
+        <li><b>Palabras para Google:</b> en cada página, «Sugerir búsquedas de Google» enseña lo que la gente escribe de verdad en el buscador. Elegid una como búsqueda principal y la lista de debajo dice en verde dónde ya está y en rojo dónde falta. Cuantas más en verde, más fácil que Google enseñe la página.</li>
         <li><b>Lo que no cambia aquí:</b> el título y la descripción que salen en los resultados de Google. Si algún día hay que cambiarlos, se hace en el código.</li>
         <li><b>Guardar:</b> se guarda solo según escribís. Con «Volver al texto de siempre» la página vuelve a estar como al principio.</li>
       </ul></details>
+      <div class="res-acc"><button class="btn btn-sec" type="button" id="srv-nuevo">+ Nuevo servicio</button></div>
       <div class="res-lista" id="srv-lista"></div>
       <p class="aviso aviso-error" id="srv-error" role="alert" hidden></p>
       <p class="aviso aviso-ok" id="srv-ok" role="status" hidden></p>
@@ -1330,21 +1335,23 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   function pintarServicios() {
     const caja = $('#srv-lista'); caja.textContent = '';
     const tocadas = SRV_BASE.filter(b => srv[b.slug]).length;
-    cuentaSeccion('srv-caja', `${SRV_BASE.length} páginas${tocadas ? ' · ' + tocadas + ' cambiadas' : ''}`);
-    SRV_BASE.forEach(base => {
-      const cambiada = !!srv[base.slug];
+    const nuevos = Object.keys(srv).filter(k => srv[k] && srv[k].nuevo).map(k => ({ slug: k, nombre: srv[k].nombre, nuevo: true, foto: '/assets/img/real/foto-15.jpg', alt: '' }));
+    cuentaSeccion('srv-caja', `${SRV_BASE.length + nuevos.length} páginas${nuevos.length ? ' · ' + nuevos.length + ' nuevas' : ''}${tocadas ? ' · ' + tocadas + ' cambiadas' : ''}`);
+    [...nuevos, ...SRV_BASE].forEach(base => {
+      const cambiada = !!srv[base.slug] && !base.nuevo;
       const s = srv[base.slug] || copia(base);
       const d = document.createElement('details'); d.className = 'res'; d.open = srvAbiertas.has(base.slug);
       d.addEventListener('toggle', () => { d.open ? srvAbiertas.add(base.slug) : srvAbiertas.delete(base.slug); });
       const sum = document.createElement('summary');
       sum.innerHTML = '<span class="r-n"></span><span class="r-txt"></span><span></span>';
-      sum.querySelector('.r-n').textContent = base.nombre;
-      const pintaSum = () => { sum.querySelector('.r-txt').textContent = s.h1 || ''; };
+      const pintaSum = () => { sum.querySelector('.r-n').textContent = base.nuevo ? (s.nombre || 'Servicio nuevo') : base.nombre; sum.querySelector('.r-txt').textContent = s.h1 || ''; };
       pintaSum();
-      const est = sum.lastChild; est.className = cambiada ? 'r-est-on' : 'r-est-off'; est.textContent = cambiada ? 'Cambiada' : 'Texto de siempre';
+      const est = sum.lastChild;
+      const pintaEst = () => { if (base.nuevo) { est.className = s.visible ? 'r-est-on' : 'r-est-off'; est.textContent = s.visible ? 'Nueva · en la web' : 'Nueva · oculta'; } else { est.className = srv[base.slug] ? 'r-est-on' : 'r-est-off'; est.textContent = srv[base.slug] ? 'Cambiada' : 'Texto de siempre'; } };
+      pintaEst();
       const cuerpo = document.createElement('div'); cuerpo.className = 'res-cuerpo';
       // al tocar cualquier cosa, la página pasa a «cambiada» y se guarda sola
-      const toca = () => { srv[base.slug] = s; est.className = 'r-est-on'; est.textContent = 'Cambiada'; pintaSum(); guardarServiciosLuego(); };
+      const toca = () => { srv[base.slug] = s; pintaEst(); pintaSum(); guardarServiciosLuego(); };
       const campo = (txt, obj, k, area, max, ayuda) => {
         const l = document.createElement('label'); l.textContent = txt;
         const x = document.createElement(area ? 'textarea' : 'input'); x.value = obj[k] || ''; x.maxLength = max;
@@ -1353,7 +1360,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
         if (ayuda) { const a = document.createElement('span'); a.className = 'ayuda'; a.style.fontWeight = '400'; a.textContent = ayuda; l.append(a); }
         return l;
       };
-      const ver = document.createElement('a'); ver.className = 'btn btn-sec'; ver.href = '../' + base.slug + '.html'; ver.target = '_blank'; ver.rel = 'noopener'; ver.textContent = 'Ver la página';
+      const ver = document.createElement('a'); ver.className = 'btn btn-sec'; ver.href = base.nuevo ? '../servicio.php?s=' + base.slug : '../' + base.slug + '.html'; ver.target = '_blank'; ver.rel = 'noopener'; ver.textContent = 'Ver la página';
       const verFila = document.createElement('div'); verFila.className = 'res-acc'; verFila.append(ver);
       // Foto
       const foto = document.createElement('div'); foto.className = 'srv-foto';
@@ -1419,10 +1426,75 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       masF.addEventListener('click', () => { s.faq.push({ p: '', r: '' }); toca(); pintaFaq(); });
       // Volver al texto de siempre
       const vuelta = document.createElement('div'); vuelta.className = 'res-acc';
-      const vb = document.createElement('button'); vb.type = 'button'; vb.className = 'btn btn-sec'; vb.textContent = 'Volver al texto de siempre';
-      vb.addEventListener('click', () => { delete srv[base.slug]; guardarServicios(); pintarServicios(); });
+      const vb = document.createElement('button'); vb.type = 'button';
+      if (base.nuevo) {
+        vb.className = 'btn btn-peligro'; vb.textContent = 'Borrar este servicio';
+        vb.addEventListener('click', () => { if (!confirm('¿Borrar «' + (s.nombre || 'este servicio') + '»? Desaparece su página y su pastilla de la portada.')) return; delete srv[base.slug]; guardarServicios(); pintarServicios(); });
+      } else {
+        vb.className = 'btn btn-sec'; vb.textContent = 'Volver al texto de siempre';
+        vb.addEventListener('click', () => { delete srv[base.slug]; guardarServicios(); pintarServicios(); });
+      }
       vuelta.append(vb);
-      cuerpo.append(verFila,
+      // Solo los servicios nuevos: nombre de la pastilla, banda de la portada y si se enseña
+      const extra = [];
+      if (base.nuevo) {
+        extra.push(campo('Nombre (es lo que sale en la pastilla de la portada)', s, 'nombre', false, 60));
+        const bl = document.createElement('label'); bl.textContent = 'En qué banda de la portada sale';
+        const sel = document.createElement('select');
+        [['adecuacion', 'Adecuación'], ['mantenimiento', 'Mantenimiento'], ['obras', 'Obras y reparaciones']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; o.selected = s.banda === v; sel.append(o); });
+        sel.addEventListener('change', () => { s.banda = sel.value; toca(); }); bl.append(sel); extra.push(bl);
+        const vis = document.createElement('div'); vis.className = 'res-acc';
+        const vbt = document.createElement('button'); vbt.type = 'button';
+        const pv = () => { vbt.className = 'btn ' + (s.visible ? 'btn-prim' : 'btn-sec'); vbt.textContent = s.visible ? 'Se muestra en la web · Ocultar' : 'Oculto · Mostrar en la web'; };
+        pv(); vbt.addEventListener('click', () => { s.visible = !s.visible; pv(); toca(); }); vis.append(vbt);
+        // Aparece en la web principal: pastilla en la portada o no (la página existe igual)
+        const pbt = document.createElement('button'); pbt.type = 'button'; if (s.portada === undefined) s.portada = true;
+        const pp = () => { pbt.className = 'btn ' + (s.portada ? 'btn-prim' : 'btn-sec'); pbt.textContent = s.portada ? 'Aparece en la web principal · Quitar' : 'No aparece en la web principal · Poner'; pbt.disabled = !s.visible; };
+        pp(); pbt.addEventListener('click', () => { s.portada = !s.portada; pp(); toca(); }); vis.append(pbt);
+        vbt.addEventListener('click', pp);
+        const va = document.createElement('span'); va.className = 'ayuda'; va.textContent = 'Oculto: no sale en ningún sitio. Si se muestra pero no aparece en la web principal, la página existe y Google la encuentra, pero no hay pastilla en la portada.';
+        vis.append(va); extra.push(vis);
+      }
+      // Palabras para Google: sugerencias reales del buscador y comprobación tipo Yoast
+      const seo = document.createElement('div'); seo.className = 'srv-bloque';
+      const seoT = document.createElement('h3'); seoT.className = 'srv-sub'; seoT.style.marginTop = '0'; seoT.textContent = 'Palabras para Google';
+      const claveL = campo('Búsqueda principal (lo que escribiría alguien en Google para encontrar esta página)', s, 'clave', false, 80);
+      const claveIn = claveL.querySelector('input'); claveIn.placeholder = 'Por ejemplo: poda de árboles albacete';
+      const sugBtn = document.createElement('button'); sugBtn.type = 'button'; sugBtn.className = 'btn btn-sec'; sugBtn.textContent = 'Sugerir búsquedas de Google';
+      const sugAyuda = document.createElement('span'); sugAyuda.className = 'ayuda';
+      const chips = document.createElement('div'); chips.className = 'res-acc';
+      const sugerir = async () => {
+        const q = (s.clave || (base.nuevo ? s.nombre : base.nombre) || '').toLowerCase().replace(/\s+(en\s+)?(albacete|murcia|alicante)\b.*$/, '').trim();
+        if (q.length < 3) { sugAyuda.textContent = 'Escribe primero el nombre o una búsqueda.'; return; }
+        sugBtn.disabled = true; sugAyuda.textContent = 'Preguntando a Google…'; chips.textContent = '';
+        try {
+          const d = await api('?r=sugerencias&q=' + encodeURIComponent(q));
+          sugAyuda.textContent = (d.google ? 'Esto es lo que busca la gente en Google. ' : 'Google no ha contestado; son combinaciones típicas. ') + 'Pulsa la que más se parezca a lo que hacéis: mejor si lleva un sitio (Albacete…).';
+          d.lista.forEach(t => { const c = document.createElement('button'); c.type = 'button'; c.className = 'btn btn-sec'; c.style.minHeight = '36px'; c.style.fontWeight = '400'; c.textContent = t;
+            c.addEventListener('click', () => { s.clave = t; claveIn.value = t; toca(); revisa(); }); chips.append(c); });
+        } catch (e) { sugAyuda.textContent = e.message; }
+        sugBtn.disabled = false;
+      };
+      sugBtn.addEventListener('click', sugerir);
+      const chequeo = document.createElement('ul'); chequeo.className = 'srv-chequeo';
+      const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const revisa = () => {
+        chequeo.textContent = '';
+        const k = norm(s.clave).trim(); if (!k) { const li = document.createElement('li'); li.textContent = 'Elige una búsqueda principal y aquí verás si la página la tiene.'; chequeo.append(li); return; }
+        const pal = k.split(/\s+/).filter(w => w.length > 2 && !['para', 'con', 'los', 'las', 'del', 'una', 'que'].includes(w));
+        // verde si están todas las palabras importantes (Google no se fija en «en», «de»…), naranja si están la mitad
+        const nota = t => { const n = norm(t); if (n.includes(k)) return 2; const hay = pal.filter(w => n.includes(w)).length; return pal.length && hay === pal.length ? 2 : hay * 2 >= pal.length && hay ? 1 : 0; };
+        const todo = (s.bloques || []).map(b => b.titulo + ' ' + b.texto).join(' ');
+        const palabras = (s.lead + ' ' + todo + ' ' + (s.faq || []).map(f => f.p + ' ' + f.r).join(' ')).split(/\s+/).filter(Boolean).length;
+        [['Título grande', nota(s.h1)], ['Texto de debajo del título', nota(s.lead)], ['Algún apartado', nota(todo)],
+         ['Qué se ve en la foto', nota(s.alt)], ['Texto suficiente (150 palabras o más; ahora ' + palabras + ')', palabras >= 150 ? 2 : palabras >= 80 ? 1 : 0]]
+          .forEach(([t, v]) => { const li = document.createElement('li'); li.className = ['mal', 'casi', 'bien'][v]; li.textContent = ['✗ ', '~ ', '✓ '][v] + t + (v === 1 && !t.startsWith('Texto') ? ' (faltan algunas palabras)' : ''); chequeo.append(li); });
+      };
+      revisa(); cuerpo.addEventListener('input', revisa); cuerpo.addEventListener('click', () => setTimeout(revisa));
+      const sugFila = document.createElement('div'); sugFila.className = 'res-acc'; sugFila.append(sugBtn, sugAyuda);
+      seo.append(seoT, claveL, sugFila, chips, chequeo);
+      if (base.nuevo && !s.clave && srvAbiertas.has(base.slug)) queueMicrotask(sugerir);
+      cuerpo.append(verFila, ...extra, seo,
         campo('Título grande', s, 'h1', false, 120, 'Dejad el servicio y «Albacete»: es lo que busca la gente en Google.'),
         campo('Texto de debajo del título', s, 'lead', true, 400),
         foto, altL, subB, bloques, masB, subF, faq, masF,
@@ -1431,6 +1503,17 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       d.append(sum, cuerpo); caja.append(d);
     });
   }
+  $('#srv-nuevo').addEventListener('click', () => {
+    const nombre = (prompt('¿Cómo se llama el servicio nuevo? (por ejemplo: Instalación de césped artificial)') || '').trim();
+    if (!nombre) return;
+    let base = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'servicio';
+    if (base.length < 3) base += '-servicio';
+    let slug = base, n = 2; const usados = new Set([...SRV_BASE.map(x => x.slug), ...Object.keys(srv)]);
+    while (usados.has(slug)) slug = base + '-' + n++;
+    srv[slug] = { nuevo: true, visible: false, nombre, banda: 'mantenimiento', h1: nombre + ' en Albacete', lead: '', tema: nombre.toLowerCase(), foto: '/assets/img/real/foto-15.jpg', alt: '',
+      bloques: [{ titulo: 'Qué hacemos', texto: '', lista: true }, { titulo: 'Cuándo conviene', texto: '', lista: false }], faq: [{ p: '¿Cuánto cuesta venir a verlo?', r: 'Nada. Vamos, te aconsejamos lo que de verdad necesita y te damos precio sin compromiso.' }] };
+    srvAbiertas.add(slug); guardarServicios(); pintarServicios();
+  });
   let srvTimer = null;
   function guardarServiciosLuego() { clearTimeout(srvTimer); $('#srv-ok').hidden = false; $('#srv-ok').textContent = 'Guardando…'; srvTimer = setTimeout(guardarServicios, 900); }
   async function guardarServicios() {

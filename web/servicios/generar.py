@@ -15,6 +15,15 @@ DOM = "https://gestionintegraldeparcelas.es/"
 BORRADOR = "--borrador" in sys.argv
 ZONA = "Albacete, Castilla-La Mancha, Murcia y Alicante"
 
+GENERICO = "https://wa.me/34695191696?text=Hola%2C%20quer%C3%ADa%20pedir%20una%20visita%20para%20mi%20parcela."
+VCARD = ('<p class="serv-vcard"><a class="enlace-contacto" href="contacto.vcf" download="Mario Sotos - Gestion Integral de Parcelas.vcf">'
+         '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+         'd="M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 8v6M16 11h6"/></svg>Añádeme a tus contactos y me tendrás siempre a una llamada</a></p>')
+
+def correo(tema, corto):
+    t = f"Hola, Mario. Quiero pedir presupuesto sobre {tema} para que me aconsejes. Muchas gracias."
+    return "mailto:gestionintegraldeparcelas@gmail.com?subject=" + quote(f"Presupuesto: {corto}") + "&body=" + quote(t)
+
 def wa(tema):
     t = f"Hola, Mario. Quiero pedir presupuesto sobre {tema} para que me aconsejes. Muchas gracias."
     return "https://wa.me/34695191696?text=" + quote(t)
@@ -186,7 +195,7 @@ def pagina(s, cab, estilos, cuerpo_ini, pie):
             '<meta name="theme-color" content="#F4F8EC">\n'
             f'<meta property="og:title" content="{e(s["title"])}">\n<meta property="og:description" content="{e(s["desc"])}">\n'
             f'<meta property="og:image" content="{DOM}assets/img/{s["foto"][0]}.jpg">\n<meta property="og:type" content="website">\n')
-    estilos2 = estilos.replace('<script src="api/?r=entrada">', '<link rel="stylesheet" href="assets/css/servicios.css?v=1">\n<script src="api/?r=entrada">')
+    estilos2 = estilos.replace('<script src="api/?r=entrada">', '<link rel="stylesheet" href="assets/css/servicios.css?v=2">\n<script src="api/?r=entrada">')
     lds = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False, separators=(",", ":"))}</script>\n' for x in ld)
 
     bloques = []
@@ -196,11 +205,12 @@ def pagina(s, cab, estilos, cuerpo_ini, pie):
     faq = "".join(f"<details open><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in s["faq"])
     rel = "".join(f'<li><a href="{r}.html">{e(POR_SLUG[r]["corto"])}</a></li>' for r in s["rel"])
     botones = (f'<div class="serv-btns"><a class="btn btn-prim" href="{wa(s["tema"])}">Pide presupuesto por WhatsApp</a>'
-               '<a class="btn btn-sec" href="tel:+34695191696">Llamar al 695 191 696</a></div>')
+               '<a class="btn btn-sec" href="tel:+34695191696">Llamar al 695 191 696</a>'
+               f'<a class="btn btn-sec" href="{e(correo(s["tema"], s["corto"]))}">Escríbenos un correo</a></div>')
     main = f'''<main id="contenido">
 <nav class="wrap migas" aria-label="Estás en"><a href="index.html">Inicio</a> <span aria-hidden="true">/</span> <span aria-current="page">{e(s["corto"])}</span></nav>
 <section class="wrap serv-cab">
-  <div class="serv-txt"><h1 data-s="h1">{e(s["h1"])}</h1><p class="lead" data-s="lead">{e(s["lead"])}</p>{botones}<p class="serv-nota">Visita y presupuesto gratis · Seguro de responsabilidad civil · Más de 10 años de oficio</p></div>
+  <div class="serv-txt"><h1 data-s="h1">{e(s["h1"])}</h1><p class="lead" data-s="lead">{e(s["lead"])}</p>{botones}{VCARD}<p class="serv-nota">Visita y presupuesto gratis · Seguro de responsabilidad civil · Más de 10 años de oficio</p></div>
   <figure class="serv-foto" data-s="foto">{img(s["foto"])}</figure>
 </section>
 <article class="wrap legal-txt serv-cuerpo">
@@ -212,8 +222,84 @@ def pagina(s, cab, estilos, cuerpo_ini, pie):
 </article>
 </main>'''
     cab2 = cab.replace('<html lang="es">', f'<html lang="es" data-servicio="{s["slug"]}">')
-    pie2 = pie.replace('</body>', '<script src="assets/js/servicios.js?v=1" defer></script>\n</body>')
-    return cab2 + head + estilos2 + "\n" + lds + "</head>\n" + cuerpo_ini + main + pie2
+    pie2 = pie.replace('</body>', '<script src="assets/js/servicios.js?v=2" defer></script>\n</body>')
+    pagina = cab2 + head + estilos2 + "\n" + lds + "</head>\n" + cuerpo_ini + main + pie2
+    # Cabecera, botón flotante y barra del móvil: el WhatsApp también con el mensaje de este servicio
+    return pagina.replace(GENERICO, wa(s["tema"]))
+
+def php_pagina(cab, estilos, cuerpo_ini, pie):
+    """servicio.php?s=slug: páginas de los servicios NUEVOS que María crea desde el panel.
+    Se pinta en el servidor (PHP) para que Google lea el texto directamente."""
+    estilos2 = estilos.replace('<script src="api/?r=entrada">', '<link rel="stylesheet" href="assets/css/servicios.css?v=2">\n<script src="api/?r=entrada">')
+    rel = "".join(f'<li><a href="{x["slug"]}.html">{e(x["corto"])}</a></li>' for x in SERVICIOS[:3])
+    arriba = r"""<?php
+// Generado por servicios/generar.py: no editar a mano.
+declare(strict_types=1);
+$DATOS = getenv('GIP_DATOS') ?: dirname(__DIR__) . '/gip-datos';
+$a = is_file("$DATOS/ajustes.json") ? (json_decode((string) file_get_contents("$DATOS/ajustes.json"), true) ?: []) : [];
+$slug = (string) ($_GET['s'] ?? '');
+$s = $a['servicios'][$slug] ?? null;
+if (!preg_match('/^[a-z0-9-]{3,60}$/', $slug) || !is_array($s) || empty($s['nuevo']) || empty($s['visible'])) { http_response_code(404); $s = null; }
+header('Content-Type: text/html; charset=utf-8');
+$e = fn($t) => htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8');
+$DOM = 'https://gestionintegraldeparcelas.es/';
+$nombre = $s['nombre'] ?? 'Servicio no encontrado';
+$h1 = $s ? (($s['h1'] ?? '') ?: $nombre) : 'Este servicio ya no está';
+$lead = $s['lead'] ?? 'Puede que lo hayamos quitado. Mira todos nuestros servicios en la portada.';
+$url = $DOM . 'servicio.php?s=' . $slug;
+$desc = mb_substr(preg_replace('/\s+/', ' ', $lead), 0, 155);
+$foto = (string) (($s['foto'] ?? '') ?: '/assets/img/real/foto-15.jpg');
+$fotoAbs = str_starts_with($foto, 'https://') ? $foto : rtrim($DOM, '/') . $foto;
+$tema = ($s['tema'] ?? '') ?: mb_strtolower($nombre);
+$wa = 'https://wa.me/34695191696?text=' . rawurlencode("Hola, Mario. Quiero pedir presupuesto sobre $tema para que me aconsejes. Muchas gracias.");
+$faq = array_values(array_filter($s['faq'] ?? [], fn($f) => !empty($f['p']) && !empty($f['r'])));
+$ld = [
+  ['@context' => 'https://schema.org', '@type' => 'Service', 'name' => $nombre, 'serviceType' => $nombre, 'url' => $url, 'description' => $desc, 'provider' => ['@id' => $DOM . '#empresa'],
+   'areaServed' => [['@type' => 'City', 'name' => 'Albacete'], ['@type' => 'AdministrativeArea', 'name' => 'Castilla-La Mancha'], ['@type' => 'AdministrativeArea', 'name' => 'Región de Murcia'], ['@type' => 'AdministrativeArea', 'name' => 'Provincia de Alicante']]],
+  ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => $DOM], ['@type' => 'ListItem', 'position' => 2, 'name' => $nombre, 'item' => $url]]],
+];
+if ($faq) $ld[] = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => $f['p'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['r']]], $faq)];
+$mail = 'mailto:gestionintegraldeparcelas@gmail.com?subject=' . rawurlencode("Presupuesto: $nombre") . '&body=' . rawurlencode("Hola, Mario. Quiero pedir presupuesto sobre $tema para que me aconsejes. Muchas gracias.");
+$botones = fn($prim) => '<div class="serv-btns"><a class="btn ' . $prim . '" href="' . $e($wa) . '">Pide presupuesto por WhatsApp</a><a class="btn btn-sec" href="tel:+34695191696">Llamar al 695 191 696</a><a class="btn btn-sec" href="' . $e($mail) . '">Escríbenos un correo</a></div>';
+?>"""
+    head = """<title><?= $e($h1) ?> | Mario Sotos</title>
+<link rel="canonical" href="<?= $e($url) ?>">
+<?php if (!$s): ?><meta name="robots" content="noindex, follow">
+<?php endif; ?><meta name="twitter:card" content="summary_large_image">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Gestión Integral de Parcelas">
+<meta property="og:url" content="<?= $e($url) ?>">
+<meta name="description" content="<?= $e($desc) ?>">
+<meta name="theme-color" content="#F4F8EC">
+<meta property="og:title" content="<?= $e($h1) ?> | Mario Sotos">
+<meta property="og:description" content="<?= $e($desc) ?>">
+<meta property="og:image" content="<?= $e($fotoAbs) ?>">
+<meta property="og:type" content="website">
+"""
+    lds = """<?php foreach ($s ? $ld : [] as $x): ?><script type="application/ld+json"><?= json_encode($x, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+<?php endforeach; ?>"""
+    main = f"""<main id="contenido">
+<nav class="wrap migas" aria-label="Estás en"><a href="index.html">Inicio</a> <span aria-hidden="true">/</span> <span aria-current="page"><?= $e($nombre) ?></span></nav>
+<section class="wrap serv-cab">
+  <div class="serv-txt"><h1><?= $e($h1) ?></h1><p class="lead"><?= $e($lead) ?></p><?php if ($s): ?><?= $botones('btn-prim') ?>{VCARD}<p class="serv-nota">Visita y presupuesto gratis · Seguro de responsabilidad civil · Más de 10 años de oficio</p><?php else: ?><div class="serv-btns"><a class="btn btn-prim" href="index.html#como-trabajamos">Ver todos los servicios</a></div><?php endif; ?></div>
+  <?php if ($s): ?><figure class="serv-foto"><img src="<?= $e($foto) ?>" alt="<?= $e($s['alt'] ?? '') ?>" decoding="async" fetchpriority="high"></figure><?php endif; ?>
+</section>
+<?php if ($s): ?>
+<article class="wrap legal-txt serv-cuerpo">
+<?php foreach ($s['bloques'] ?? [] as $b): $lineas = array_values(array_filter(array_map('trim', explode("\\n", (string) ($b['texto'] ?? ''))))); if (empty($b['titulo']) && !$lineas) continue; ?>
+<?php if (!empty($b['titulo'])): ?><h2><?= $e($b['titulo']) ?></h2><?php endif; ?>
+<?php if (!empty($b['lista'])): ?><ul><?php foreach ($lineas as $l): ?><li><?= $e($l) ?></li><?php endforeach; ?></ul><?php else: foreach ($lineas as $l): ?><p><?= $e($l) ?></p><?php endforeach; endif; ?>
+<?php endforeach; ?>
+<h2>Dónde trabajamos</h2><p>En Albacete capital y toda la provincia, el resto de Castilla-La Mancha, la Región de Murcia y la provincia de Alicante. Si estás en otra zona, llámanos y lo hablamos.</p>
+<?php if ($faq): ?><h2>Preguntas frecuentes</h2><div class="faq"><?php foreach ($faq as $f): ?><details open><summary><?= $e($f['p']) ?></summary><p><?= $e($f['r']) ?></p></details><?php endforeach; ?></div><?php endif; ?>
+<div class="serv-cierre"><h2>Pide tu presupuesto gratis</h2><p>Vamos a ver tu parcela, te decimos qué haríamos y cuánto cuesta. Tú decides.</p><?= $botones('btn-lima') ?><p><a href="index.html#contacto">O déjanos tus datos en el formulario</a></p></div>
+<h2>Otros servicios</h2><ul class="serv-rel">{rel}<li><a href="index.html#como-trabajamos">Todos los servicios</a></li></ul>
+</article>
+<?php endif; ?>
+</main>"""
+    todo = cab + head + estilos2 + "\n" + lds + "\n</head>\n" + cuerpo_ini + main + pie
+    todo = todo.replace(GENERICO, '<?= $e($s ? $wa : "' + GENERICO + '") ?>')
+    (WEB / "servicio.php").write_text(arriba + "\n" + todo, encoding="utf-8")
 
 def base_js():
     """Textos de siempre de cada página, para el panel («Volver al texto de siempre»)."""
@@ -233,6 +319,8 @@ def main():
     for s in SERVICIOS:
         (WEB / f'{s["slug"]}.html').write_text(pagina(s, cab, estilos, cuerpo_ini, pie), encoding="utf-8")
         print("escrita", s["slug"] + ".html", "(borrador, noindex)" if BORRADOR else "")
+    php_pagina(cab, estilos, cuerpo_ini, pie)
+    print("escrita servicio.php (servicios nuevos del panel)")
 
 if __name__ == "__main__":
     main()
