@@ -9,6 +9,8 @@ if (!preg_match('/^[a-z0-9-]{3,60}$/', $slug) || !is_array($s) || empty($s['nuev
 header('Content-Type: text/html; charset=utf-8');
 $e = fn($t) => htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8');
 $DOM = 'https://gestionintegraldeparcelas.es/';
+$pueblos = (array) ($a['pueblos'] ?? ['Albacete', 'Hellín', 'Villarrobledo', 'Almansa', 'La Roda', 'Caudete', 'Tobarra', 'Chinchilla de Montearagón', 'Madrigueras', 'Tarazona de la Mancha', 'Casas-Ibáñez', 'Quintanar del Rey', 'Villamalea', 'La Gineta', 'Mahora', 'Balazote', 'Pozo Cañada', 'Munera', 'Yecla', 'San Clemente', 'Motilla del Palancar', 'Iniesta']);
+$pueblosTxt = implode(', ', $pueblos);
 $nombre = $s['nombre'] ?? 'Servicio no encontrado';
 $h1 = $s ? (($s['h1'] ?? '') ?: $nombre) : 'Este servicio ya no está';
 $lead = $s['lead'] ?? 'Puede que lo hayamos quitado. Mira todos nuestros servicios en la portada.';
@@ -55,7 +57,7 @@ $botones = fn($prim) => '<div class="serv-btns"><a class="btn ' . $prim . '" hre
 <link rel="stylesheet" href="assets/css/frontend.css?v=2">
 <link rel="stylesheet" href="assets/css/vectorlab.css?v=7">
 <link rel="stylesheet" href="assets/css/estaciones.css?v=8">
-<link rel="stylesheet" href="assets/css/mejoras.css?v=7">
+<link rel="stylesheet" href="assets/css/mejoras.css?v=13">
 <link rel="stylesheet" href="assets/css/servicios.css?v=2">
 <script src="api/?r=entrada"></script>
 
@@ -94,6 +96,7 @@ $botones = fn($prim) => '<div class="serv-btns"><a class="btn ' . $prim . '" hre
 <?php endif; ?>
 </main>
 <footer class="pie"><div class="wrap">
+  <p class="pie-pueblos"><b>Trabajamos en</b> <span data-pueblos><?= $e($pueblosTxt) ?></span> y alrededores.</p>
   <div><span class="logo-tinta logo-c" role="img" aria-label="Gestión Integral de Parcelas, Mario Sotos. Jardinería, albañilería y pintura"></span><p>Mario Sotos. Albacete, Castilla-La Mancha, Murcia y Alicante.</p></div>
   <ul><li><a href="tel:+34695191696">695 191 696</a></li><li><a href="mailto:gestionintegraldeparcelas@gmail.com?subject=Presupuesto&body=Hola%20Mario%2C%20quer%C3%ADa%20pedir%20presupuesto%20para%20" data-correo>gestionintegraldeparcelas@gmail.com</a></li><li><a href="contacto.vcf" download="Mario Sotos - Gestion Integral de Parcelas.vcf">Guardar contacto</a></li><li><a href="https://www.instagram.com/gestionintegraldeparcelas_ms/">Instagram</a></li><li><a href="https://www.facebook.com/share/1F9PcRMspE/">Facebook</a></li></ul>
   <ul><li><a href="aviso-legal.html">Aviso legal</a></li><li><a href="privacidad.html">Privacidad</a></li><li><a href="cookies.html">Cookies</a></li></ul>
@@ -103,5 +106,6 @@ $botones = fn($prim) => '<div class="serv-btns"><a class="btn ' . $prim . '" hre
 <script src="assets/js/efectos.js?v=p2" defer></script>
 <script src="assets/js/temporadas-base.js?v=2" defer></script>
 <script src="assets/js/estaciones.js?v=12" defer></script>
+<script src="/assets/js/pueblos.js?v=1" defer></script>
 </body>
 </html>

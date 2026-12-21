@@ -11,6 +11,7 @@ $DATOS = getenv('GIP_DATOS') ?: dirname($RAIZ_WEB) . '/gip-datos';
 $SUBIDAS = $RAIZ_WEB . '/datos/subidas';
 $DESCARGAS = $DATOS . '/paquetes';   // fuera de la carpeta pública y fuera del repo (el repo es público)
 $ENVIOS = $DATOS . '/envios';
+const PUEBLOS_SIEMPRE = ['Albacete', 'Hellín', 'Villarrobledo', 'Almansa', 'La Roda', 'Caudete', 'Tobarra', 'Chinchilla de Montearagón', 'Madrigueras', 'Tarazona de la Mancha', 'Casas-Ibáñez', 'Quintanar del Rey', 'Villamalea', 'La Gineta', 'Mahora', 'Balazote', 'Pozo Cañada', 'Munera', 'Yecla', 'San Clemente', 'Motilla del Palancar', 'Iniesta'];
 const LIMITE_PARTE = 20 * 1024 * 1024;
 
 header('Content-Type: application/json; charset=utf-8');
@@ -412,6 +413,21 @@ switch ($r) {
             }
         }
         conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['apartados'] = $v; escribir($ARCH_A, $a); });
+        responde(['valor' => $v]);
+
+    case 'pueblos':
+        // «Lista de pueblos para SEO»: sale en una línea del pie de todas las páginas («Trabajamos en…»)
+        // y en los datos para Google. Se cambia en el panel. Si nunca se ha tocado, la lista de siempre.
+        $a = leer($ARCH_A);
+        if ($metodo === 'GET') { header('Cache-Control: no-cache'); responde(['valor' => $a['pueblos'] ?? PUEBLOS_SIEMPRE]); }
+        exigeSesion($usuario);
+        if ($metodo !== 'PUT') falla('Método no permitido.', 405);
+        $v = [];
+        foreach (array_slice((array) (cuerpo()['valor'] ?? []), 0, 80) as $x) {
+            $t = texto(is_string($x) ? $x : '', 40);
+            if ($t !== '' && !in_array(mb_strtolower($t), array_map('mb_strtolower', $v), true)) $v[] = $t;
+        }
+        conCandado($ARCH_A, function () use ($ARCH_A, $v) { $a = leer($ARCH_A); $a['pueblos'] = $v; escribir($ARCH_A, $a); });
         responde(['valor' => $v]);
 
     case 'sugerencias':

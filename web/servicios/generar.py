@@ -364,6 +364,8 @@ if (!preg_match('/^[a-z0-9-]{3,60}$/', $slug) || !is_array($s) || empty($s['nuev
 header('Content-Type: text/html; charset=utf-8');
 $e = fn($t) => htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8');
 $DOM = 'https://gestionintegraldeparcelas.es/';
+$pueblos = (array) ($a['pueblos'] ?? json_decode((string) @file_get_contents(__DIR__ . '/assets/js/pueblos-siempre.json'), true) ?: ['Albacete']);
+$pueblosTxt = implode(', ', $pueblos);
 $nombre = $s['nombre'] ?? 'Servicio no encontrado';
 $h1 = $s ? (($s['h1'] ?? '') ?: $nombre) : 'Este servicio ya no está';
 $lead = $s['lead'] ?? 'Puede que lo hayamos quitado. Mira todos nuestros servicios en la portada.';
@@ -420,6 +422,8 @@ $botones = fn($prim) => '<div class="serv-btns"><a class="btn ' . $prim . '" hre
 </main>"""
     todo = cab + head + estilos2 + "\n" + lds + "\n</head>\n" + cuerpo_ini + main + pie
     todo = todo.replace(GENERICO, '<?= $e($s ? $wa : "' + GENERICO + '") ?>')
+    # la línea «Trabajamos en…» del pie: la lista de pueblos del panel, pintada en el servidor
+    todo = re.sub(r'<span data-pueblos>[^<]*</span>', '<span data-pueblos><?= $e($pueblosTxt) ?></span>', todo, count=1)
     (WEB / "servicio.php").write_text(arriba + "\n" + todo, encoding="utf-8")
 
 def base_js():

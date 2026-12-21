@@ -322,7 +322,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 
   <!-- Lista -->
   <section id="vista-lista" hidden>
-    <nav class="ir-a" aria-label="Apartados del panel"><a href="#trab-caja">Trabajos</a><a href="#entrada-caja">Entrada de la web</a><a href="#temp-caja">Temporadas y campañas</a><a href="#res-caja">Opiniones</a><a href="#ap-caja">Apartados y servicios</a><a href="#comp-caja">Mira la diferencia</a><a href="#paq-caja">Paquetes de marca</a></nav>
+    <nav class="ir-a" aria-label="Apartados del panel"><a href="#trab-caja">Trabajos</a><a href="#entrada-caja">Entrada de la web</a><a href="#temp-caja">Temporadas y campañas</a><a href="#res-caja">Opiniones</a><a href="#ap-caja">Apartados y servicios</a><a href="#pue-caja">Pueblos para SEO</a><a href="#comp-caja">Mira la diferencia</a><a href="#paq-caja">Paquetes de marca</a></nav>
     <div class="caja trab-caja" id="trab-caja">
       <h2>Trabajos</h2>
     <div class="barra">
@@ -373,6 +373,21 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <p class="aviso aviso-error" id="res-error" role="alert" hidden></p>
       <p class="aviso aviso-ok" id="res-ok" role="status" hidden></p>
       <div class="res-acc"><button class="btn btn-prim" type="button" id="res-guardar">Guardar opiniones</button></div>
+    </div>
+    <div class="caja res-caja" id="pue-caja">
+      <h2>Lista de pueblos para SEO</h2>
+      <details class="plegable como"><summary>Cómo funciona</summary><ul style="margin-top:6px">
+        <li><b>Dónde sale:</b> en una línea pequeña arriba del pie de TODAS las páginas: la portada, cada página de servicio y las que creéis nuevas («Trabajamos en Albacete, Hellín… y alrededores»). Así Google sabe en qué pueblos trabajamos.</li>
+        <li><b>Cambiarla:</b> un pueblo por línea, en el orden en que queréis que salgan. Se guarda sola y se cambia a la vez en todas las páginas.</li>
+        <li><b>Google Ads y otros sitios:</b> «Copiar la lista» la copia separada por comas, lista para pegar en Google Ads, en la ficha de Google o donde haga falta.</li>
+        <li><b>Consejo:</b> poned solo pueblos donde de verdad vais. Si la dejáis vacía, la línea desaparece.</li>
+      </ul></details>
+      <label class="etq" for="pue-texto">Pueblos (uno por línea)</label>
+      <textarea id="pue-texto" rows="12" style="min-height:240px"></textarea>
+      <p class="ayuda" id="pue-cuenta"></p>
+      <div class="res-acc"><button class="btn btn-sec" type="button" id="pue-copiar">Copiar la lista (separada por comas)</button></div>
+      <p class="aviso aviso-error" id="pue-error" role="alert" hidden></p>
+      <p class="aviso aviso-ok" id="pue-ok" role="status" hidden></p>
     </div>
     <div class="caja res-caja" id="ap-caja">
       <h2>Apartados y servicios</h2>
@@ -535,7 +550,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
   async function arrancar() {
     const { data } = await sb.auth.getSession();
     usuario = data.session && data.session.user;
-    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); cargarPaquetes(); cargarTemporadas(); cargarResenas(); cargarServicios().then(cargarApartados); ver('lista'); }
+    if (usuario) { $('#quien').hidden = false; $('#correo-usuario').textContent = usuario.email; await cargarLista(); cargarComparador(); cargarPaquetes(); cargarTemporadas(); cargarResenas(); cargarServicios().then(cargarApartados); cargarPueblos(); ver('lista'); }
     else { $('#quien').hidden = true; ver('entrar'); }
   }
   $('#form-entrar').addEventListener('submit', async e => {
@@ -1710,6 +1725,28 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     if (!confirm('¿Dejar los apartados como estaban al principio (Adecuación, Mantenimiento y Obras, con sus páginas de siempre)? Los servicios nuevos vuelven a su apartado de antes.')) return;
     try { await api('?r=apartados', { method: 'PUT', body: JSON.stringify({ valor: null }) }); aps = await apartadosDeSiempre(); pintarApartados(); $('#ap-ok').textContent = 'Listo: como al principio.'; $('#ap-ok').hidden = false; }
     catch (e) { $('#ap-error').textContent = e.message; $('#ap-error').hidden = false; }
+  });
+
+  // ---- Lista de pueblos para SEO (API ?r=pueblos): línea «Trabajamos en…» del pie de todas las páginas ----
+  const pueLista = () => $('#pue-texto').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const pueCuenta = () => { const n = pueLista().length; $('#pue-cuenta').textContent = n ? n + (n === 1 ? ' pueblo' : ' pueblos') : 'Vacía: la línea no sale en la web.'; cuentaSeccion('pue-caja', n + (n === 1 ? ' pueblo' : ' pueblos')); };
+  async function cargarPueblos() {
+    try { const d = await api('?r=pueblos'); $('#pue-texto').value = (d.valor || []).join('\n'); } catch (e) { $('#pue-error').textContent = 'No se pudo leer la lista. ' + e.message; $('#pue-error').hidden = false; }
+    pueCuenta();
+  }
+  let pueTimer = null;
+  $('#pue-texto').addEventListener('input', () => {
+    pueCuenta(); clearTimeout(pueTimer); $('#pue-ok').hidden = false; $('#pue-ok').textContent = 'Guardando…';
+    pueTimer = setTimeout(async () => {
+      try { await api('?r=pueblos', { method: 'PUT', body: JSON.stringify({ valor: pueLista() }) }); $('#pue-error').hidden = true; $('#pue-ok').textContent = 'Guardado. Ya sale en todas las páginas.'; }
+      catch (e) { $('#pue-ok').hidden = true; $('#pue-error').textContent = e.message; $('#pue-error').hidden = false; }
+    }, 900);
+  });
+  $('#pue-copiar').addEventListener('click', async () => {
+    const t = pueLista().join(', ');
+    try { await navigator.clipboard.writeText(t); $('#pue-ok').textContent = 'Copiada: ' + t; }
+    catch (e) { $('#pue-texto').select(); $('#pue-ok').textContent = 'No se pudo copiar sola: está seleccionada, copiadla con Ctrl+C.'; }
+    $('#pue-ok').hidden = false;
   });
   // ---- Opiniones de clientes (API ?r=resenas; se ponen a mano) ----
   let resenas = { enlace: '', lista: [] };
