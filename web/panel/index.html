@@ -379,13 +379,21 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <details class="plegable como"><summary>Cómo funciona</summary><ul style="margin-top:6px">
         <li><b>Dónde sale:</b> en una línea pequeña arriba del pie de TODAS las páginas: la portada, cada página de servicio y las que creéis nuevas («Trabajamos en Albacete, Hellín… y alrededores»). Así Google sabe en qué pueblos trabajamos.</li>
         <li><b>Cambiarla:</b> un pueblo por línea, en el orden en que queréis que salgan. Se guarda sola y se cambia a la vez en todas las páginas.</li>
-        <li><b>Google Ads y otros sitios:</b> «Copiar la lista» la copia separada por comas, lista para pegar en Google Ads, en la ficha de Google o donde haga falta.</li>
+        <li><b>Otros sitios:</b> «Copiar separada por comas» la copia en una línea, para la ficha de Google, directorios o donde haga falta.</li>
         <li><b>Consejo:</b> poned solo pueblos donde de verdad vais. Si la dejáis vacía, la línea desaparece.</li>
       </ul></details>
       <label class="etq" for="pue-texto">Pueblos (uno por línea)</label>
       <textarea id="pue-texto" rows="12" style="min-height:240px"></textarea>
       <p class="ayuda" id="pue-cuenta"></p>
-      <div class="res-acc"><button class="btn btn-sec" type="button" id="pue-copiar">Copiar la lista (separada por comas)</button></div>
+      <div class="res-acc"><button class="btn btn-prim" type="button" id="pue-ads">Copiar para Google Ads</button><a class="btn btn-sec" href="https://ads.google.com/aw/campaigns" target="_blank" rel="noopener">Abrir Google Ads</a><button class="btn btn-sec" type="button" id="pue-copiar">Copiar separada por comas</button></div>
+      <details class="plegable como"><summary>Cómo pegarla en Google Ads</summary><ol style="margin-top:6px">
+        <li>Pulsa «Copiar para Google Ads». Copia un pueblo por línea con «, España» detrás, que es como lo entiende Google Ads.</li>
+        <li>Pulsa «Abrir Google Ads» y entra en la campaña que quieras cambiar.</li>
+        <li>Ve a <b>Configuración</b> y abre <b>Ubicaciones</b>. Elige «Introducir otra ubicación» y pulsa <b>Búsqueda avanzada</b>.</li>
+        <li>Marca <b>Añadir ubicaciones en bloque</b> (o «Ubicaciones múltiples»), pega la lista con Ctrl+V y pulsa <b>Buscar</b>.</li>
+        <li>Revisa que cada pueblo sea el de España que toca (si alguno sale repetido de otro país, quítalo) y pulsa <b>Segmentar</b> y luego <b>Guardar</b>.</li>
+        <li>Si cambiáis la lista aquí, Google Ads no se entera solo: hay que repetir estos pasos.</li>
+      </ol></details>
       <p class="aviso aviso-error" id="pue-error" role="alert" hidden></p>
       <p class="aviso aviso-ok" id="pue-ok" role="status" hidden></p>
     </div>
@@ -1741,6 +1749,12 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       try { await api('?r=pueblos', { method: 'PUT', body: JSON.stringify({ valor: pueLista() }) }); $('#pue-error').hidden = true; $('#pue-ok').textContent = 'Guardado. Ya sale en todas las páginas.'; }
       catch (e) { $('#pue-ok').hidden = true; $('#pue-error').textContent = e.message; $('#pue-error').hidden = false; }
     }, 900);
+  });
+  $('#pue-ads').addEventListener('click', async () => {
+    const t = pueLista().map(x => x + ', España').join('\n');
+    try { await navigator.clipboard.writeText(t); $('#pue-ok').textContent = 'Copiada para Google Ads (' + pueLista().length + ' pueblos, uno por línea). Ahora pégala en «Añadir ubicaciones en bloque».'; }
+    catch (e) { $('#pue-texto').select(); $('#pue-ok').textContent = 'No se pudo copiar sola: copiad la lista con Ctrl+C.'; }
+    $('#pue-ok').hidden = false;
   });
   $('#pue-copiar').addEventListener('click', async () => {
     const t = pueLista().join(', ');
