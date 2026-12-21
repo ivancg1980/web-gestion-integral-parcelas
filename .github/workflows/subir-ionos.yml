@@ -4,7 +4,7 @@ name: Subir web a IONOS
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/subir-ionos.yml']
+    paths: ['web/**', 'servidor/**', '.github/workflows/subir-ionos.yml']
   workflow_dispatch:
 concurrency: subir-ionos
 jobs:
@@ -33,6 +33,21 @@ jobs:
             --include '/datos/subidas/.htaccess' --exclude '/datos/subidas/*' \
             -e "ssh -i ~/.ssh/ionos -o IdentitiesOnly=yes" \
             web/ a1315048@access-5019042483.webspace-host.com:/homepages/45/d4299470933/htdocs/wordpress/
+      - name: Ajustes del .htaccess del servidor (redirecciones y caché)
+        if: steps.hay.outputs.ok == 'si'
+        run: |
+          SSH="ssh -i ~/.ssh/ionos -o IdentitiesOnly=yes a1315048@access-5019042483.webspace-host.com"
+          D=/homepages/45/d4299470933/htdocs/wordpress
+          scp -i ~/.ssh/ionos -o IdentitiesOnly=yes servidor/htaccess-extra.conf a1315048@access-5019042483.webspace-host.com:$D/.gip-extra.tmp
+          # copia, quita el bloque anterior si lo hay y pone el nuevo al principio
+          $SSH "cd $D && cp -p .htaccess .htaccess.copia-gip && awk '/# BEGIN GIP-EXTRA/{f=1} !f; /# END GIP-EXTRA/{f=0}' .htaccess > .gip-sin.tmp && cat .gip-extra.tmp .gip-sin.tmp > .gip-nuevo.tmp && mv .gip-nuevo.tmp .htaccess && rm -f .gip-sin.tmp .gip-extra.tmp"
+          sleep 3
+          # si la web no contesta bien, se vuelve a dejar el .htaccess como estaba
+          if ! curl -fsS -o /dev/null https://gestionintegraldeparcelas.es/ || ! curl -fsS -o /dev/null 'https://gestionintegraldeparcelas.es/api/?r=trabajos'; then
+            echo "La web falla con el .htaccess nuevo: se restaura la copia."; $SSH "cd $D && cp -p .htaccess.copia-gip .htaccess"; exit 1
+          fi
+          curl -sI https://gestionintegraldeparcelas.es/ | grep -i '^cache-control' || true
+          curl -s -o /dev/null -w 'Entrada vieja: %{http_code} -> %{redirect_url}\n' https://gestionintegraldeparcelas.es/category-4
       - name: Comprobar la web
         if: steps.hay.outputs.ok == 'si'
         run: |
