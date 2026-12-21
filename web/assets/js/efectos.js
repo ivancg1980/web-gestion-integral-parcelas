@@ -189,7 +189,7 @@ if (matchMedia('(min-width: 900px)').matches) document.querySelectorAll('details
 // Opiniones de clientes: las que se ponen a mano en el panel (no se leen solas de Google). Sin ninguna, no sale el hueco.
 (function () {
   const caja = document.querySelector('[data-resenas]');
-  if (!caja) return;
+  if (!caja || caja.hasAttribute('data-pintado')) return;   // ya vienen escritas desde el servidor (pintar.php)
   fetch((document.documentElement.dataset.api || 'api/') + '?r=resenas', { cache: 'no-store' })
     .then(r => r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : null).then(d => {
       const v = d && d.valor, lista = ((v && v.lista) || []).filter(x => x.visible && x.texto).slice(0, 3);

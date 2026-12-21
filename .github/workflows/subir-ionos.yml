@@ -43,7 +43,7 @@ jobs:
           $SSH "cd $D && cp -p .htaccess .htaccess.copia-gip && awk '/# BEGIN GIP-EXTRA/{f=1} !f; /# END GIP-EXTRA/{f=0}' .htaccess > .gip-sin.tmp && cat .gip-extra.tmp .gip-sin.tmp > .gip-nuevo.tmp && mv .gip-nuevo.tmp .htaccess && rm -f .gip-sin.tmp .gip-extra.tmp"
           sleep 3
           # si la web no contesta bien, se vuelve a dejar el .htaccess como estaba
-          if ! curl -fsS -o /dev/null https://gestionintegraldeparcelas.es/ || ! curl -fsS -o /dev/null 'https://gestionintegraldeparcelas.es/api/?r=trabajos'; then
+          if ! curl -fsS -o /dev/null https://gestionintegraldeparcelas.es/ || ! curl -fsS -o /dev/null 'https://gestionintegraldeparcelas.es/api/?r=trabajos' || ! curl -fsS https://gestionintegraldeparcelas.es/poda-y-tala-en-altura.html | grep -q 'data-servicio'; then
             echo "La web falla con el .htaccess nuevo: se restaura la copia."; $SSH "cd $D && cp -p .htaccess.copia-gip .htaccess"; exit 1
           fi
           curl -sI https://gestionintegraldeparcelas.es/ | grep -i '^cache-control' || true
