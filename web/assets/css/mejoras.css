@@ -69,3 +69,6 @@ a.enlace-serv{text-decoration:none;font:inherit}
 
 /* media estrella (4,5/5): mitad amarilla, mitad solo el contorno */
 .resena .estrellas .media{background:linear-gradient(90deg,#F5B70F 50%,transparent 50%);-webkit-background-clip:text;background-clip:text;color:transparent !important}
+/* «Trabajamos en…»: línea pequeña arriba del pie con los pueblos del panel */
+.pie .pie-pueblos{grid-column:1/-1;margin:0 0 8px;font-size:14px;line-height:1.5;opacity:.85;max-width:none}
+.pie .pie-pueblos b{font-weight:700}
