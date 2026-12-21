@@ -38,7 +38,7 @@ jobs:
         run: |
           SSH="ssh -i ~/.ssh/ionos -o IdentitiesOnly=yes a1315048@access-5019042483.webspace-host.com"
           D=/homepages/45/d4299470933/htdocs/wordpress
-          scp -i ~/.ssh/ionos -o IdentitiesOnly=yes servidor/htaccess-extra.conf a1315048@access-5019042483.webspace-host.com:$D/.gip-extra.tmp
+          $SSH "cat > $D/.gip-extra.tmp" < servidor/htaccess-extra.conf
           # copia, quita el bloque anterior si lo hay y pone el nuevo al principio
           $SSH "cd $D && cp -p .htaccess .htaccess.copia-gip && awk '/# BEGIN GIP-EXTRA/{f=1} !f; /# END GIP-EXTRA/{f=0}' .htaccess > .gip-sin.tmp && cat .gip-extra.tmp .gip-sin.tmp > .gip-nuevo.tmp && mv .gip-nuevo.tmp .htaccess && rm -f .gip-sin.tmp .gip-extra.tmp"
           sleep 3
