@@ -66,3 +66,6 @@ a.enlace-serv{text-decoration:none;font:inherit}
 .pastillas a.enlace-serv:hover::after,.pastillas a.enlace-serv:focus-visible::after{transform:translateX(3px)}
 .pastillas li:has(> a.enlace-serv):hover{filter:brightness(1.08)}
 .btn-mas::after{content:" →"}
+
+/* media estrella (4,5/5): mitad amarilla, mitad solo el contorno */
+.resena .estrellas .media{background:linear-gradient(90deg,#F5B70F 50%,transparent 50%);-webkit-background-clip:text;background-clip:text;color:transparent !important}

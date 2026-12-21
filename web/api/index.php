@@ -339,7 +339,7 @@ switch ($r) {
             $v['lista'][] = [
                 'id' => preg_match('/^[a-z0-9]{4,16}$/', (string) ($x['id'] ?? '')) ? $x['id'] : bin2hex(random_bytes(4)),
                 'texto' => $t, 'nombre' => texto($x['nombre'] ?? '', 60), 'pueblo' => texto($x['pueblo'] ?? '', 60),
-                'estrellas' => max(1, min(5, (int) ($x['estrellas'] ?? 5))), 'visible' => !empty($x['visible']),
+                'estrellas' => max(1, min(5, round(((float) ($x['estrellas'] ?? 5)) * 2) / 2)),  /* de media en media */ 'visible' => !empty($x['visible']),
                 // texto corto para la web (lo importante, unas 25-35 palabras) y si el nombre sale en iniciales o tal cual
                 'corto' => texto($x['corto'] ?? '', 400), 'iniciales' => !array_key_exists('iniciales', $x) || !empty($x['iniciales']),
             ];

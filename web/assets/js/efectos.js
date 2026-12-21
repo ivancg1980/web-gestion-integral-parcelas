@@ -202,9 +202,14 @@ if (matchMedia('(min-width: 900px)').matches) document.querySelectorAll('details
       const corta = t => { const w = t.trim().split(/\s+/); return w.length <= 35 ? t.trim() : w.slice(0, 30).join(' ').replace(/[,;:.!?…]+$/, '') + '…'; };
       lista.forEach(x => {
         const fig = el('figure', 'resena');
-        const n = Math.max(1, Math.min(5, x.estrellas | 0));
-        const est = el('span', 'estrellas', '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n)); est.setAttribute('role', 'img'); est.setAttribute('aria-label', `${n} de 5 estrellas`);
-        const nota = el('span', 'puntos', n + '/5'); nota.setAttribute('aria-hidden', 'true');
+        // de media en media: 4,5 = cuatro llenas y la quinta a la mitad
+        const n = Math.max(1, Math.min(5, Math.round((+x.estrellas || 5) * 2) / 2)), llenas = Math.floor(n), media = n % 1 ? 1 : 0;
+        const est = el('span', 'estrellas', '★'.repeat(llenas));
+        if (media) est.append(el('span', 'media', '★'));
+        est.append('☆'.repeat(5 - llenas - media));
+        const txt = String(n).replace('.', ',');
+        est.setAttribute('role', 'img'); est.setAttribute('aria-label', `${txt} de 5 estrellas`);
+        const nota = el('span', 'puntos', txt + '/5'); nota.setAttribute('aria-hidden', 'true');
         const fila = el('div', 'fila-estrellas'); fila.append(est, nota);
         const q = el('blockquote', '', comillas(corta(x.corto || x.texto)));
         const cap = el('figcaption', '', (x.iniciales === false ? x.nombre.trim() : iniciales(x.nombre)) + (x.pueblo ? ' · ' + x.pueblo : ''));
