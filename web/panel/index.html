@@ -212,6 +212,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .res-estrellas{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
 .res-estrellas button{width:44px;height:44px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--linea);cursor:pointer;border-radius:10px}
 .res-estrellas button.on{color:#F5B70F}
+.res-estrellas button.media{background:linear-gradient(90deg,#F5B70F 50%,var(--linea) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .res-estrellas button:hover{background:var(--lima-2)}
 .res-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .res-acc .btn{min-height:44px;padding:8px 16px}
@@ -1731,7 +1732,7 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const sum = document.createElement('summary');
       const pinta = () => {
         sum.innerHTML = '<span class="r-est"></span><span class="r-n"></span><span class="r-txt"></span><span></span>';
-        sum.querySelector('.r-est').textContent = '★'.repeat(r.estrellas || 5);
+        sum.querySelector('.r-est').textContent = '★'.repeat(Math.floor(r.estrellas || 5)) + ((r.estrellas || 5) % 1 ? '½' : '');
         sum.querySelector('.r-n').textContent = (r.nombre || '').trim() || 'Sin nombre';
         sum.querySelector('.r-txt').textContent = (r.texto || '').trim() || 'Sin texto todavía';
         const e = sum.lastChild; e.className = r.visible ? 'r-est-on' : 'r-est-off'; e.textContent = r.visible ? 'En la web' : 'Oculta';
@@ -1740,12 +1741,13 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       const cuerpo = document.createElement('div'); cuerpo.className = 'res-cuerpo';
       const est = document.createElement('div'); est.className = 'res-estrellas'; est.setAttribute('role', 'group'); est.setAttribute('aria-label', 'Estrellas');
       for (let n = 1; n <= 5; n++) {
-        const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.className = n <= r.estrellas ? 'on' : '';
-        b.setAttribute('aria-label', n + (n === 1 ? ' estrella' : ' estrellas')); b.setAttribute('aria-pressed', n === r.estrellas);
-        b.addEventListener('click', () => { r.estrellas = n; pintarResenas(); });
+        // tocar una estrella la pone entera; tocarla otra vez la deja a la mitad (4 y media, por ejemplo)
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.className = n <= r.estrellas ? 'on' : (n - 0.5 === r.estrellas ? 'media' : '');
+        b.setAttribute('aria-label', n + (n === 1 ? ' estrella' : ' estrellas') + ' (otra vez: ' + String(n - 0.5).replace('.', ',') + ')'); b.setAttribute('aria-pressed', n === r.estrellas);
+        b.addEventListener('click', () => { r.estrellas = (r.estrellas === n && n > 1) ? n - 0.5 : n; pintarResenas(); });
         est.append(b);
       }
-      const t = document.createElement('span'); t.className = 'ayuda'; t.textContent = r.estrellas + ' de 5'; est.append(t);
+      const t = document.createElement('span'); t.className = 'ayuda'; t.textContent = String(r.estrellas).replace('.', ',') + ' de 5 · toca otra vez la misma estrella para dejarla a la mitad'; est.append(t);
       const campo = (txt, k, tipo) => { const l = document.createElement('label'); l.textContent = txt; const x = document.createElement(tipo === 'area' ? 'textarea' : 'input'); x.value = r[k] || ''; x.maxLength = tipo === 'area' ? 800 : 60; x.addEventListener('input', () => { r[k] = x.value; }); l.append(x); return l; };
       const dos = document.createElement('div'); dos.className = 'res-dos'; dos.append(campo('Quién la escribe', 'nombre'), campo('Pueblo (opcional)', 'pueblo'));
       const PART = ['de', 'del', 'la', 'las', 'los', 'y', 'e', 'i'];
