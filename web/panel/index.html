@@ -379,20 +379,21 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
       <details class="plegable como"><summary>Cómo funciona</summary><ul style="margin-top:6px">
         <li><b>Dónde sale:</b> en una línea pequeña arriba del pie de TODAS las páginas: la portada, cada página de servicio y las que creéis nuevas («Trabajamos en Albacete, Hellín… y alrededores»). Así Google sabe en qué pueblos trabajamos.</li>
         <li><b>Cambiarla:</b> un pueblo por línea, en el orden en que queréis que salgan. Se guarda sola y se cambia a la vez en todas las páginas.</li>
-        <li><b>Otros sitios:</b> «Copiar separada por comas» la copia en una línea, para la ficha de Google, directorios o donde haga falta.</li>
+        <li><b>Otros sitios:</b> también va en la zona de servicio de la ficha de Google (máximo 20 zonas, ver abajo). «Copiar separada por comas» la copia en una línea, para directorios o donde haga falta.</li>
         <li><b>Consejo:</b> poned solo pueblos donde de verdad vais. Si la dejáis vacía, la línea desaparece.</li>
       </ul></details>
       <label class="etq" for="pue-texto">Pueblos (uno por línea)</label>
       <textarea id="pue-texto" rows="12" style="min-height:240px"></textarea>
       <p class="ayuda" id="pue-cuenta"></p>
-      <div class="res-acc"><button class="btn btn-prim" type="button" id="pue-ads">Copiar para Google Ads</button><a class="btn btn-sec" href="https://ads.google.com/aw/campaigns" target="_blank" rel="noopener">Abrir Google Ads</a><button class="btn btn-sec" type="button" id="pue-copiar">Copiar separada por comas</button></div>
-      <details class="plegable como"><summary>Cómo pegarla en Google Ads</summary><ol style="margin-top:6px">
-        <li>Pulsa «Copiar para Google Ads». Copia un pueblo por línea con «, España» detrás, que es como lo entiende Google Ads.</li>
-        <li>Pulsa «Abrir Google Ads» y entra en la campaña que quieras cambiar.</li>
-        <li>Ve a <b>Configuración</b> y abre <b>Ubicaciones</b>. Elige «Introducir otra ubicación» y pulsa <b>Búsqueda avanzada</b>.</li>
-        <li>Marca <b>Añadir ubicaciones en bloque</b> (o «Ubicaciones múltiples»), pega la lista con Ctrl+V y pulsa <b>Buscar</b>.</li>
-        <li>Revisa que cada pueblo sea el de España que toca (si alguno sale repetido de otro país, quítalo) y pulsa <b>Segmentar</b> y luego <b>Guardar</b>.</li>
-        <li>Si cambiáis la lista aquí, Google Ads no se entera solo: hay que repetir estos pasos.</li>
+      <div class="res-acc"><a class="btn btn-prim" href="https://business.google.com/locations" target="_blank" rel="noopener">Abrir la ficha de Google</a><button class="btn btn-sec" type="button" id="pue-ads">Copiar los 15 primeros</button><button class="btn btn-sec" type="button" id="pue-copiar">Copiar separada por comas</button></div>
+      <details class="plegable como"><summary>Cómo ponerla en la ficha de Google (zona de servicio)</summary><ol style="margin-top:6px">
+        <li>La ficha de Google admite como mucho <b>20 zonas</b>. Ahora tiene 5 generales (Albacete dos veces, Alicante, Castilla-La Mancha y Región de Murcia) y 15 pueblos, los más grandes. Para meter uno nuevo hay que quitar otro.</li>
+        <li>Pulsa «Abrir la ficha de Google» (entrad con la cuenta que administra la ficha). También vale buscar «Gestión Integral de Parcelas Albacete» en Google con la sesión abierta.</li>
+        <li>Pulsa <b>Editar perfil</b>, ve a la pestaña <b>Ubicación</b> y abre <b>Zona de servicio</b> (el lápiz).</li>
+        <li>Escribe cada pueblo en «Busca zonas» y elige la sugerencia que diga <b>España</b> (ojo: hay San Clemente en Argentina y en Chile). Para quitar uno, pulsa la ✕ de su etiqueta.</li>
+        <li>Pulsa <b>Guardar</b>. Google lo revisa y tarda hasta 10 minutos (a veces más) en salir.</li>
+        <li>Si cambiáis la lista aquí, la ficha no se entera sola: hay que repetir estos pasos. La web, en cambio, sí se cambia sola.</li>
+        <li>«Copiar los 15 primeros» os copia los 15 primeros pueblos de la lista, uno por línea, para tenerlos a mano mientras los escribís.</li>
       </ol></details>
       <p class="aviso aviso-error" id="pue-error" role="alert" hidden></p>
       <p class="aviso aviso-ok" id="pue-ok" role="status" hidden></p>
@@ -1751,8 +1752,8 @@ dialog .acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
     }, 900);
   });
   $('#pue-ads').addEventListener('click', async () => {
-    const t = pueLista().map(x => x + ', España').join('\n');
-    try { await navigator.clipboard.writeText(t); $('#pue-ok').textContent = 'Copiada para Google Ads (' + pueLista().length + ' pueblos, uno por línea). Ahora pégala en «Añadir ubicaciones en bloque».'; }
+    const l = pueLista().slice(0, 15), t = l.join('\n');
+    try { await navigator.clipboard.writeText(t); $('#pue-ok').textContent = 'Copiados los ' + l.length + ' primeros pueblos, uno por línea. En la ficha hay que escribirlos uno a uno en «Busca zonas».'; }
     catch (e) { $('#pue-texto').select(); $('#pue-ok').textContent = 'No se pudo copiar sola: copiad la lista con Ctrl+C.'; }
     $('#pue-ok').hidden = false;
   });
