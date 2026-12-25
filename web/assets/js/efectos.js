@@ -15,6 +15,14 @@ if (/github\.io$/.test(location.hostname)) { const m = document.createElement('m
       try { navigator.sendBeacon && navigator.sendBeacon(FS, new Blob([cuerpo], { type: 'application/json' })); } catch (e2) {}
     }
   };
+  // El formulario sí espera la respuesta: solo dice «Recibido» si el correo ha salido
+  const enviaFormulario = async datos => {
+    const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 12000);
+    try {
+      const r = await fetch(FS, { method: 'POST', signal: corte.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(datos) });
+      return r.ok && (await r.json()).ok === true;
+    } catch (e) { return false; } finally { clearTimeout(reloj); }
+  };
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Cabecera: se compacta al bajar
@@ -129,29 +137,36 @@ if (/github\.io$/.test(location.hostname)) { const m = document.createElement('m
       c.addEventListener('change', () => { if (c.type === 'checkbox') comprueba(c); });
       c.addEventListener('input', () => { if (c.getAttribute('aria-invalid') === 'true') comprueba(c); });
     });
-    f.addEventListener('submit', e => {
+    let enviando = false;
+    f.addEventListener('submit', async e => {
       e.preventDefault();
+      if (enviando) return;
       const campos = [...f.querySelectorAll('input[name]')];
       const malos = campos.filter(c => !comprueba(c));
       if (malos.length) { malos[0].focus(); return; }
       const d = Object.fromEntries(new FormData(f));
       const texto = `Hola Mario, soy ${d.nombre}. Quiero pedir presupuesto.\nQué necesito: ${d.servicio}\nPueblo: ${d.pueblo}\nTeléfono: ${d.telefono}` + (d.mensaje ? `\n${d.mensaje}` : '') + '\nMuchas gracias.';
-      const g = f.querySelector('.gracias');
-      const nombre = d.nombre.trim().split(' ')[0];
-      g.innerHTML = '<strong></strong><span></span><a class="btn btn-lima"></a>';
-      g.querySelector('strong').textContent = `Recibido, ${nombre}.`;
-      g.querySelector('span').textContent = 'Ya tenemos tus datos. Te llamamos lo antes posible para quedar y ver tu parcela. Si quieres, mándanoslo también por WhatsApp.';
-      const wa = g.querySelector('a'); wa.href = 'https://wa.me/34695191696?text=' + encodeURIComponent(texto); wa.textContent = 'Enviar también por WhatsApp';
-      f.classList.add('enviado'); g.hidden = false; g.setAttribute('tabindex', '-1'); g.focus();
+      const boton = f.querySelector('button[type="submit"], button:not([type])'), rotulo = boton && boton.textContent;
+      enviando = true; if (boton) { boton.disabled = true; boton.textContent = 'Enviando…'; }
       // Copia por correo a la empresa (enviar.php la manda a gestionintegraldeparcelas@gmail.com)
       const zona = { timeZone: 'Europe/Madrid' }, hoy = new Date();
       const ahora = hoy.toLocaleDateString('es-ES', { ...zona, day: '2-digit', month: '2-digit', year: 'numeric' }) + ' a las ' + hoy.toLocaleTimeString('es-ES', { ...zona, hour: '2-digit', minute: '2-digit' });
-      copiaCorreo({
+      const llego = await enviaFormulario({
           _subject: `Presupuesto de ${d.telefono.trim()} el día ${ahora}`,
           _web: (f.querySelector('[name="_web"]') || {}).value || '',
           'Teléfono': d.telefono.trim(), 'Nombre': d.nombre.trim(), 'Qué necesita': d.servicio, 'Pueblo': d.pueblo.trim(),
           'Mensaje': d.mensaje || '(sin mensaje)', 'Texto completo del WhatsApp': texto
       });
+      enviando = false; if (boton) { boton.disabled = false; boton.textContent = rotulo; }
+      const g = f.querySelector('.gracias');
+      const nombre = d.nombre.trim().split(' ')[0];
+      g.innerHTML = '<strong></strong><span></span><a class="btn btn-lima"></a>';
+      g.querySelector('strong').textContent = llego ? `Recibido, ${nombre}.` : `${nombre}, falta un paso.`;
+      g.querySelector('span').textContent = llego
+        ? 'Ya tenemos tus datos. Te llamamos lo antes posible para quedar y ver tu parcela. Si quieres, mándanoslo también por WhatsApp.'
+        : 'El formulario no ha podido enviarse. Mándanoslo por WhatsApp con este botón, que ya lleva tus datos, o llámanos al 695 191 696.';
+      const wa = g.querySelector('a'); wa.href = 'https://wa.me/34695191696?text=' + encodeURIComponent(texto); wa.textContent = llego ? 'Enviar también por WhatsApp' : 'Enviar por WhatsApp';
+      f.classList.add('enviado'); g.hidden = false; g.setAttribute('tabindex', '-1'); g.focus();
     });
   }
   // Correo: asunto «Presupuesto de [nombre]» con el nombre del formulario si ya lo ha escrito
