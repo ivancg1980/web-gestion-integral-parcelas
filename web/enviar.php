@@ -1,6 +1,6 @@
 <?php
 // Copia por correo de los avisos de la web (formulario de presupuesto y botones de WhatsApp).
-// Lo envía el propio hosting de IONOS con mail(). No guarda nada.
+// Lo envía el propio hosting de IONOS con mail(). No guarda los datos: solo cuenta los envíos de la última hora para frenar el spam.
 declare(strict_types=1);
 
 const DESTINO   = 'gestionintegraldeparcelas@gmail.com';
@@ -30,17 +30,33 @@ if (!is_array($datos) || !$datos) salir(400, false, 'datos');
 // Trampa para robots: el formulario manda este campo vacío
 if (!empty($datos['_web'])) salir(200, true);
 
-// Freno sencillo: como mucho 10 avisos cada 10 minutos por visitante
-$ip = $_SERVER['REMOTE_ADDR'] ?? 'x';
-$marca = sys_get_temp_dir() . '/gip-envios-' . md5($ip);
-$ahora = time();
-$veces = [];
-if (is_file($marca)) {
-    $veces = array_filter(array_map('intval', explode(',', (string) file_get_contents($marca))), fn($t) => $t > $ahora - 600);
+// Freno contra el spam: 10 avisos cada 10 minutos por visitante y 60 por hora entre todos.
+// La cuenta va en gip-datos (como los intentos de entrar al panel): la carpeta temporal del hosting no se conserva entre visitas.
+const MAX_VISITANTE = 10;
+const MAX_TOTAL = 60;
+function cabeOtro(string $quien, int $max, int $segundos): bool {
+    $dir = getenv('GIP_DATOS') ?: dirname(__DIR__) . '/gip-datos';
+    $f = @fopen($dir . '/freno-formulario.json', 'c+');
+    if (!$f) { error_log('enviar.php: no se puede abrir freno-formulario.json'); return true; }  // antes un spam que perder un cliente
+    flock($f, LOCK_EX);
+    $ahora = time();
+    $todo = json_decode((string) stream_get_contents($f), true);
+    if (!is_array($todo)) $todo = [];
+    foreach ($todo as $k => $veces) {
+        $todo[$k] = array_values(array_filter((array) $veces, fn($t) => $t > $ahora - 3600));
+        if (!$todo[$k]) unset($todo[$k]);
+    }
+    $cabe = count(array_filter($todo[$quien] ?? [], fn($t) => $t > $ahora - $segundos)) < $max;
+    if ($cabe) $todo[$quien][] = $ahora;
+    ftruncate($f, 0); rewind($f); fwrite($f, json_encode($todo)); fflush($f);
+    flock($f, LOCK_UN); fclose($f);
+    return $cabe;
 }
-if (count($veces) >= 10) salir(429, false, 'demasiados');
-$veces[] = $ahora;
-@file_put_contents($marca, implode(',', $veces), LOCK_EX);
+$ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'x');
+// En IPv6 cada casa tiene muchas direcciones: cuenta el prefijo /64
+$bin = @inet_pton($ip);
+if ($bin !== false && strlen($bin) === 16) $ip = bin2hex(substr($bin, 0, 8));
+if (!cabeOtro('v' . md5($ip), MAX_VISITANTE, 600)) salir(429, false, 'demasiados');
 
 $limpia = fn($v, int $max) => mb_substr(trim(str_replace(["\r", "\0"], '', (string) $v)), 0, $max);
 
@@ -55,6 +71,7 @@ foreach ($datos as $clave => $valor) {
         . nl2br(htmlspecialchars($limpia($valor, 3000), ENT_QUOTES, 'UTF-8')) . '</td></tr>';
 }
 if ($filas === '') salir(400, false, 'vacio');
+if (!cabeOtro('total', MAX_TOTAL, 3600)) salir(429, false, 'demasiados');
 
 $cuerpo = '<!DOCTYPE html><html lang="es"><body style="font-family:Arial,sans-serif;background:#F4F8EC;padding:16px">'
     . '<h2 style="color:#0E3B1F;margin:0 0 12px">' . htmlspecialchars($asunto, ENT_QUOTES, 'UTF-8') . '</h2>'
