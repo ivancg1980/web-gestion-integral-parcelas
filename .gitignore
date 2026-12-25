@@ -1,2 +1,6 @@
 .taste-skill/
 gip-datos/
+
+# Copias ligeras de las fotos: las crea la Action al subir
+*.jpg.webp
+*.jpeg.webp

@@ -2,6 +2,7 @@
 // API de la web: trabajos, ajustes («Mira la diferencia»), subida de fotos y vídeos, y sesión del panel.
 // Los datos van en archivos JSON FUERA de la carpeta pública (../../gip-datos), las fotos en ../datos/subidas.
 declare(strict_types=1);
+require_once __DIR__ . '/webp.php';
 
 const DOMINIO = 'gestionintegraldeparcelas.es';
 const MAX_SUBIDA = 60 * 1024 * 1024;
@@ -488,13 +489,14 @@ switch ($r) {
             $ruta = "$carpeta/" . gmdate('d') . '-' . bin2hex(random_bytes(4)) . "-$nombre.$ext";
             if (!move_uploaded_file($f['tmp_name'], "$SUBIDAS/$ruta")) falla('No se pudo guardar el archivo en el servidor.', 500);
             @chmod("$SUBIDAS/$ruta", 0644);
+            if ($ext === 'jpg') creaWebp("$SUBIDAS/$ruta");   // copia ligera; si no se puede, se sirve el JPG
             responde(['src' => '/datos/subidas/' . $ruta, 'tipo' => str_starts_with($tipo, 'video/') ? 'video' : 'foto']);
         }
         if ($metodo === 'DELETE') {
             $borrados = 0;
             foreach ((array) (cuerpo()['rutas'] ?? []) as $src) {
                 if (!is_string($src) || !preg_match('#^/datos/subidas/(\d{4}-\d{2}/[a-z0-9.\-]+)$#', $src, $m)) continue;
-                if (is_file("$SUBIDAS/{$m[1]}") && unlink("$SUBIDAS/{$m[1]}")) $borrados++;
+                if (is_file("$SUBIDAS/{$m[1]}") && unlink("$SUBIDAS/{$m[1]}")) { $borrados++; if (is_file("$SUBIDAS/{$m[1]}.webp")) @unlink("$SUBIDAS/{$m[1]}.webp"); }
             }
             responde(['borrados' => $borrados]);
         }
